@@ -1,7 +1,7 @@
 name: Unified CPU studio
 on:
   push:
-    paths: ['inbox/*.txt', 'inbox/*.json', 'unified/**', 'tests/**', '.github/workflows/unified.yml']
+    paths: ['render-batch.txt', 'inbox/*.txt', 'inbox/*.json', 'unified/**', 'tests/**', '.github/workflows/unified.yml']
   workflow_dispatch:
     inputs:
       task:
@@ -97,13 +97,29 @@ jobs:
             files=(inbox/bhopal.json examples/raniganj-preview.json inbox/kargil.json examples/dialogue.json)
           elif [[ "$TASK" == changed ]]; then
             git rev-parse --verify -q "$BEFORE^{commit}" || BEFORE=$(git hash-object -t tree /dev/null)
-            mapfile -d '' files < <(git diff --diff-filter=AM --name-only -z "$BEFORE" HEAD -- inbox)
-            if (( ! ${#files[@]} )); then files=(examples/raniganj-preview.json examples/dialogue.json examples/valley-smoke.json); fi
+            if ! git diff --quiet "$BEFORE" HEAD -- render-batch.txt && [[ -f render-batch.txt ]]; then
+              mapfile -t batch < render-batch.txt
+              QUALITY="${batch[0]}"
+              [[ "$QUALITY" == preview || "$QUALITY" == full ]]
+              files=("${batch[@]:1}")
+              (( ${#files[@]} > 0 ))
+            else
+              mapfile -d '' files < <(git diff --diff-filter=AM --name-only -z "$BEFORE" HEAD -- inbox)
+              if (( ! ${#files[@]} )); then files=(examples/raniganj-preview.json examples/dialogue.json examples/valley-smoke.json); fi
+            fi
           fi
           for story in "${files[@]}"; do
             [[ "$story" =~ ^(inbox|examples|stories)/[A-Za-z0-9_-]+\.(txt|json)$ && ! -L "$story" ]]
             if grep -q "\"bg_" "$story" && [[ ! -d .refs/cartoon ]]; then python unified/setup.py cartoon; fi
             node unified/render.mjs "$story" "$QUALITY"
+            test -s "out/$(basename "${story%.*}").mp4"
+          done
+          python docs/check_media.py > out/sync.json
+          cat out/sync.json
+          for video in out/*.mp4; do
+            echo "### $(basename "$video")" >> "$GITHUB_STEP_SUMMARY"
+            ffprobe -v error -show_entries stream=codec_type,width,height,duration,nb_frames -of csv "$video" >> "$GITHUB_STEP_SUMMARY"
+            sha256sum "$video" >> "$GITHUB_STEP_SUMMARY"
           done
       - if: env.TASK == 'compare'
         uses: actions/setup-python@v5

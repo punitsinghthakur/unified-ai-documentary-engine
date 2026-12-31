@@ -1,0 +1,4 @@
+full
+inbox/kargil.json
+inbox/bhopal.json
+examples/raniganj-preview.json
