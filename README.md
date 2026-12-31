@@ -1,3 +1,13 @@
 # Unified AI Documentary & Animation Engine
 
-1.4.1 development candidate. Human review required. See [setup and mobile operation](docs/GUIDE.md), [QA](docs/QA.md) and [source audit](docs/branches.json). Keep models, rendered media and private scripts outside version control.
+V1.4.1 development candidate. Start with the [setup and phone guide](docs/GUIDE.md) or review [QA results](docs/QA.md). The Kargil pilot is a synthetic reconstruction for review. Release and full-series production are on hold.
+
+After installing dependencies and Mithi, run `npm run unified -- inbox/kargil.json`. Review the MP4, SRT, scene plan and measured QA under out/. For a new Hindi story use a UTF-8 file under inbox/ or start with examples/dialogue.json. Keep private scripts off this public repository.
+
+* [Architecture and supported formats](docs/ARCHITECTURE.md)
+* [Script and asset prompts](docs/PROMPTS.md)
+* [Recovery, source pins and licensing constraints](docs/PROVENANCE.md)
+* [Changelog and roadmap](CHANGELOG.md)
+* [Draft review](https://github.com/punitsinghthakur/unified-ai-documentary-engine/pull/1)
+
+No weights or original asset packs are bundled. Use the pinned setup commands before running the legacy suite. See docs/history for earlier test reports.

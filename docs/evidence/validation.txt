@@ -1,0 +1,40 @@
+stories/bhopal-1984-2d.json
+Valid: भोपाल गैस त्रासदी — 1984 17 scenes
+stories/bhopal-1984-V1.2.0.json
+Valid: भोपाल गैस त्रासदी — 1984 17 scenes
+stories/bhopal-1984.json
+Valid: भोपाल गैस त्रासदी — 1984 17 scenes
+stories/bhopal-part-01.json
+Valid: भोपाल गैस त्रासदी — भाग 1: हादसे की शुरुआत 3 scenes (auto narration source)
+stories/bhopal-part-02.json
+Valid: भोपाल गैस त्रासदी — भाग 2: शहर पर असर 3 scenes (auto narration source)
+stories/bhopal-part-03.json
+Valid: भोपाल गैस त्रासदी — भाग 3: न्याय और सीख 3 scenes (auto narration source)
+stories/bhopal-storytelling-preview.json
+Valid: भोपाल गैस त्रासदी — Storytelling Preview 2 scenes
+stories/demo-2d.json
+Valid: घाटी में बदलता मौसम 4 scenes
+stories/demo-3d.json
+Valid: घाटी में बदलता मौसम 4 scenes
+stories/demo-hybrid.json
+Valid: घाटी में बदलता मौसम 4 scenes
+stories/enhanced-demo.json
+Valid: घाटी — V1.1.1 एनिमेशन परीक्षण 4 scenes
+stories/kargil-visual-pilot.json
+Valid: कारगिल • दृश्य परीक्षण 3 scenes (auto narration source)
+stories/qa-custom.json
+Valid: घाटी में बदलता मौसम 2 scenes
+stories/qa-hd.json
+Valid: घाटी — V1.1.1 एनिमेशन परीक्षण 2 scenes
+stories/qa-timed-actions.json
+Valid: समय-सिंक परीक्षण — काल्पनिक दृश्य 2 scenes
+stories/raniganj-part-01.json
+Valid: रानीगंज • भाग 1 6 scenes (auto narration source)
+stories/raniganj-part-02.json
+Valid: रानीगंज • भाग 2 6 scenes (auto narration source)
+stories/raniganj-part-03.json
+Valid: रानीगंज • भाग 3 7 scenes (auto narration source)
+stories/valley-demo.json
+Valid: पहाड़ों के बीच एक गाँव 5 scenes
+stories/valley-v1.1.json
+Valid: घाटी में बदलता मौसम 4 scenes
