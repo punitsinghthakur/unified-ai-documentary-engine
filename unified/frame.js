@@ -43,7 +43,7 @@ window.init=async({s,w,h,fps,meta,bg})=>{
    else drawLandscape(c,w,h,s,cfg,t,p,0)
   }
   c.scale(w/1280,h/720)
-  if(s.history)periodLayer(c,s,t,p,img)
+  if(s.history){c.save();periodLayer(c,s,t,p,img);c.restore()}
   const line=s.lines.find(l=>l.start<=t&&t<l.end)
   drawCast(c,s,t,p,line,s.mouth?.[i])
   if(s.map){
@@ -73,7 +73,7 @@ window.init=async({s,w,h,fps,meta,bg})=>{
    rows.forEach((row,j)=>label(row,662-42*(rows.length-1-j),32,'white',640))
   }
   if(s.history){
-   c.fillStyle='#091522';c.globalAlpha=Math.max(0,1-Math.min(i,s.frames-1-i)/Math.max(1,fps*.15))
+   c.fillStyle='#091522';c.globalAlpha=Math.max(0,1-Math.min(s.startSeconds===0?fps:i,s.frames-1-i)/Math.max(1,fps*.15))
    c.fillRect(0,0,1280,720)
   }
   c.restore()

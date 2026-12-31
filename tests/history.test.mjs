@@ -11,7 +11,7 @@ test('official Chapter 01 complete, no added or missing narration',()=>{
  const original=fs.readFileSync('scripts/hitler-ep00-narration-hi.txt','utf8').split('Chapter 02')[0].split('\n').slice(1).join(' ').trim().replace(/\s+/g,' ')
  const plan=parse(raw)
  assert.equal(plan.scenes.flatMap(s=>s.lines.map(l=>l.text)).join(' '),original)
- assert.equal(plan.scenes.length,14)
+ assert.equal(plan.scenes.length,15)
  assert.ok(plan.scenes.every(s=>s.history&&s.lines.every(l=>l.voice==='mithi:satvik')))
 })
 test('reject unsupported borders, missing source, invalid ages and anachronisms',()=>{

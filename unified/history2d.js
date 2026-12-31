@@ -43,6 +43,12 @@ export function periodLayer(c,s,t,p,plate){
  }
  function street(){
   const broken=set==='ruins'
+  const old=year<1900
+  if(old){
+   c.translate(-164, -125);c.scale(1.32,1.32)
+  }else if(broken&&residents.length){
+   c.translate(1280,0);c.scale(-1,1)
+  }
   const sky=c.createLinearGradient(0,0,0,530)
   sky.addColorStop(0,broken?'#415463':'#527187');sky.addColorStop(.8,broken?'#d2af8f':'#efc687')
   rect(0,0,1280,720,sky);glow(830,252,240,'#ffcf8d')
@@ -72,10 +78,17 @@ export function periodLayer(c,s,t,p,plate){
     poly(['#283337','#70584e','#948270','#44474a'][i%4],x,y,x+b*.33,y-b*.7,x+b*1.4,y-b*.3,x+b,y+4)
    }
   }
+  if(old){
+   rect(644,148,61,334,'#b29774')
+   poly('#4c4747',628,157,674,56,722,157)
+   oval(674,191,20,20,bone)
+   line(674,191,674,174,3,ink);line(674,191,686,195,3,ink)
+  }
   const x=173-118*q
   rect(x,234,12,390,ink);rect(x-14,562,40,60,ink)
   line(x-9,237,x+23,191,6,ink)
   poly(ink,x-25,169,x+6,142,x+36,169,x+24,225,x-10,225)
+  if(broken&&residents.length){c.translate(1280,0);c.scale(-1,1)}
   if(!broken){rect(x-16,174,44,41,'#ffdb94');glow(x+5,192,100,'#ffb354')}
  }
  function resident(name,i){

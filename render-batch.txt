@@ -1,5 +1,3 @@
-preview
+full
 inbox/hitler-ep00-introduction.json
-inbox/bhopal.json
-examples/raniganj-preview.json
-inbox/kargil.json
+examples/historical-3d-check.json

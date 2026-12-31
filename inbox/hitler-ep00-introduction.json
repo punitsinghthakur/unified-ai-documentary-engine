@@ -45,7 +45,7 @@
       },
       "chapter": "विनाश की तस्वीर",
       "text": "साल उन्नीस सौ पैंतालीस।",
-      "speed": 0.91,
+      "speed": 0.88,
       "animationMode": "2d",
       "camera": "push",
       "weather": "clear"
@@ -60,7 +60,7 @@
       },
       "chapter": "यूरोप  /  1945",
       "text": "यूरोप के कई शहर मलबे में बदल चुके थे।",
-      "speed": 0.91,
+      "speed": 0.88,
       "animationMode": "2d",
       "camera": "pan",
       "weather": "rain"
@@ -78,11 +78,26 @@
         ]
       },
       "chapter": "युद्ध से पहले",
-      "text": "जिन सड़कों पर कभी जिंदगी दौड़ती थी, वहां अब तबाही के निशान दिखाई दे रहे थे।",
-      "speed": 0.91,
+      "text": "जिन सड़कों पर कभी जिंदगी दौड़ती थी,",
+      "speed": 0.88,
       "animationMode": "2d",
       "camera": "push",
       "weather": "clear"
+    },
+    {
+      "environment": "historical",
+      "history": {
+        "set": "ruins",
+        "year": 1945,
+        "source": 0,
+        "plate": "ruins1945"
+      },
+      "chapter": "उन्हीं सड़कों पर  /  1945",
+      "text": "वहां अब तबाही के निशान दिखाई दे रहे थे।",
+      "speed": 0.88,
+      "animationMode": "2d",
+      "camera": "push",
+      "weather": "rain"
     },
     {
       "environment": "historical",
@@ -97,10 +112,10 @@
       },
       "chapter": "विस्थापन",
       "text": "लाखों परिवार अपने घरों से बेघर हो चुके थे।",
-      "speed": 0.91,
+      "speed": 0.88,
       "animationMode": "2d",
       "camera": "pan",
-      "weather": "rain"
+      "weather": "clear"
     },
     {
       "environment": "historical",
@@ -111,7 +126,7 @@
       },
       "chapter": "बिछड़े परिवार",
       "text": "न जाने कितने बच्चे अपने माता-पिता से बिछड़ चुके थे।",
-      "speed": 0.91,
+      "speed": 0.88,
       "animationMode": "hybrid",
       "camera": "push",
       "weather": "clear"
@@ -125,7 +140,7 @@
       },
       "chapter": "युद्ध के वर्ष",
       "text": "मानव इतिहास के सबसे विनाशकारी युद्धों में से एक अपने अंतिम दौर में था।",
-      "speed": 0.91,
+      "speed": 0.88,
       "animationMode": "2d",
       "camera": "pan",
       "weather": "clear"
@@ -139,7 +154,7 @@
       },
       "chapter": "मध्य यूरोप",
       "text": "इस विनाश के पीछे कई राजनीतिक और ऐतिहासिक कारण थे।",
-      "speed": 0.91,
+      "speed": 0.88,
       "animationMode": "2d",
       "camera": "push",
       "weather": "clear"
@@ -152,7 +167,7 @@
         "source": 3
       },
       "chapter": "सत्ता का केंद्र",
-      "speed": 0.91,
+      "speed": 0.88,
       "animationMode": "hybrid",
       "camera": "pan",
       "weather": "clear",
@@ -172,9 +187,9 @@
         "year": 1933,
         "source": 3
       },
-      "chapter": "एडोल्फ हिटलर",
+      "chapter": "चांसलर की नियुक्ति  /  1933",
       "text": "एडोल्फ हिटलर।",
-      "speed": 0.91,
+      "speed": 0.88,
       "animationMode": "2d",
       "camera": "push",
       "weather": "clear"
@@ -189,7 +204,7 @@
       },
       "chapter": "ऑस्ट्रिया  /  1889",
       "text": "आखिर कौन था यह व्यक्ति?",
-      "speed": 0.91,
+      "speed": 0.88,
       "animationMode": "2d",
       "camera": "pan",
       "weather": "clear"
@@ -203,7 +218,7 @@
       },
       "chapter": "लोकतंत्र का अंत",
       "text": "कैसे एक साधारण परिवार में जन्मा इंसान जर्मनी का तानाशाह बन गया?",
-      "speed": 0.91,
+      "speed": 0.88,
       "animationMode": "hybrid",
       "camera": "push",
       "weather": "clear"
@@ -215,8 +230,8 @@
         "year": 1935,
         "source": 4
       },
-      "chapter": "प्रचार और नफ़रत",
-      "speed": 0.91,
+      "chapter": "प्रचार और नफ़रत  /  1935",
+      "speed": 0.88,
       "animationMode": "2d",
       "camera": "pan",
       "weather": "clear",
@@ -238,7 +253,7 @@
       },
       "chapter": "स्मृति",
       "text": "यह कहानी सिर्फ एक तानाशाह की नहीं है।",
-      "speed": 0.91,
+      "speed": 0.88,
       "animationMode": "hybrid",
       "camera": "push",
       "weather": "clear"
@@ -252,7 +267,7 @@
       },
       "chapter": "हिटलर — आतंक का इतिहास",
       "text": "यह कहानी है सत्ता, प्रचार, नफरत और विनाश की।",
-      "speed": 0.91,
+      "speed": 0.88,
       "animationMode": "2d",
       "camera": "pan",
       "weather": "clear"
