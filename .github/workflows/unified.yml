@@ -98,6 +98,7 @@ jobs:
           elif [[ "$TASK" == changed ]]; then
             git rev-parse --verify -q "$BEFORE^{commit}" || BEFORE=$(git hash-object -t tree /dev/null)
             mapfile -d '' files < <(git diff --diff-filter=AM --name-only -z "$BEFORE" HEAD -- inbox)
+            if (( ! ${#files[@]} )); then files=(examples/raniganj-preview.json examples/dialogue.json examples/valley-smoke.json); fi
           fi
           for story in "${files[@]}"; do
             [[ "$story" =~ ^(inbox|examples|stories)/[A-Za-z0-9_-]+\.(txt|json)$ && ! -L "$story" ]]

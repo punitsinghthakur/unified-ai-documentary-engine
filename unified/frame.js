@@ -49,7 +49,7 @@ window.init=async({s,w,h,fps,meta,bg})=>{
   const shade=c.createLinearGradient(0,0,0,720)
   for(const [at,color] of [[0,'#061221e8'],[.27,'#06122100'],[.7,'#06122100'],[1,'#061221fa']])shade.addColorStop(at,color)
   c.fillStyle=shade;c.fillRect(0,0,1280,720)
-  c.fillStyle='#f1b667';c.fillRect(47,38,5,60)
+  if(s.chapter||meta?.title||s.location){c.fillStyle='#f1b667';c.fillRect(47,38,5,60)}
   label(s.chapter||meta?.title||s.location||'',78,35,'#fff3d8')
   if(meta?.kind==='documentary')label('सांकेतिक पुनर्निर्माण  •  समीक्षा प्रति',73,23,'#ffffff',867)
   if(s.environment==='highlands'&&s.mode==='hybrid'){

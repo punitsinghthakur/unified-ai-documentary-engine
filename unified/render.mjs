@@ -13,6 +13,11 @@ const doc=parse(fs.readFileSync(file,'utf8'),!file.endsWith('.txt'))
 const dest='out/'+path.parse(file).name
 fs.mkdirSync(cache,{recursive:true})
 fs.writeFileSync(dest+'.plan.json',JSON.stringify(doc,null,2))
+if(doc.requests.length){
+ fs.mkdirSync('out/requests',{recursive:true})
+ for(const request of doc.requests)fs.writeFileSync('out/requests/'+hash(JSON.stringify(request))+'.json',JSON.stringify(request,null,2))
+ if(!fs.existsSync('approved'))throw Error('Review out/requests and approve backgrounds before rendering')
+}
 const {audio,srt}=narrate(doc,fps)
 fs.writeFileSync(dest+'.pcm',audio)
 fs.writeFileSync(dest+'.srt',srt)
@@ -26,7 +31,7 @@ try{
   if(s.background){
    for(const f of fs.readdirSync('approved').filter(x=>/^[a-f0-9]{64}\.json$/.test(x))){
     const info=JSON.parse(fs.readFileSync('approved/'+f))
-    if(info.request.prompt!==s.background||info.request.orientation!=='landscape')continue
+    if(!doc.requests.some(r=>r.prompt===s.background&&r.seed===s.backgroundSeed&&r.seed===info.request.seed&&r.prompt===info.request.prompt&&r.orientation===info.request.orientation))continue
     const data=fs.readFileSync('approved/'+f.replace('.json','.png'))
     if(hash(data)!==info.sha256)throw Error('Background hash mismatch')
     bg='data:image/png;base64,'+data.toString('base64')

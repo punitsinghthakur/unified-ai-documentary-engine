@@ -20,3 +20,8 @@ test('deduplicate asset requests',()=>{
  const p=parse(JSON.stringify({scenes:Array(2).fill({text:'x',background:'ridge'})}))
  assert.equal(p.requests.length,1)
 })
+test('legacy narrator choices cannot silently switch engines',()=>{
+ const story=voiceMode=>JSON.stringify({voiceMode,scenes:[{text:'नमस्ते'}]})
+ assert.equal(parse(story('indic-female')).scenes[0].lines[0].voice,'indic:female')
+ assert.throws(()=>parse(story('auto')))
+})
