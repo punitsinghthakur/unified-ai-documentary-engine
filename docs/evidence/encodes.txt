@@ -1,0 +1,80 @@
+industrial_city 2d 65
+industrial_city 2d 52
+out/bhopal.mp4 [
+  {
+    codec_type: 'video',
+    width: 640,
+    height: 360,
+    duration: '9.750000',
+    nb_frames: '117',
+    side_data_list: [ {} ]
+  },
+  { codec_type: 'audio', duration: '9.750000', nb_frames: '230' }
+]
+coal_mine 2d 24
+coal_mine 2d 62
+coal_mine 2d 38
+coal_mine 2d 41
+coal_mine 2d 55
+coal_mine 2d 57
+coal_mine 2d 38
+out/raniganj-preview.mp4 [
+  {
+    codec_type: 'video',
+    width: 640,
+    height: 360,
+    duration: '26.250000',
+    nb_frames: '315',
+    side_data_list: [ {} ]
+  },
+  { codec_type: 'audio', duration: '26.250000', nb_frames: '617' }
+]
+highlands hybrid 71
+highlands hybrid 72
+out/kargil.mp4 [
+  {
+    codec_type: 'video',
+    width: 640,
+    height: 360,
+    duration: '11.916667',
+    nb_frames: '143',
+    side_data_list: [ {} ]
+  },
+  { codec_type: 'audio', duration: '11.917000', nb_frames: '281' }
+]
+highlands 2d 49
+out/dialogue.mp4 [
+  {
+    codec_type: 'video',
+    width: 640,
+    height: 360,
+    duration: '4.083333',
+    nb_frames: '49',
+    side_data_list: [ {} ]
+  },
+  { codec_type: 'audio', duration: '4.083000', nb_frames: '97' }
+]
+mountain_valley 3d 24
+out/valley-smoke.mp4 [
+  {
+    codec_type: 'video',
+    width: 640,
+    height: 360,
+    duration: '2.000000',
+    nb_frames: '24',
+    side_data_list: [ {} ]
+  },
+  { codec_type: 'audio', duration: '2.000000', nb_frames: '48' }
+]
+mountain_valley hybrid 24
+out/line.mp4 [
+  {
+    codec_type: 'video',
+    width: 640,
+    height: 360,
+    duration: '2.000000',
+    nb_frames: '24',
+    side_data_list: [ {} ]
+  },
+  { codec_type: 'audio', duration: '2.000000', nb_frames: '48' }
+]

@@ -1,21 +1,13 @@
 # Unified AI Documentary & Animation Engine
 
-Target release: V1.4.1 (not released).
+V1.4.1 development candidate. Start with the [setup and phone guide](docs/GUIDE.md) or review [QA results](docs/QA.md). The Kargil pilot is a synthetic reconstruction for review. Release and full-series production are on hold.
 
-This independent project will integrate documentary, 2D cartoon, 3D and hybrid rendering with Hindi narration and CPU AI backgrounds. No runtime functionality is claimed yet.
+After installing dependencies and Mithi, run `npm run unified -- inbox/kargil.json`. Review the MP4, SRT, scene plan and measured QA under out/. For a new Hindi story use a UTF-8 file under inbox/ or start with examples/dialogue.json. Keep private scripts off this public repository.
 
-## Source pins
+* [Architecture and supported formats](docs/ARCHITECTURE.md)
+* [Script and asset prompts](docs/PROMPTS.md)
+* [Recovery, source pins and licensing constraints](docs/PROVENANCE.md)
+* [Changelog and roadmap](CHANGELOG.md)
+* [Draft review](https://github.com/punitsinghthakur/unified-ai-documentary-engine/pull/1)
 
-- Documentary: punitsinghthakur/demo-V1.2.4@0c98e358bffff29348b645322e85c40da6b5be84
-- Stable merge reference: punitsinghthakur/demo-V1.2.4@bf03f9fcd612db2dcc364b06c668ef1d8bb09e8d
-- Cartoon: punitsinghthakur/indian-2d-cartoon-story-generator@76e8c1c7f72e20626836f3bf5af7a4c727bcddbd
-- Sanatan: punitsinghthakur/sanatan-v4.2.1@97cfd02839cdaca80d98882851813015c27b0830
-
-## Release gates
-
-- Complete source, secret and licensing audit.
-- Three-way Raniganj patch recovery without overwriting documentary changes.
-- Actual CPU model inference and Bhopal, Raniganj, Kargil MP4 regression previews.
-- TypeScript, Python, legacy tests and live GitHub Actions verification.
-
-Original repositories remain unchanged. No model weights or credentials are included.
+No weights or original asset packs are bundled. Use the pinned setup commands before running the legacy suite. See docs/history for earlier test reports.

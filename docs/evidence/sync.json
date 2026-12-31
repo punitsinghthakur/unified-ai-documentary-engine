@@ -1,0 +1,68 @@
+{
+  "bhopal.mp4": {
+    "delta_seconds": 0.0,
+    "frames": 117,
+    "line_rms": [
+      0.04893,
+      0.04664
+    ]
+  },
+  "dialogue.mp4": {
+    "delta_seconds": 0.000333,
+    "frames": 49,
+    "line_rms": [
+      0.05676,
+      0.04953
+    ]
+  },
+  "full-test.mp4": {
+    "delta_seconds": 0.0,
+    "frames": 48,
+    "line_rms": [
+      0.05334
+    ]
+  },
+  "handoff.mp4": {
+    "delta_seconds": 0.0,
+    "frames": 108,
+    "line_rms": [
+      0.05236,
+      0.05933
+    ]
+  },
+  "kargil.mp4": {
+    "delta_seconds": 0.000333,
+    "frames": 143,
+    "line_rms": [
+      0.05527,
+      0.05134
+    ]
+  },
+  "line.mp4": {
+    "delta_seconds": 0.0,
+    "frames": 24,
+    "line_rms": [
+      0.05334
+    ]
+  },
+  "raniganj-preview.mp4": {
+    "delta_seconds": 0.0,
+    "frames": 315,
+    "line_rms": [
+      0.05334,
+      0.06636,
+      0.05207,
+      0.03942,
+      0.05682,
+      0.05932,
+      0.04908
+    ]
+  },
+  "valley-smoke.mp4": {
+    "delta_seconds": 0.0,
+    "frames": 24,
+    "line_rms": [
+      0.05334
+    ]
+  }
+}

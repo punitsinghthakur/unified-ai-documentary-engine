@@ -1,0 +1,32 @@
+name: Documentary AI background drafts
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'asset_requests/backgrounds/*.json'
+      - 'scripts/ai_backgrounds.py'
+      - 'scripts/backgrounds/requirements.txt'
+permissions:
+  contents: read
+jobs:
+  drafts:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -r scripts/backgrounds/requirements.txt
+      - uses: actions/cache@v4
+        with:
+          path: models/hf/hub
+          key: documentary-lcm-int8-340a03e
+      - run: python -m unittest discover -s tests -p 'test_background_v140.py'
+      - run: python scripts/ai_backgrounds.py generate
+      - uses: actions/upload-artifact@v4
+        with:
+          name: landscape-background-drafts-${{ github.run_id }}-${{ github.run_attempt }}
+          path: out/background-drafts/
+          retention-days: 14
+          if-no-files-found: warn

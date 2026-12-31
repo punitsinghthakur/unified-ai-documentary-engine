@@ -1,0 +1,66 @@
+# Running the candidate
+
+For local use, install Git, Node 24 with npm, FFmpeg with ffprobe, Chromium or Chrome, Noto Sans Devanagari, Python 3.12 and curl. Use a short folder name on Windows, enable long paths and use the SSD for code and scratch space. Allow several GB per Python environment plus checkpoints. The first setup downloads from public repositories. Do not upload private scripts to the public repository.
+
+## Windows PowerShell
+
+```powershell
+git clone --branch feature/v1.4.1-unified-engine https://github.com/punitsinghthakur/unified-ai-documentary-engine.git engine
+Set-Location engine
+npm ci
+py -3.12 -m venv .venv
+$env:PYTHON = "$PWD\.venv\Scripts\python.exe"
+$env:CHROME = "C:\Program Files\Google\Chrome\Application\chrome.exe"
+$env:OMP_NUM_THREADS = "2"
+& $env:PYTHON -m pip install torch==2.8.0 --index-url https://download.pytorch.org/whl/cpu
+& $env:PYTHON -m pip install -r unified/requirements.txt
+& $env:PYTHON -m spacy download en_core_web_sm
+& $env:PYTHON unified/setup.py mithi kokoro
+npm run unified -- inbox/kargil.json
+```
+
+Adjust CHROME for your installation. Linux users can activate a 3.12 venv, run the same pip and setup commands with python and set CHROME to the Chrome executable. Default Linux executable is /usr/bin/chromium. Use UTF-8 text files. On the i3, start with a single preview, close other apps and keep models on the HDD if SSD space is limited. Use cloud runners for image generation. GitHub quotas and public artifact visibility apply.
+
+```sh
+npm run unified -- inbox/bhopal.json
+npm run unified -- examples/raniganj-preview.json
+npm run unified -- examples/dialogue.json
+npm run unified -- examples/valley-smoke.json
+npm run unified -- inbox/kargil.json full
+python unified/voice.py mithi satvik charvi
+python unified/voice.py kokoro hf_alpha hm_omega
+```
+
+Preview is 640×360 at 12 fps. Full is 1280×720 at 24 fps. Use this candidate only for review. Movie, UTF-8 SRT, plan and QA JSON are in out/. Use different basenames to keep outputs separate. Clear out/cache after model or adapter changes. Scenes are cached by normalized data and renderer bundle. The program buffers the soundtrack in memory, so split long projects into parts.
+
+## Optional Indic and ASR
+
+Use a separate Python 3.11 environment for Indic. Install torch==2.5.1 and torchaudio==2.5.1 from the PyTorch CPU index, then install scripts/hindi/requirements-indic.txt. Run python scripts/hindi/prepare_indic.py for the official 1.52 GB ZIP and python unified/voice.py indic male female in this environment. Set INDIC_PYTHON to its executable for mixed stories. The prepared model lives under models/v1/hi unless INDIC_DIR points elsewhere. Use trusted checkpoint sources only.
+
+On Linux with recent stable Rust, a C compiler, Bash and FFmpeg, run the following after producing voice WAV and JSON pairs in out/.
+
+```sh
+python unified/setup.py asr
+bash scripts/hindi/install-tinyasr.sh
+python scripts/hindi/tinyasr_qa.py out/tinyasr-audit out out/audit.json
+```
+
+## AI drafts
+
+Install Pillow and openvino-genai==2026.5.1.0. Run python unified/setup.py lcm then python unified/assets.py requests/ridge.json or requests/vertical.json. Inspect the PNG and JSON under out/review. After manual review, repeat the assets command with the exact PNG SHA-256 as the last argument. This promotes the pair to approved/. Check the model license and image rights before sharing. The unified compositor matches landscape prompt and seed. Portrait generation is for separate asset review. When a scene requests a missing background, copy the request from out/requests to requests/ and follow these same steps.
+
+## Mobile GitHub
+
+1. In GitHub mobile web, switch to feature/v1.4.1-unified-engine. Create inbox/name.txt or inbox/name.json using a simple ASCII filename. One Hindi line per shot, optionally prefixed with the speaker name and a colon. Commit to that branch. The push starts Unified CPU studio. The legacy stories/ JSON workflow is separate.
+2. Open Actions, choose the run for your commit, inspect Regression gates and Render selected stories, then download studio under Artifacts. Use desktop site mode if necessary.
+3. GitHub displays Run workflow only when a workflow is registered on the default branch. Until then use branch pushes. Once registered, select this feature branch, task render, story path and quality. Regression runs three documentaries and dialogue. Compare synthesizes six clips and runs TinyASR.
+4. Draft takes a requests/*.json path. Review the downloaded PNG. Approve takes that path, the draft run number from the URL and the PNG hash. The resulting studio ZIP includes approved/. Upload the reviewed pair to approved/ on the development branch or copy locally. This workflow has no repository write token.
+5. Render Untold Story retains all-raniganj and all-bhopal batch choices. Leave preview enabled for the first pass. Explicit local voices fail on errors. Legacy auto is an opt-in network mode which warns and retries with Kokoro if Edge fails. Legacy default is Kokoro.
+
+## Legacy and tests
+
+Run python unified/setup.py legacy once for the exact documentary fixtures and quantized Kokoro files, which are excluded from Git. Use npm run render -- stories/demo-hybrid.json --preview for the original Remotion schema after npm run setup:browser. The original renderer retains its intro, pre-recorded audio and clip semantics. For tests run npm run typecheck, npm test, python -m unittest discover -s tests and python tests/workflow.py. Use npm run validate -- stories/raniganj-part-01.json for individual legacy scripts.
+
+## Native cartoon adapter
+
+Run python unified/setup.py cartoon to fetch the pinned cartoon source and asset library into the ignored .refs/cartoon folder. The same parser detects original bg_ scenes with speech, calls the upstream registry, cast expansion and validation, and requests each pose from the rig engine at the export frame rate. Use npm run unified -- path/to/story.json. Retain the original speech start times and duration fields. The shared timeline delays overlapping lines to preserve synthesized speech. Long narration may move speech past a planned beat. Use explicit voices keyed by actor ID for predictable casting. The separate legacy cartoon-clip bridge remains available for precomposited footage.

@@ -1,0 +1,23 @@
+coal_mine 2d 48
+out/full-test.mp4 [
+  {
+    codec_type: 'video',
+    width: 1280,
+    height: 720,
+    duration: '2.000000',
+    nb_frames: '48',
+    side_data_list: [ {} ]
+  },
+  { codec_type: 'audio', duration: '2.000000', nb_frames: '48' }
+]
+out/full-test.mp4 [
+  {
+    codec_type: 'video',
+    width: 1280,
+    height: 720,
+    duration: '2.000000',
+    nb_frames: '48',
+    side_data_list: [ {} ]
+  },
+  { codec_type: 'audio', duration: '2.000000', nb_frames: '48' }
+]

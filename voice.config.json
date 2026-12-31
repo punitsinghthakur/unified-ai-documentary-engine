@@ -1,0 +1,6 @@
+{
+  "defaultMode": "kokoro",
+  "autoVoice": "edge-madhur",
+  "rate": "-5%",
+  "pitch": "+0Hz"
+}

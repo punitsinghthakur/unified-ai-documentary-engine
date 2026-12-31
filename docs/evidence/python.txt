@@ -1,0 +1,9 @@
+..{"request": {"prompt": "test fixture", "seed": 1, "orientation": "landscape"}, "revision": "340a03e5488f36f7f222e6efa29819850ad7e4be", "sha256": "506d2d256c6384926b36724f62045a78fd8eb8b85a8e33d76a23a8892c80fb34", "key": "f5f74714eacee4669330d61b01bf4aa605c4fd76bcb8a69db3410674bd07f1c6"}
+bg_test_landscape: 0.02s; draft
+.
+----------------------------------------------------------------------
+Ran 3 tests in 0.235s
+
+OK
+bg_test_landscape: approved and registered
+bg_test_landscape: already approved; skipped

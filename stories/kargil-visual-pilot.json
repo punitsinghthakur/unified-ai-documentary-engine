@@ -1,0 +1,12 @@
+{
+ "meta":{"title":"कारगिल • दृश्य परीक्षण","kind":"documentary","disclaimer":"सांकेतिक पुनर्निर्माण; वास्तविक फुटेज नहीं।","sources":[{"title":"रक्षा मंत्रालय, कारगिल विजय दिवस 2023","url":"https://www.pib.gov.in/PressReleasePage.aspx?PRID=1942833"}]},
+ "settings":{"width":1280,"height":720,"fps":24},
+ "config":{"animationMode":"hybrid","quality":"medium","colors":{"saturation":0.92,"brightness":1,"contrast":1.04}},
+ "autoNarration":true,"voiceMode":"kokoro","narrationStyle":"historical",
+ "intro":{"enabled":true,"duration":5,"style":"historical","title":"कारगिल  •  १९९९","titleAnimation":true,"music":false,"mode":"3d","text":"कारगिल की कहानी।"},
+ "scenes":[
+  {"type":"world3d","animationMode":"3d","environment":"highlands","lighting":"day","weather":"clear","camera":"aerial","flood":0,"assets":[],"caption":"कारगिल का पहाड़ी भूगोल","chapter":"१९९९","narration":{"lines":["ऊँचे और पथरीले पहाड़ों के बीच कारगिल का क्षेत्र है।"]}},
+  {"type":"landscape","animationMode":"2d","environment":"highlands","lighting":"overcast","weather":"snow","camera":"pan","flood":0,"assets":[],"caption":"कठिन पर्वतीय परिस्थितियाँ","chapter":"सांकेतिक दृश्य","narration":{"lines":["यहाँ की कठोर प्राकृतिक परिस्थितियाँ जीवन को चुनौती देती हैं।"]}},
+  {"type":"timeline2d","animationMode":"2d","caption":"कारगिल विजय दिवस","steps":["१९९९","२६ जुलाई"],"note":"रक्षा मंत्रालय के अनुसार विजय की स्मृति","narration":{"lines":["छब्बीस जुलाई को कारगिल विजय दिवस मनाया जाता है।"]}}
+ ]
+}

@@ -1,0 +1,75 @@
+import * as T from 'three'
+import {drawIndustrial} from '../src/industrial2d'
+import {drawMine} from '../src/mine'
+import {buildIndustrial} from '../src/industrial'
+import {buildHighlands,drawHighlands} from '../src/highlands'
+import {buildWorld} from '../src/world'
+import {drawLandscape} from '../src/landscape2d'
+import {drawCast} from './actors'
+window.init=async({s,w,h,fps,meta,bg})=>{
+ const canvas=document.createElement('canvas')
+ canvas.width=w;canvas.height=h
+ const c=canvas.getContext('2d',{willReadFrequently:true}),cfg=s.config
+ let world,renderer,img
+ if(bg){img=new Image();img.src=bg;await img.decode()}
+ if(s.mode!=='2d'){
+  renderer=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true,alpha:true})
+  renderer.setSize(w,h);renderer.shadowMap.enabled=cfg.environment.shadows
+  const create={industrial_city:buildIndustrial,highlands:buildHighlands,mountain_valley:buildWorld}[s.environment]
+  world=create(s,w/h,cfg)
+  if(img)world.scene.background=null
+ }
+ const label=(text,y,size,color,x=64)=>{
+  c.font='bold '+size+'px "Noto Sans Devanagari", sans-serif';c.fillStyle=color
+  c.fillText(text,x,y,1150)
+ }
+ window.frame=async(i,layer)=>{
+  const p=i/Math.max(1,s.frames-1),t=i/fps
+  c.save();c.fillStyle='#142432';c.fillRect(0,0,w,h)
+  if(layer){
+   img=new Image();img.src='data:image/jpeg;base64,'+layer;await img.decode()
+  }
+  if(img)c.drawImage(img,0,0,w,h)
+  if(world){
+   world.update(t,p,0);renderer.render(world.scene,world.camera)
+   if(!renderer.info.render.calls)throw Error('Empty WebGL scene')
+   c.drawImage(renderer.domElement,0,0)
+  }else if(!img){
+   if(s.environment==='coal_mine')drawMine(c,w,h,s,t,p)
+   else if(s.environment==='industrial_city')drawIndustrial(c,w,h,s,cfg,t,p)
+   else if(s.environment==='highlands')drawHighlands(c,w,h,s,cfg,t)
+   else drawLandscape(c,w,h,s,cfg,t,p,0)
+  }
+  c.scale(w/1280,h/720)
+  const line=s.lines.find(l=>l.start<=t&&t<l.end)
+  drawCast(c,s,t,p,line,s.mouth?.[i])
+  if(s.map){
+   c.strokeStyle='#ffd58a';c.lineWidth=5;c.beginPath()
+   for(const [x,y] of s.map.slice(0,1+Math.ceil(p*s.map.length)))c.lineTo(x*1280,y*720)
+   c.stroke()
+  }
+  if(s.steps)label(s.steps[Math.floor(p*.999*s.steps.length)],355,55,'white')
+  const shade=c.createLinearGradient(0,0,0,720)
+  for(const [at,color] of [[0,'#061221e8'],[.27,'#06122100'],[.7,'#06122100'],[1,'#061221fa']])shade.addColorStop(at,color)
+  c.fillStyle=shade;c.fillRect(0,0,1280,720)
+  if(s.chapter||meta?.title||s.location){c.fillStyle='#f1b667';c.fillRect(47,38,5,60)}
+  label(s.chapter||meta?.title||s.location||'',78,35,'#fff3d8')
+  if(meta?.kind==='documentary')label('सांकेतिक पुनर्निर्माण  •  समीक्षा प्रति',73,23,'#ffffff',867)
+  if(s.environment==='highlands'&&s.mode==='hybrid'){
+   c.fillStyle='#ffffff66';c.fillRect(64,581,1152,3)
+   c.fillStyle='#f1b667';c.fillRect(64,580,1152*p,5)
+   label(s.location||'',558,40,'#ffffff')
+  }
+  if(line){
+   c.font='bold 32px "Noto Sans Devanagari"';let rows=['']
+   for(const word of line.text.split(/\s+/)){
+    if(c.measureText(rows.at(-1)+word).width>1100)rows.push('')
+    rows[rows.length-1]+=word+' '
+   }
+   c.textAlign='center';c.shadowColor='#03080f';c.shadowBlur=7
+   rows.forEach((row,j)=>label(row,662-42*(rows.length-1-j),32,'white',640))
+  }
+  c.restore()
+  return canvas.toDataURL('image/jpeg',.935).split(',')[1]
+ }
+}

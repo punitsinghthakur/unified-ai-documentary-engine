@@ -1,0 +1,1 @@
+{"config":{"animationMode":"2d"},"voices":{"मोहन":"mithi:satvik","रीना":"mithi:charvi"},"scenes":[{"environment":"highlands","prop":"letter","actors":[{"asset":"मोहन","x":0.39,"action":"turn"},{"asset":"रीना","x":0.61,"expression":"sad","view":"three-quarter"}],"speech":[{"speaker":"मोहन","text":"यह चिट्ठी तुम्हारे लिए है।"},{"speaker":"रीना","text":"धन्यवाद, मोहन।"}]}]}

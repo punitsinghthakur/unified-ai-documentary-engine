@@ -1,0 +1,11 @@
+.refs/
+.venv/
+.cargo/
+.rustup/
+models/
+node_modules/
+out/
+__pycache__/
+.env*
+.cache/
+public/audio/

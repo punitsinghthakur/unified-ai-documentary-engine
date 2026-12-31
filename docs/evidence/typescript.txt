@@ -1,0 +1,2 @@
+> unified-documentary@1.4.1 typecheck
+> tsc --noEmit

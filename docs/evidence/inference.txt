@@ -1,0 +1,16 @@
+{"request": {"prompt": "Remote high altitude Himalayan ridges, blue hour, orange light on snow, layered mountains above low clouds, panoramic documentary landscape, no people, no text", "orientation": "landscape", "seed": 1999}, "revision": "340a03e5488f36f7f222e6efa29819850ad7e4be", "sha256": "3ab97620b823621819478637ecf39637b770bf6c3d9d7d84650e9ea630336d71", "key": "94f564e09593061175ee2e126f56beb27287965ada10c8bcec37c758bc83a663"}
+
+real	1m44.201s
+user	2m25.018s
+sys	0m22.293s
+{"request": {"prompt": "Remote high altitude Himalayan ridges, blue hour, orange light on snow, layered mountains above low clouds, panoramic documentary landscape, no people, no text", "orientation": "portrait", "seed": 1999}, "revision": "340a03e5488f36f7f222e6efa29819850ad7e4be", "sha256": "a12b24a938b5d11f5db8fd608fb9f2a37822ccb16083622b758f267de285688e", "key": "9c54ff672982cb718ef90b1ac71003cca9794150d673fab214969563d6aa7050"}
+
+real	1m23.915s
+user	2m3.191s
+sys	0m18.850s
+{"voice": "satvik", "engine": "mithi", "seconds": 3.35, "runtime": 16.810468060000005, "rms": 0.05143664578191544}
+{"voice": "charvi", "engine": "mithi", "seconds": 3.55, "runtime": 2.297732744999962, "rms": 0.05420643298216069}
+{"voice": "hm_omega", "engine": "kokoro", "seconds": 3.498666666666667, "runtime": 10.665477528999986, "rms": 0.1613696654849124}
+{"voice": "hf_alpha", "engine": "kokoro", "seconds": 3.52, "runtime": 6.864868265000041, "rms": 0.16980725277483036}
+male 114.28392362594604
+female 10.417290925979614

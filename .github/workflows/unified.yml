@@ -1,0 +1,153 @@
+name: Unified CPU studio
+on:
+  push:
+    paths: ['render-batch.txt', 'inbox/*.txt', 'inbox/*.json', 'unified/**', 'tests/**', '.github/workflows/unified.yml']
+  workflow_dispatch:
+    inputs:
+      task:
+        type: choice
+        options: [render, compare, draft, approve, regression]
+        default: render
+      story:
+        default: inbox/kargil.json
+      quality:
+        type: choice
+        options: [preview, full]
+      request:
+        default: requests/ridge.json
+      run_id:
+        description: Source draft run ID for approval
+      sha256:
+        description: Reviewed PNG hash for approval
+permissions:
+  contents: read
+  actions: read
+jobs:
+  studio:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 150
+    env:
+      TASK: ${{ inputs.task || 'changed' }}
+      STORY: ${{ inputs.story }}
+      QUALITY: ${{ inputs.quality || 'preview' }}
+      REQUEST: ${{ inputs.request }}
+      SHA: ${{ inputs.sha256 }}
+      BEFORE: ${{ github.event.before }}
+      OMP_NUM_THREADS: 2
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: unified/requirements.txt
+      - uses: actions/cache@v4
+        with:
+          path: models
+          key: models-${{ runner.os }}-${{ env.TASK }}-${{ hashFiles('unified/checksums.json') }}
+      - name: Regression gates
+        run: |
+          npm ci --no-audit
+          python -m pip install Pillow PyYAML
+          python unified/setup.py legacy
+          npm run typecheck
+          npm test
+          python -m unittest discover -s tests
+          python tests/workflow.py
+      - if: env.TASK == 'approve'
+        uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ inputs.run_id }}
+          name: studio
+          path: out
+      - if: env.TASK == 'approve' || env.TASK == 'draft'
+        run: |
+          [[ "$REQUEST" =~ ^requests/[a-zA-Z0-9_-]+\.json$ ]]
+          if [[ "$TASK" == draft ]]; then
+            python -m pip install openvino-genai==2026.5.1.0
+            python unified/setup.py lcm
+            python unified/assets.py "$REQUEST"
+          else
+            [[ "$SHA" =~ ^[0-9a-f]{64}$ ]]
+            python unified/assets.py "$REQUEST" "$SHA"
+            cp -r approved out/
+          fi
+      - if: env.TASK != 'approve' && env.TASK != 'draft'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg fonts-noto-core
+          echo "CHROME=$(which google-chrome)" >> "$GITHUB_ENV"
+          python -m pip install --index-url https://download.pytorch.org/whl/cpu torch==2.8.0
+          python -m pip install -r unified/requirements.txt
+          python -m spacy download en_core_web_sm
+          python unified/setup.py mithi kokoro
+      - name: Render selected stories
+        if: env.TASK == 'render' || env.TASK == 'changed' || env.TASK == 'regression'
+        run: |
+          files=("$STORY")
+          if [[ "$TASK" == regression ]]; then
+            files=(inbox/bhopal.json examples/raniganj-preview.json inbox/kargil.json examples/dialogue.json)
+          elif [[ "$TASK" == changed ]]; then
+            git rev-parse --verify -q "$BEFORE^{commit}" || BEFORE=$(git hash-object -t tree /dev/null)
+            if ! git diff --quiet "$BEFORE" HEAD -- render-batch.txt && [[ -f render-batch.txt ]]; then
+              mapfile -t batch < render-batch.txt
+              QUALITY="${batch[0]}"
+              [[ "$QUALITY" == preview || "$QUALITY" == full ]]
+              files=("${batch[@]:1}")
+              (( ${#files[@]} > 0 ))
+            else
+              mapfile -d '' files < <(git diff --diff-filter=AM --name-only -z "$BEFORE" HEAD -- inbox)
+              if (( ! ${#files[@]} )); then files=(examples/raniganj-preview.json examples/dialogue.json examples/valley-smoke.json); fi
+            fi
+          fi
+          for story in "${files[@]}"; do
+            [[ "$story" =~ ^(inbox|examples|stories)/[A-Za-z0-9_-]+\.(txt|json)$ && ! -L "$story" ]]
+            if grep -q "\"bg_" "$story" && [[ ! -d .refs/cartoon ]]; then python unified/setup.py cartoon; fi
+            node unified/render.mjs "$story" "$QUALITY"
+            test -s "out/$(basename "${story%.*}").mp4"
+          done
+          python docs/check_media.py > out/sync.json
+          cat out/sync.json
+          for video in out/*.mp4; do
+            echo "### $(basename "$video")" >> "$GITHUB_STEP_SUMMARY"
+            ffprobe -v error -show_entries stream=codec_type,width,height,duration,nb_frames -of csv "$video" >> "$GITHUB_STEP_SUMMARY"
+            sha256sum "$video" >> "$GITHUB_STEP_SUMMARY"
+          done
+      - if: env.TASK == 'compare'
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          update-environment: false
+        id: indic
+      - if: env.TASK == 'compare'
+        env:
+          PY311: ${{ steps.indic.outputs.python-path }}
+        run: |
+          python unified/voice.py mithi satvik charvi
+          python unified/voice.py kokoro hf_alpha hm_omega
+          "$PY311" -m venv /tmp/indic
+          py=/tmp/indic/bin/python
+          "$py" -m pip install --index-url https://download.pytorch.org/whl/cpu torch==2.5.1 torchaudio==2.5.1
+          "$py" -m pip install -r scripts/hindi/requirements-indic.txt
+          "$py" scripts/hindi/prepare_indic.py
+          "$py" unified/voice.py indic male female
+          python unified/setup.py asr
+          bash scripts/hindi/install-tinyasr.sh
+          python scripts/hindi/tinyasr_qa.py out/tinyasr-audit out out/audit.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: studio
+          path: |
+            out/
+            !out/cache/
+            !out/*.pcm
+            !out/tinyasr-audit
