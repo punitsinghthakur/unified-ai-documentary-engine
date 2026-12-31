@@ -1,6 +1,6 @@
 {
   "name": "unified-documentary",
-  "version": "1.4.1",
+  "version": "1.4.2",
   "description": "Independent code-based documentary animation engine",
   "scripts": {
     "validate": "node scripts/validate.mjs",

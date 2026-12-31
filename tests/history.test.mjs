@@ -1,0 +1,27 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import fs from 'node:fs'
+import {parse} from '../unified/story.mjs'
+import {buildSync} from 'esbuild'
+const file='inbox/hitler-ep00-introduction.json'
+const raw=fs.readFileSync(file,'utf8')
+const pilot=JSON.parse(raw)
+const change=(s,animationMode='2d')=>parse(JSON.stringify({...pilot,scenes:[{...pilot.scenes[0],animationMode,history:s}]}))
+test('official Chapter 01 complete, no added or missing narration',()=>{
+ const original=fs.readFileSync('scripts/hitler-ep00-narration-hi.txt','utf8').split('Chapter 02')[0].split('\n').slice(1).join(' ').trim().replace(/\s+/g,' ')
+ const plan=parse(raw)
+ assert.equal(plan.scenes.flatMap(s=>s.lines.map(l=>l.text)).join(' '),original)
+ assert.equal(plan.scenes.length,14)
+ assert.ok(plan.scenes.every(s=>s.history&&s.lines.every(l=>l.voice==='mithi:satvik')))
+})
+test('reject unsupported borders, missing source, invalid ages and anachronisms',()=>{
+ for(const [set,year,extra] of [['atlas',1939],['radio',1889],['street',1900,{residents:['reader']}],['street',1930,{source:78}],['ruins',1945,{plate:'austria1889'}]]){
+  assert.throws(()=>change({set,year,source:0,...extra}))
+ }
+ for(const year of [1914,1930,1938,1945])assert.equal(change({set:'atlas',year,source:0}).scenes[0].history.year,year)
+})
+test('historical strict modes and browser module graph',()=>{
+ for(const mode of ['2d','3d','hybrid'])assert.equal(change({set:'government',year:1933,source:0},mode).scenes[0].mode,mode)
+ assert.throws(()=>change({set:'newspaper',year:1933,source:0},'3d'))
+ assert.ok(buildSync({bundle:true,entryPoints:['unified/frame.js'],write:false}).outputFiles[0].contents.length>0)
+})

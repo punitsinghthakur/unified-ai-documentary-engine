@@ -1,3 +1,5 @@
+import {buildPeriod} from './history3d'
+import {periodLayer} from './history2d'
 import * as T from 'three'
 import {drawIndustrial} from '../src/industrial2d'
 import {drawMine} from '../src/mine'
@@ -15,7 +17,7 @@ window.init=async({s,w,h,fps,meta,bg})=>{
  if(s.mode!=='2d'){
   renderer=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true,alpha:true})
   renderer.setSize(w,h);renderer.shadowMap.enabled=cfg.environment.shadows
-  const create={industrial_city:buildIndustrial,highlands:buildHighlands,mountain_valley:buildWorld}[s.environment]
+  const create={historical:buildPeriod,industrial_city:buildIndustrial,highlands:buildHighlands,mountain_valley:buildWorld}[s.environment]
   world=create(s,w/h,cfg)
   if(img)world.scene.background=null
  }
@@ -34,13 +36,14 @@ window.init=async({s,w,h,fps,meta,bg})=>{
    world.update(t,p,0);renderer.render(world.scene,world.camera)
    if(!renderer.info.render.calls)throw Error('Empty WebGL scene')
    c.drawImage(renderer.domElement,0,0)
-  }else if(!img){
+  }else if(!img&&!s.history){
    if(s.environment==='coal_mine')drawMine(c,w,h,s,t,p)
    else if(s.environment==='industrial_city')drawIndustrial(c,w,h,s,cfg,t,p)
    else if(s.environment==='highlands')drawHighlands(c,w,h,s,cfg,t)
    else drawLandscape(c,w,h,s,cfg,t,p,0)
   }
   c.scale(w/1280,h/720)
+  if(s.history)periodLayer(c,s,t,p,img)
   const line=s.lines.find(l=>l.start<=t&&t<l.end)
   drawCast(c,s,t,p,line,s.mouth?.[i])
   if(s.map){
@@ -54,7 +57,7 @@ window.init=async({s,w,h,fps,meta,bg})=>{
   c.fillStyle=shade;c.fillRect(0,0,1280,720)
   if(s.chapter||meta?.title||s.location){c.fillStyle='#f1b667';c.fillRect(47,38,5,60)}
   label(s.chapter||meta?.title||s.location||'',78,35,'#fff3d8')
-  if(meta?.kind==='documentary')label('सांकेतिक पुनर्निर्माण  •  समीक्षा प्रति',73,23,'#ffffff',867)
+  if(meta?.kind==='documentary')label(s.history?(img?'AI पुनर्निर्माण  •  मूल फ़ुटेज नहीं':'दृश्य पुनर्निर्माण  •  मूल फ़ुटेज नहीं'):'सांकेतिक पुनर्निर्माण  •  समीक्षा प्रति',73,23,'#ffffff',854)
   if(s.environment==='highlands'&&s.mode==='hybrid'){
    c.fillStyle='#ffffff66';c.fillRect(64,581,1152,3)
    c.fillStyle='#f1b667';c.fillRect(64,580,1152*p,5)
@@ -68,6 +71,10 @@ window.init=async({s,w,h,fps,meta,bg})=>{
    }
    c.textAlign='center';c.shadowColor='#03080f';c.shadowBlur=7
    rows.forEach((row,j)=>label(row,662-42*(rows.length-1-j),32,'white',640))
+  }
+  if(s.history){
+   c.fillStyle='#091522';c.globalAlpha=Math.max(0,1-Math.min(i,s.frames-1-i)/Math.max(1,fps*.15))
+   c.fillRect(0,0,1280,720)
   }
   c.restore()
   return canvas.toDataURL('image/jpeg',.935).split(',')[1]

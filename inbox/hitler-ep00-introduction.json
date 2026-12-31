@@ -1,0 +1,261 @@
+{
+  "meta": {
+    "title": "हिटलर — आतंक का इतिहास",
+    "kind": "documentary",
+    "review": "pending",
+    "sources": [
+      {
+        "title": "UNHCR • The State of the World’s Refugees, chapter 1",
+        "url": "https://www.unhcr.org/sites/default/files/legacy-pdf/3ebf9ba80.pdf"
+      },
+      {
+        "title": "USHMM • Children",
+        "url": "https://encyclopedia.ushmm.org/content/en/article/hidden-children-hardships"
+      },
+      {
+        "title": "USHMM • War",
+        "url": "https://encyclopedia.ushmm.org/content/en/article/world-war-ii-in-europe"
+      },
+      {
+        "title": "USHMM • Hitler",
+        "url": "https://encyclopedia.ushmm.org/content/en/article/adolf-hitler"
+      },
+      {
+        "title": "USHMM • Holocaust",
+        "url": "https://encyclopedia.ushmm.org/content/en/article/introduction-to-the-holocaust"
+      },
+      {
+        "title": "USHMM • Early years",
+        "url": "https://encyclopedia.ushmm.org/content/en/article/adolf-hitler-early-years-1889-1921"
+      }
+    ]
+  },
+  "voice": "mithi:satvik",
+  "config": {
+    "animationMode": "hybrid",
+    "quality": "low"
+  },
+  "scenes": [
+    {
+      "environment": "historical",
+      "history": {
+        "set": "ruins",
+        "year": 1945,
+        "source": 0
+      },
+      "chapter": "विनाश की तस्वीर",
+      "text": "साल उन्नीस सौ पैंतालीस।",
+      "speed": 0.91,
+      "animationMode": "2d",
+      "camera": "push",
+      "weather": "clear"
+    },
+    {
+      "environment": "historical",
+      "history": {
+        "set": "ruins",
+        "year": 1945,
+        "source": 0,
+        "plate": "ruins1945"
+      },
+      "chapter": "यूरोप  /  1945",
+      "text": "यूरोप के कई शहर मलबे में बदल चुके थे।",
+      "speed": 0.91,
+      "animationMode": "2d",
+      "camera": "pan",
+      "weather": "rain"
+    },
+    {
+      "environment": "historical",
+      "history": {
+        "set": "street",
+        "year": 1930,
+        "source": 0,
+        "residents": [
+          "reader",
+          "commuter",
+          "pupil"
+        ]
+      },
+      "chapter": "युद्ध से पहले",
+      "text": "जिन सड़कों पर कभी जिंदगी दौड़ती थी, वहां अब तबाही के निशान दिखाई दे रहे थे।",
+      "speed": 0.91,
+      "animationMode": "2d",
+      "camera": "push",
+      "weather": "clear"
+    },
+    {
+      "environment": "historical",
+      "history": {
+        "set": "ruins",
+        "year": 1945,
+        "source": 0,
+        "residents": [
+          "reader",
+          "commuter"
+        ]
+      },
+      "chapter": "विस्थापन",
+      "text": "लाखों परिवार अपने घरों से बेघर हो चुके थे।",
+      "speed": 0.91,
+      "animationMode": "2d",
+      "camera": "pan",
+      "weather": "rain"
+    },
+    {
+      "environment": "historical",
+      "history": {
+        "set": "memory",
+        "year": 1945,
+        "source": 1
+      },
+      "chapter": "बिछड़े परिवार",
+      "text": "न जाने कितने बच्चे अपने माता-पिता से बिछड़ चुके थे।",
+      "speed": 0.91,
+      "animationMode": "hybrid",
+      "camera": "push",
+      "weather": "clear"
+    },
+    {
+      "environment": "historical",
+      "history": {
+        "set": "timeline",
+        "year": 1945,
+        "source": 2
+      },
+      "chapter": "युद्ध के वर्ष",
+      "text": "मानव इतिहास के सबसे विनाशकारी युद्धों में से एक अपने अंतिम दौर में था।",
+      "speed": 0.91,
+      "animationMode": "2d",
+      "camera": "pan",
+      "weather": "clear"
+    },
+    {
+      "environment": "historical",
+      "history": {
+        "set": "atlas",
+        "year": 1930,
+        "source": 2
+      },
+      "chapter": "मध्य यूरोप",
+      "text": "इस विनाश के पीछे कई राजनीतिक और ऐतिहासिक कारण थे।",
+      "speed": 0.91,
+      "animationMode": "2d",
+      "camera": "push",
+      "weather": "clear"
+    },
+    {
+      "environment": "historical",
+      "history": {
+        "set": "government",
+        "year": 1933,
+        "source": 3
+      },
+      "chapter": "सत्ता का केंद्र",
+      "speed": 0.91,
+      "animationMode": "hybrid",
+      "camera": "pan",
+      "weather": "clear",
+      "speech": [
+        {
+          "text": "लेकिन यूरोप में इस युद्ध को शुरू करने"
+        },
+        {
+          "text": "और मानवता के विरुद्ध भयानक अपराधों के लिए जिम्मेदार शासन के केंद्र में था एक व्यक्ति।"
+        }
+      ]
+    },
+    {
+      "environment": "historical",
+      "history": {
+        "set": "document",
+        "year": 1933,
+        "source": 3
+      },
+      "chapter": "एडोल्फ हिटलर",
+      "text": "एडोल्फ हिटलर।",
+      "speed": 0.91,
+      "animationMode": "2d",
+      "camera": "push",
+      "weather": "clear"
+    },
+    {
+      "environment": "historical",
+      "history": {
+        "set": "street",
+        "year": 1889,
+        "source": 5,
+        "plate": "austria1889"
+      },
+      "chapter": "ऑस्ट्रिया  /  1889",
+      "text": "आखिर कौन था यह व्यक्ति?",
+      "speed": 0.91,
+      "animationMode": "2d",
+      "camera": "pan",
+      "weather": "clear"
+    },
+    {
+      "environment": "historical",
+      "history": {
+        "set": "chamber",
+        "year": 1933,
+        "source": 3
+      },
+      "chapter": "लोकतंत्र का अंत",
+      "text": "कैसे एक साधारण परिवार में जन्मा इंसान जर्मनी का तानाशाह बन गया?",
+      "speed": 0.91,
+      "animationMode": "hybrid",
+      "camera": "push",
+      "weather": "clear"
+    },
+    {
+      "environment": "historical",
+      "history": {
+        "set": "newspaper",
+        "year": 1935,
+        "source": 4
+      },
+      "chapter": "प्रचार और नफ़रत",
+      "speed": 0.91,
+      "animationMode": "2d",
+      "camera": "pan",
+      "weather": "clear",
+      "speech": [
+        {
+          "text": "कैसे उसके शासन ने इंसानों के बीच नफरत की ऐसी दीवार खड़ी कर दी,"
+        },
+        {
+          "text": "जिसने पूरी दुनिया का इतिहास बदल दिया?"
+        }
+      ]
+    },
+    {
+      "environment": "historical",
+      "history": {
+        "set": "memory",
+        "year": 1945,
+        "source": 4
+      },
+      "chapter": "स्मृति",
+      "text": "यह कहानी सिर्फ एक तानाशाह की नहीं है।",
+      "speed": 0.91,
+      "animationMode": "hybrid",
+      "camera": "push",
+      "weather": "clear"
+    },
+    {
+      "environment": "historical",
+      "history": {
+        "set": "radio",
+        "year": 1939,
+        "source": 4
+      },
+      "chapter": "हिटलर — आतंक का इतिहास",
+      "text": "यह कहानी है सत्ता, प्रचार, नफरत और विनाश की।",
+      "speed": 0.91,
+      "animationMode": "2d",
+      "camera": "pan",
+      "weather": "clear"
+    }
+  ]
+}

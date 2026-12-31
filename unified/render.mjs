@@ -1,3 +1,4 @@
+import {borders,approvedPlate} from './history.mjs'
 import fs from 'node:fs'
 import path from 'node:path'
 import {chromium} from 'playwright-core'
@@ -29,7 +30,22 @@ if(doc.requests.length){
  for(const request of doc.requests)fs.writeFileSync('out/requests/'+hash(JSON.stringify(request))+'.json',JSON.stringify(request,null,2))
  if(!fs.existsSync('approved'))throw Error('Review out/requests and approve backgrounds before rendering')
 }
-const {audio,srt}=narrate(doc,fps)
+let {audio,srt}=narrate(doc,fps)
+if(path.basename(file)==='hitler-ep00-introduction.json'){
+ const seconds=audio.length/48000
+ if(seconds<60||seconds>90){
+  for(const s of doc.scenes)s.speed=Math.max(.81,Math.min(1.12,s.speed*seconds/76))
+  ;({audio,srt}=narrate(doc,fps))
+ }
+ if(audio.length<60*48000||audio.length>90*48000)throw Error('Pilot outside review duration. Revise pauses without cutting words.')
+}
+let elapsed=0
+for(const s of doc.scenes){
+ s.startSeconds=elapsed
+ elapsed+=s.frames/fps
+ if(s.history?.plate)s.history.plateUsed=!!approvedPlate(s.history.plate)
+}
+fs.writeFileSync(dest+'.plan.json',JSON.stringify(doc,null,2))
 fs.writeFileSync(dest+'.pcm',audio)
 fs.writeFileSync(dest+'.srt',srt)
 const js=buildSync({entryPoints:['unified/frame.js'],bundle:true,write:false}).outputFiles[0].text
@@ -38,7 +54,8 @@ const browser=await chromium.launch({executablePath:process.env.CHROME||'/usr/bi
 const clips=[]
 try{
  for(const s of doc.scenes){
-  let bg
+  let bg=s.history?.plate?approvedPlate(s.history.plate):undefined
+  if(s.history?.set==='atlas')s.regions=borders(s.history.year)
   if(s.background){
    for(const f of fs.readdirSync('approved').filter(x=>/^[a-f0-9]{64}\.json$/.test(x))){
     const info=JSON.parse(fs.readFileSync('approved/'+f))
