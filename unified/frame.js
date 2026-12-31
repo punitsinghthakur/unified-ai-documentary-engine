@@ -23,9 +23,12 @@ window.init=async({s,w,h,fps,meta,bg})=>{
   c.font='bold '+size+'px "Noto Sans Devanagari", sans-serif';c.fillStyle=color
   c.fillText(text,x,y,1150)
  }
- window.frame=i=>{
+ window.frame=async(i,layer)=>{
   const p=i/Math.max(1,s.frames-1),t=i/fps
   c.save();c.fillStyle='#142432';c.fillRect(0,0,w,h)
+  if(layer){
+   img=new Image();img.src='data:image/jpeg;base64,'+layer;await img.decode()
+  }
   if(img)c.drawImage(img,0,0,w,h)
   if(world){
    world.update(t,p,0);renderer.render(world.scene,world.camera)

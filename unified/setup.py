@@ -16,6 +16,19 @@ def download(url,dest,expected):
 if __name__=='__main__':
     manifest=json.loads(Path('unified/checksums.json').read_text())
     for key in sys.argv[1:]:
+        if key=='cartoon':
+            import tempfile
+            target=Path('.refs/cartoon')
+            if target.exists():
+                raise FileExistsError('Cartoon runtime already exists, preserving it')
+            target.parent.mkdir(exist_ok=True)
+            with tempfile.TemporaryDirectory() as tmp:
+                pin='76e8c1c7f72e20626836f3bf5af7a4c727bcddbd'
+                subprocess.run(['git','init','-q',tmp],check=True)
+                subprocess.run(['git','-C',tmp,'fetch','--depth=1','https://github.com/punitsinghthakur/indian-2d-cartoon-story-generator.git',pin],check=True)
+                target.mkdir()
+                subprocess.run(['git','-C',tmp,'--work-tree='+str(target.resolve()),'checkout',pin,'--','cartoon','assets','assetRegistry.json','channel.config.json'],check=True)
+            continue
         if key=='legacy':
             import tempfile,shutil
             with tempfile.TemporaryDirectory() as tmp:

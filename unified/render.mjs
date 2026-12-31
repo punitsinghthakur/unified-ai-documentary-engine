@@ -3,13 +3,24 @@ import path from 'node:path'
 import {chromium} from 'playwright-core'
 import {buildSync} from 'esbuild'
 import {spawn} from 'node:child_process'
+import {createInterface} from 'node:readline'
 import {once} from 'node:events'
 import {parse,hash} from './story.mjs'
 import {ff,run,cache,narrate} from './audio.mjs'
 
 const [file,quality='preview']=process.argv.slice(2)
 const full=quality==='full',fps=full?24:12,w=full?1280:640,h=w*9/16
-const doc=parse(fs.readFileSync(file,'utf8'),!file.endsWith('.txt'))
+const raw=fs.readFileSync(file,'utf8').replace(/^\uFEFF/,'')
+const json=!file.endsWith('.txt')
+const python=process.env.PYTHON||'python'
+const rigged=json&&JSON.parse(raw).scenes?.some(s=>s.background?.startsWith('bg_')&&s.speech)
+const doc=rigged?parseRig():parse(raw,json)
+function parseRig(){
+ const plan=JSON.parse(run(python,['unified/cartoon.py','plan',file]))
+ plan.scenes=plan.scenes.map(rig=>({rig,animationMode:'2d',actors:[],duration:rig.duration,
+  chapter:plan.title,speech:rig.speech.map(l=>({...l,speaker:l.character??l.speaker}))}))
+ return parse(JSON.stringify(plan))
+}
 const dest='out/'+path.parse(file).name
 fs.mkdirSync(cache,{recursive:true})
 fs.writeFileSync(dest+'.plan.json',JSON.stringify(doc,null,2))
@@ -47,12 +58,19 @@ try{
   await page.evaluate(input=>window.init(input),input)
   const enc=spawn('ffmpeg',['-v','error','-y','-f','image2pipe','-framerate',String(fps),'-vcodec','mjpeg','-i','-','-c:v','libx264','-threads','2','-preset','veryfast','-pix_fmt','yuv420p',clip+'.tmp.mp4'],{stdio:['pipe','inherit','inherit']})
   const closed=once(enc,'close')
+  const rig=s.rig?spawn(python,['unified/cartoon.py','frames'],{stdio:['pipe','pipe','inherit']}):null
+  const finished=rig&&once(rig,'close')
+  const frames=rig&&createInterface({input:rig.stdout})[Symbol.asyncIterator]()
+  if(rig)rig.stdin.end(JSON.stringify([s,w,h,fps]))
   try{
    for(let i=0;i<s.frames;i++){
-    const jpeg=await page.evaluate(i=>window.frame(i),i)
+    const layer=frames?(await frames.next()).value:null
+    if(rig&&!layer)throw Error('Missing cartoon frame')
+    const jpeg=await page.evaluate(([i,layer])=>window.frame(i,layer),[i,layer])
     if(!enc.stdin.write(Buffer.from(jpeg,'base64')))await once(enc.stdin,'drain')
    }
-  }finally{enc.stdin.end();await page.close()}
+   if(finished&&(await finished)[0])throw Error('Cartoon worker failed')
+  }finally{if(rig&&rig.exitCode===null)rig.kill();enc.stdin.end();await page.close()}
   if((await closed)[0])throw Error('Encoding failed')
   fs.renameSync(clip+'.tmp.mp4',clip)
   console.log(s.environment,s.mode,s.frames)

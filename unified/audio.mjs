@@ -30,6 +30,7 @@ export function narrate(doc,fps){
   let at=.16
   const samples=[]
   for(const l of s.lines){
+   if(s.rig)at=Math.max(at,s.rig.speech[samples.length].start)
    const speed=Number(s.speed??1)
    if(!(speed>=.65&&speed<=1.5))throw Error('Invalid speed')
    const data=ff('-i',l.file,'-af','atempo='+speed,'-ar','24000','-ac','1','-f','s16le','-')
@@ -40,7 +41,7 @@ export function narrate(doc,fps){
    at=l.end+.32
   }
   s.cues=s.narration?.actions?.map(a=>({...a,at:Math.ceil(fps*s.lines[a.lineIndex].end)/fps,duration:a.duration??3}))??s.cues??[]
-  s.frames=Math.ceil(fps*Math.max(at,...s.cues.map(a=>a.at+a.duration)))
+  s.frames=Math.ceil(fps*Math.max(at,s.rig?s.duration:0,...s.cues.map(a=>a.at+a.duration)))
   const buf=Buffer.alloc(2*rate*s.frames/fps)
   for(const [i,data] of samples)data.copy(buf,i*2)
   s.envelope=Array.from({length:s.frames},(_,i)=>{
