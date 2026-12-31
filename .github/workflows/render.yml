@@ -1,0 +1,195 @@
+name: Render Untold Story
+on:
+  push:
+    branches: ['**']
+    paths:
+      - 'stories/*.json'
+  workflow_dispatch:
+    inputs:
+      story:
+        description: Story JSON path inside stories/ or all-raniganj or all-bhopal
+        required: true
+        default: stories/raniganj-part-01.json
+      voice:
+        description: Narrator (config uses story or voice.config.json)
+        type: choice
+        default: config
+        options: [config, auto, edge-madhur, edge-swara, kokoro, mithi-satvik, mithi-charvi, indic-male, indic-female]
+      preview:
+        description: Render a low-resolution preview
+        type: boolean
+        default: true
+permissions:
+  contents: read
+jobs:
+  render:
+    if: github.event_name == 'workflow_dispatch' || !contains(github.event.head_commit.message, '[bootstrap]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Select new and changed stories
+        id: selection
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          BEFORE: ${{ github.event.before }}
+          AFTER: ${{ github.sha }}
+          MANUAL_STORY: ${{ inputs.story }}
+        run: |
+          python3 - <<'PY'
+          import json, os, re, subprocess
+          from pathlib import Path
+
+          pattern = re.compile(r"stories/[A-Za-z0-9_-][A-Za-z0-9_.-]*\.json")
+          def git(*args):
+              return subprocess.check_output(["git", *args]).decode("utf-8", errors="surrogateescape")
+
+          if os.environ["EVENT_NAME"] == "workflow_dispatch":
+              paths = [os.environ["MANUAL_STORY"]]
+              if paths == ["all-raniganj"]:
+                  paths = [f"stories/raniganj-part-{i:02}.json" for i in range(1, 4)]
+              if paths == ["all-bhopal"]:
+                  paths = [f"stories/bhopal-part-{i:02}.json" for i in range(1, 4)]
+              for p in paths:
+                  if not pattern.fullmatch(p) or not Path(p).is_file() or Path(p).is_symlink():
+                      raise SystemExit("Invalid or missing manual story JSON")
+          else:
+              root_import = False
+              before, after = os.environ["BEFORE"], os.environ["AFTER"]
+              if not before or set(before) == {"0"}:
+                  # GitHub Actions push payloads may omit per-commit added/modified arrays.
+                  # For a new branch use the parent of the first commit from the push.
+                  event = json.loads(Path(os.environ["GITHUB_EVENT_PATH"]).read_text())
+                  commits = event.get("commits", [])
+                  first = (commits[0].get("id") if commits else None) or after
+                  # Verify the commit exists before treating absence of a parent as a root import.
+                  git("cat-file", "-e", first + "^{commit}")
+                  try:
+                      parent = git("rev-parse", "--verify", "--quiet", first + "^").strip()
+                  except subprocess.CalledProcessError:
+                      root_import = True
+                      parent = git("hash-object", "-t", "tree", "/dev/null").strip()
+                      print("Initial repository import: select only self-contained autoNarration stories.")
+                  paths = git("diff", "--no-renames", "--diff-filter=AM", "--name-only", "-z", parent, after, "--", "stories/").split("\0")
+              else:
+                  # Compare the entire pushed range, not just the latest commit.
+                  try:
+                      paths = git("diff", "--no-renames", "--diff-filter=AM", "--name-only", "-z", before, after, "--", "stories/").split("\0")
+                  except subprocess.CalledProcessError:
+                      subprocess.run(["git", "fetch", "origin", before], check=True)
+                      paths = git("diff", "--no-renames", "--diff-filter=AM", "--name-only", "-z", before, after, "--", "stories/").split("\0")
+              invalid = [p for p in paths if p.startswith("stories/") and p.endswith(".json") and "/" not in p[len("stories/"):] and Path(p).is_file() and not pattern.fullmatch(p)]
+              if invalid:
+                  raise SystemExit("Invalid story filename (use ASCII letters, digits, hyphen, underscore, dot): " + repr(invalid))
+              paths = sorted({p for p in paths if pattern.fullmatch(p) and Path(p).is_file() and not Path(p).is_symlink()})
+              if root_import:
+                  selected = []
+                  for p in paths:
+                      try:
+                          story = json.loads(Path(p).read_text(encoding="utf-8-sig"))
+                      except (ValueError, OSError) as exc:
+                          print("Skipping unreadable initial-import JSON:", p, str(exc))
+                          continue
+                      if isinstance(story, dict) and story.get("autoNarration") is True:
+                          selected.append(p)
+                      else:
+                          print("Skipping legacy/demo on initial import:", p)
+                  paths = selected
+          Path(os.environ["RUNNER_TEMP"], "untold-story-list.txt").write_text("".join(p + "\n" for p in paths))
+          with open(os.environ["GITHUB_OUTPUT"], "a") as f:
+              f.write(f"count={len(paths)}\n")
+          print("Selected:", paths)
+          PY
+      - uses: actions/setup-node@v4
+        if: steps.selection.outputs.count != '0'
+        with:
+          node-version: '22'
+          cache: npm
+      - name: Dependencies
+        if: steps.selection.outputs.count != '0'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libnss3 libatk-bridge2.0-0 libgbm1 libgtk-3-0 libasound2t64 ffmpeg
+          npm ci --no-audit --no-fund
+          python3 unified/setup.py legacy
+          npm exec --no -- remotion browser ensure
+          npm run doctor --if-present
+      - uses: actions/setup-python@v5
+        if: steps.selection.outputs.count != '0'
+        with:
+          python-version: '3.11'
+      - name: Install Edge speech client
+        if: steps.selection.outputs.count != '0' && inputs.voice != 'kokoro'
+        run: |
+          python3 -m venv "$RUNNER_TEMP/edge-env"
+          echo "$RUNNER_TEMP/edge-env/bin" >> "$GITHUB_PATH"
+          "$RUNNER_TEMP/edge-env/bin/python" -m pip install edge-tts==7.4.2 || echo "::warning::Edge unavailable. Auto mode can still use Kokoro."
+      - name: Prepare requested local Hindi models
+        if: steps.selection.outputs.count != '0'
+        env:
+          UNTOLD_VOICE: ${{ inputs.voice || 'config' }}
+        run: |
+          modes=$(node --input-type=module -e 'import fs from "node:fs";import {chooseVoice} from "./scripts/voice-choice.mjs";for(const f of fs.readFileSync(process.env.RUNNER_TEMP+"/untold-story-list.txt","utf8").trim().split("\n")){console.log(chooseVoice(JSON.parse(fs.readFileSync(f,"utf8"))).mode)}')
+          if grep -q '^mithi-' <<< "$modes"; then
+            python -m venv "$RUNNER_TEMP/mithi"
+            py="$RUNNER_TEMP/mithi/bin/python"
+            "$py" -m pip install --index-url https://download.pytorch.org/whl/cpu torch==2.6.0
+            "$py" -m pip install -r scripts/hindi/requirements-mithi.txt
+            "$py" -m spacy download en_core_web_sm
+            echo "UNTOLD_MITHI_PYTHON=$py" >> "$GITHUB_ENV"
+          fi
+          if grep -q '^indic-' <<< "$modes"; then
+            python -m venv "$RUNNER_TEMP/indic"
+            py="$RUNNER_TEMP/indic/bin/python"
+            "$py" -m pip install --index-url https://download.pytorch.org/whl/cpu torch==2.5.1 torchaudio==2.5.1
+            "$py" -m pip install -r scripts/hindi/requirements-indic.txt
+            "$py" scripts/hindi/prepare_indic.py
+            echo "UNTOLD_INDIC_PYTHON=$py" >> "$GITHUB_ENV"
+          fi
+      - name: Test engine
+        if: steps.selection.outputs.count != '0'
+        run: |
+          npm run typecheck
+          npm test
+      - name: Validate, synthesize Hindi narration and render each selected story
+        id: render
+        if: steps.selection.outputs.count != '0'
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          UNTOLD_VOICE: ${{ inputs.voice || 'config' }}
+          PREVIEW: ${{ inputs.preview }}
+          RENDER_GL: swangle
+          RENDER_CONCURRENCY: '1'
+        run: |
+          status=0
+          while IFS= read -r story; do
+            echo "::group::Render $story"
+            flags=()
+            if [[ "$EVENT_NAME" == "workflow_dispatch" && "$PREVIEW" == "true" ]]; then
+              flags=(--preview)
+            fi
+            if npm run validate -- "$story" && npm run render -- "$story" "${flags[@]}"; then
+              echo "Rendered $story"
+            else
+              echo "::error::Render failed: $story"
+              status=1
+            fi
+            echo "::endgroup::"
+          done < "$RUNNER_TEMP/untold-story-list.txt"
+          shopt -s nullglob
+          files=(out/*.mp4)
+          (( ${#files[@]} > 0 )) || { echo "No MP4 rendered"; status=1; }
+          exit "$status"
+      - uses: actions/upload-artifact@v4
+        if: always() && (steps.render.outcome == 'success' || steps.render.outcome == 'failure')
+        with:
+          name: untold-story-video-${{ github.run_id }}
+          path: |
+            out/*.mp4
+            out/prepared/*.json
+            out/prepared/*.srt
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 3

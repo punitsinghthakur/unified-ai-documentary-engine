@@ -1,0 +1,8 @@
+{
+ "meta":{"title":"कारगिल  •  1999","kind":"documentary","review":"pending","date":"1999-07-26","sources":[{"title":"Kargil Vijay Diwas, Ministry of Defence","url":"https://www.pib.gov.in/PressReleasePage.aspx?PRID=1942833"}]},
+ "config":{"animationMode":"hybrid"},
+ "scenes":[
+  {"chapter":"लद्दाख    /    1999","location":"कारगिल","weather":"snow","camera":"push","text":"कारगिल। उन्नीस सौ निन्यानवे की गर्मियाँ। इन ऊँची पहाड़ियों पर भी हवा ठंडी थी।"},
+  {"chapter":"26 जुलाई    /    विजय दिवस","location":"कारगिल","camera":"orbit","text":"ऑपरेशन विजय की सफलता की याद में, छब्बीस जुलाई को कारगिल विजय दिवस मनाया जाता है।"}
+ ]
+}

@@ -1,0 +1,30 @@
+import {configFor,modeFor} from '../scripts/config.mjs'
+import {createHash} from 'node:crypto'
+export const hash=data=>createHash('sha256').update(data).digest('hex')
+export function parse(raw,json=true){
+ const doc=json?JSON.parse(raw):{scenes:raw.trim().split(/\n+/).map(line=>{
+  const [,speaker,text]=line.match(/^(?:([^:：]{1,30})[:：])?(.+)$/u)||[]
+  return {speech:[{speaker,text}],location:/पहाड़|बर्फ|कारगिल/.test(line)?'highlands':'mountain_valley'}
+ })}
+ if(!doc.scenes?.length)throw Error('No scenes')
+ if(doc.meta?.kind==='documentary'&&!doc.meta.sources?.every?.(s=>/^https:\/\//.test(s.url)))throw Error('Missing sources')
+ if(doc.meta?.kind==='documentary'&&!doc.meta.sources.length)throw Error('Empty sources')
+ const cast=new Map(),requests=new Map()
+ const scenes=doc.scenes.map(s=>{
+  const mode=modeFor(doc,s),environment=s.environment??(s.location==='mountain_valley'?'mountain_valley':'highlands')
+  if(environment==='coal_mine'&&mode!=='2d')throw Error('Mine requires 2d')
+  if(mode==='3d'&&(s.actors?.length||s.background||s.map||s.prop))throw Error('2D elements in strict 3d')
+  const lines=(s.speech??s.narration?.lines??[s.text??s.caption]).map(entry=>{
+   const {speaker,text,voice}=typeof entry==='string'?{text:entry}:entry
+   if(!text?.trim())throw Error('Empty line')
+   if(speaker&&!cast.has(speaker))cast.set(speaker,cast.size)
+   const female=/woman|female|माँ|रीना/.test(speaker)||cast.get(speaker)%2===1
+   return {text,speaker,voice:voice??doc.voices?.[speaker]??doc.voice??(female?'mithi:charvi':'mithi:satvik')}
+  })
+  const actors=s.actors??[...new Set(lines.map(l=>l.speaker).filter(Boolean))].map(asset=>({asset}))
+  if(mode==='3d'&&actors.length)throw Error('Cast requires 2d or hybrid')
+  if(s.background)requests.set(s.background,{prompt:s.background,orientation:'landscape',seed:doc.config?.seed??42})
+  return {weather:'clear',lighting:'day',camera:'push',flood:0,...s,lines,actors,mode,environment,config:configFor(doc,s)}
+ })
+ return {meta:doc.meta,cast:[...cast.keys()],requests:[...requests.values()],scenes}
+}

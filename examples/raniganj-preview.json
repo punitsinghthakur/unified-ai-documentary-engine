@@ -1,0 +1,180 @@
+{
+  "meta": {
+    "title": "रानीगंज • 1989",
+    "kind": "documentary",
+    "disclaimer": "सांकेतिक पुनर्निर्माण। दृश्य वास्तविक फुटेज नहीं हैं।",
+    "sources": [
+      {
+        "title": "The Indian Express | Mahabir Colliery rescue, November 1989",
+        "url": "https://indianexpress.com/article/entertainment/bollywood/mission-raniganj-real-story-akshay-kumar-how-jaswant-singh-gill-saved-lives-of-65-miners-8966702/"
+      },
+      {
+        "title": "The Tribune | Saviour of 65 souls",
+        "url": "https://www.tribuneindia.com/news/archive/life-style/saviour-of-65-souls-419825/"
+      }
+    ]
+  },
+  "settings": {
+    "width": 960,
+    "height": 540,
+    "fps": 12
+  },
+  "config": {
+    "animationMode": "2d",
+    "quality": "medium"
+  },
+  "autoNarration": true,
+  "narrationStyle": "historical",
+  "intro": {
+    "enabled": true,
+    "duration": 4,
+    "style": "historical",
+    "title": "रानीगंज • 1989",
+    "titleAnimation": true,
+    "music": true,
+    "mode": "2d",
+    "text": "रानीगंज की खदान में बचाव की कहानी।"
+  },
+  "scenes": [
+    {
+      "type": "landscape",
+      "environment": "coal_mine",
+      "mineView": "pithead",
+      "animationMode": "2d",
+      "lighting": "night",
+      "weather": "clear",
+      "camera": "pan",
+      "flood": 0,
+      "caption": "रात की पाली",
+      "chapter": "रानीगंज   /   1989",
+      "narration": {
+        "lines": [
+          "रात की पाली चल रही थी।"
+        ]
+      }
+    },
+    {
+      "type": "landscape",
+      "environment": "coal_mine",
+      "mineView": "gallery",
+      "animationMode": "2d",
+      "lighting": "night",
+      "weather": "clear",
+      "camera": "push",
+      "flood": 0,
+      "caption": "महाबीर खदान",
+      "chapter": "रानीगंज   /   1989",
+      "narration": {
+        "lines": [
+          "तभी सुरंग में पानी भरने लगा।"
+        ],
+        "actions": [
+          {
+            "action": "mine_event",
+            "lineIndex": 0,
+            "duration": 3
+          }
+        ]
+      }
+    },
+    {
+      "type": "landscape",
+      "environment": "coal_mine",
+      "mineView": "refuge",
+      "animationMode": "2d",
+      "lighting": "night",
+      "weather": "clear",
+      "camera": "push",
+      "flood": 0,
+      "caption": "सुरंग में इंतज़ार",
+      "chapter": "रानीगंज   /   1989",
+      "narration": {
+        "lines": [
+          "पैंसठ मजदूर एक ऊँची जगह पर फँस गए।"
+        ]
+      }
+    },
+    {
+      "type": "landscape",
+      "environment": "coal_mine",
+      "mineView": "blueprint",
+      "animationMode": "2d",
+      "lighting": "night",
+      "weather": "clear",
+      "camera": "pan",
+      "flood": 0,
+      "caption": "एक सीट वाला कैप्सूल",
+      "chapter": "रानीगंज   /   1989",
+      "narration": {
+        "lines": [
+          "बचाव का रास्ता था, स्टील का एक कैप्सूल।"
+        ]
+      }
+    },
+    {
+      "type": "landscape",
+      "environment": "coal_mine",
+      "mineView": "descent",
+      "animationMode": "2d",
+      "lighting": "night",
+      "weather": "clear",
+      "camera": "push",
+      "flood": 0,
+      "caption": "बचाव अभियान",
+      "chapter": "रानीगंज   /   1989",
+      "narration": {
+        "lines": [
+          "कैप्सूल नीचे उतरा।"
+        ],
+        "actions": [
+          {
+            "action": "mine_event",
+            "lineIndex": 0,
+            "duration": 3
+          }
+        ]
+      }
+    },
+    {
+      "type": "landscape",
+      "environment": "coal_mine",
+      "mineView": "crane",
+      "animationMode": "2d",
+      "lighting": "night",
+      "weather": "clear",
+      "camera": "push",
+      "flood": 0,
+      "caption": "सतह पर बचाव दल",
+      "chapter": "रानीगंज   /   1989",
+      "narration": {
+        "lines": [
+          "फिर क्रेन की मदद ली गई।"
+        ],
+        "actions": [
+          {
+            "action": "mine_event",
+            "lineIndex": 0,
+            "duration": 3
+          }
+        ]
+      }
+    },
+    {
+      "type": "landscape",
+      "environment": "coal_mine",
+      "mineView": "dawn",
+      "animationMode": "2d",
+      "lighting": "day",
+      "weather": "clear",
+      "camera": "pan",
+      "flood": 0,
+      "caption": "सुबह साढ़े आठ बजे",
+      "chapter": "रानीगंज   /   1989",
+      "narration": {
+        "lines": [
+          "सुबह तक पैंसठ मजदूरों को बचा लिया गया।"
+        ]
+      }
+    }
+  ]
+}

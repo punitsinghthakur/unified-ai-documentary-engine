@@ -1,0 +1,158 @@
+{
+ "package.json": [
+  "conflict",
+  "f3e5cfdf9279e693736cf638a4e4c4757b3dd4c314aefac2df82985ccc5cc78e",
+  "7ecdaa0448bb636c3e1350fe10c167eaefc8d1878977fae0cce2b7ab65c005dc",
+  "16faf96cbdc65b810dc753d1777ea83eb418797ba0e491cd08b0dc002092e539"
+ ],
+ "package-lock.json": [
+  "conflict",
+  "45bbeaaa77c326470890d1ec9a7303e94b9e7f066c80dbc331bc462113bc15fe",
+  "629bf113abde64fea4579bbc7f3f4daa19cb1599e584491f4b5f8e5d5fffc10e",
+  "c0968432ab6898aaeec677d303b83bc8128082a442ee1f03cec135df681b0c44"
+ ],
+ "HANDOFF_PROMPT.md": [
+  "apply patch",
+  "7aa6c20e7d6cedf42f1729b974a399562d0751c9ba8aaef7337b1c1af1956202",
+  "48ccc9cfecf22dbfe8a82dd6dc6c06e926821adfcaee385f48b4119a9c6cad14",
+  "7aa6c20e7d6cedf42f1729b974a399562d0751c9ba8aaef7337b1c1af1956202"
+ ],
+ "README.md": [
+  "conflict",
+  "10e804b13355e866236658a30ca5e03259525a93d5e0202d31f4db5509de3e5e",
+  "afb1727761363a9e7a02a220a70e0e24031c8b11f3d2372efc896c23da6e1c09",
+  "6e7dc5964e98990b21445e9fba0ae4cfad714daa2fb085a4edf19bab34518aa7"
+ ],
+ "TEST_REPORT.md": [
+  "conflict",
+  "a5c764adcbb543a33efad8f09218e169e3c36210d920735ac75edb04c8682a5b",
+  "a7ced0268c901277fbb6f3d642536ef1c5052cabbd2527bca471e145675c09d3",
+  "6edd9f22756c36b781ef5666a9884e1023399ed5c5acde0985eab512ddf6f7d6"
+ ],
+ "CHANGELOG.md": [
+  "conflict",
+  "66f20c956d90b97bb5ed49a2ed63c0dea807a74cd17e38bb03be00f0742d6c3b",
+  "044062b04a0fc04cee425169df91638ace8da76833d924b8b9cb57abc42bda80",
+  "accd5254744e66b76f9a59a878d407e175be21e2a2f1ca5d9be67c2678f56d7b"
+ ],
+ "RANIGANJ.md": [
+  "apply patch",
+  null,
+  "5a334aebc211776189c8e5327b4290fb1dd4006fdec81a24930b3118e05b043b",
+  null
+ ],
+ "COMPACT_AI_STORY_PROMPT.md": [
+  "apply patch",
+  "7f31387a1a91db20bafefdcf77bad3d412dc4e17657a62e97d55d4b71b8e391f",
+  "2d25e64df5f0d24fce7999072c54f9b917cfa40a2de00e474d65fbd72ffd6f9d",
+  "7f31387a1a91db20bafefdcf77bad3d412dc4e17657a62e97d55d4b71b8e391f"
+ ],
+ "scripts/intro.mjs": [
+  "conflict",
+  "d49ecf662a0cb615b698fb57eca49fdc8c9af056f1f5bc734ccd1dfaaee451b8",
+  "c522649fc716934ec6777aecdffddd37b50f4c166de92daf1c3e9bc3c615bae7",
+  "66ade6947c7320b3754f3465e7da5bed8ebd6b7c4a8f37a58bae8c5f5489fb15"
+ ],
+ "scripts/validate.mjs": [
+  "conflict",
+  "17e034e3c09f3efcc1dc650d405800ad78348a9d8e47b734694e89f14d4f614f",
+  "3bd5d61b1816f142502cf4ecb45a6896370562698478035568dec28d1ee48523",
+  "2f7a56b81bd0f64d29a0cb78959346148d4299dfa452c2c01eba428455b524f7"
+ ],
+ "scripts/cues.mjs": [
+  "apply patch",
+  "a732b57ee4131dab1a419d388845b6a5f65db4354c2b9a8833789f073e03b8de",
+  "9d09f1a3375eb8235d5f799a9bc327bf879376304409b616e45b2ecdb7245617",
+  "a732b57ee4131dab1a419d388845b6a5f65db4354c2b9a8833789f073e03b8de"
+ ],
+ "src/mine.ts": [
+  "apply patch",
+  null,
+  "8c6fe8f23a71e9d8397b3fcb5501d06c018a2df4466ff21bea00e854f91cae20",
+  null
+ ],
+ "src/root.tsx": [
+  "conflict",
+  "31ce0dcdd2862ef8ac7b3370fa747788bdf5294f78da533b014db68489e0ffc5",
+  "1b43346f5f93243137560e06e4927265940bbda70374625cfd0ebdcb00683afa",
+  "f49fc385fedac0d2c8bcccf4291e66f028e3f6d2bf9bbccedde693e94e7eb581"
+ ],
+ "src/types.ts": [
+  "conflict",
+  "cad9dbf2234eb70c978030fc9b14ec79c78b78e95da23cb3fc6df8c3e57af468",
+  "90554ed25ffb5b83fff5bfb3aa6a5da89cf8990ef28c43e93cf634b09dd9ca38",
+  "39fca3d4afdd229c575958cf4d826abe9c5d0b484231ee6768cde903bd92be7e"
+ ],
+ "examples/raniganj-1989-2d.json": [
+  "apply patch",
+  null,
+  "83fc9bb522ef36707029d7b8e9b1ab546067a0b96830ff6851426cadbfa7b107",
+  null
+ ],
+ "examples/raniganj-preview.json": [
+  "apply patch",
+  null,
+  "9c2e16d5b2c5e0eee5514ffa052d8332cb2f2756ba80302f0228ae3d8cb6071f",
+  null
+ ],
+ "stories/raniganj-part-02.json": [
+  "apply patch",
+  null,
+  "4508fc6aed7b8ff493e4ddfa8209b5c5603049a8511c7313005d421b0c34e551",
+  null
+ ],
+ "stories/raniganj-part-03.json": [
+  "apply patch",
+  null,
+  "b75d9a5e1a20e274a5ea36bf27e7c468ac5181f3cbd6a91b57d197e724a2d661",
+  null
+ ],
+ "stories/raniganj-part-01.json": [
+  "apply patch",
+  "e27aace9b6227d86f85842f83a2bf159d9876823cdd8bcc328779d76f17dce9f",
+  "5d5b5673eae07ba4be675d3b7752c4fa4d93c74cfc7e996f1cf542317400a282",
+  "e27aace9b6227d86f85842f83a2bf159d9876823cdd8bcc328779d76f17dce9f"
+ ],
+ "docs/TEST-REPORT-V1.3.0.md": [
+  "keep latest",
+  null,
+  "a5c764adcbb543a33efad8f09218e169e3c36210d920735ac75edb04c8682a5b",
+  "a5c764adcbb543a33efad8f09218e169e3c36210d920735ac75edb04c8682a5b"
+ ],
+ "tests/mine.test.mjs": [
+  "apply patch",
+  null,
+  "11f7b5df0527091a54cdbcbf66bbf251e0b520ee626a641862e0d6fec2527ea0",
+  null
+ ],
+ "tests/workflow.py": [
+  "apply patch",
+  "e35d298be364bdc7b369e873bc252e99469d7065249265e5d9ffe650a0df0ffd",
+  "eb24955fb635e7d1c59e6483f120ef253066efa8a9075a36f41348db95a54bd1",
+  "e35d298be364bdc7b369e873bc252e99469d7065249265e5d9ffe650a0df0ffd"
+ ],
+ "docs/qa-v131/131tests": [
+  "apply patch",
+  null,
+  "020cdaf11e6db3444b9f9b75225c8d3c2c67781f5a27de61140596c869de9a3c",
+  null
+ ],
+ "docs/qa-v131/131ts": [
+  "apply patch",
+  null,
+  "dd77730125d4421cd39cac3d33145719848f46351fd855d543f4d435a2ed951a",
+  null
+ ],
+ "docs/qa-v131/131wf": [
+  "apply patch",
+  null,
+  "686a47a3050ee8e500e9018b208db757847eed4814fa74b30f0767f737002e5a",
+  null
+ ],
+ ".github/workflows/render.yml": [
+  "merged",
+  "205dba15e587bdae81ca788c55cee7a368b32c3b5b1198bc023e07a110f34d77",
+  "98f88741b66104cc99abed2414cf1349d07d2131dcd0afef2ea218e51db10218",
+  "3a821a3f4c66399d5113f2b8546957c922527d4561f2ab7713f0085a1c0c6585"
+ ]
+}
