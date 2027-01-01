@@ -8,6 +8,7 @@ import {createInterface} from 'node:readline'
 import {once} from 'node:events'
 import {parse,hash} from './story.mjs'
 import {ff,run,cache,narrate} from './audio.mjs'
+import {applyManualChatterboxSpeed,shouldRetimePilot} from './voice-profile.mjs'
 import {watermarkOverride} from './watermark.mjs'
 import {renderFormat,stageSize} from './portrait.mjs'
 
@@ -18,6 +19,7 @@ const json=!file.endsWith('.txt')
 const python=process.env.PYTHON||'python'
 const rigged=json&&JSON.parse(raw).scenes?.some(s=>s.background?.startsWith('bg_')&&s.speech)
 const doc=rigged?parseRig():parse(raw,json)
+const naturalChatterbox=applyManualChatterboxSpeed(doc,process.env.VOICE_OVERRIDE||'original')
 for(const s of doc.scenes)s.config.watermark=watermarkOverride(s.config.watermark,{mode:process.env.WATERMARK_MODE||'original',name:process.env.WATERMARK_NAME||''})
 function parseRig(){
  const plan=JSON.parse(run(python,['unified/cartoon.py','plan',file]))
@@ -36,11 +38,14 @@ if(doc.requests.length){
 let {audio,srt}=narrate(doc,fps)
 if(path.basename(file)==='hitler-ep00-introduction.json'){
  const seconds=audio.length/48000
- if(seconds<60||seconds>90){
+ if(shouldRetimePilot(seconds,naturalChatterbox)){
   for(const s of doc.scenes)s.speed=Math.max(.81,Math.min(1.12,s.speed*seconds/76))
   ;({audio,srt}=narrate(doc,fps))
  }
- if(audio.length<60*48000||audio.length>90*48000)throw Error('Pilot outside review duration. Revise pauses without cutting words.')
+ if(audio.length<60*48000||audio.length>90*48000){
+  if(naturalChatterbox)console.warn('Pilot outside review duration; preserving selected Chatterbox natural speech speed.')
+  else throw Error('Pilot outside review duration. Revise pauses without cutting words.')
+ }
 }
 let elapsed=0
 for(const s of doc.scenes){

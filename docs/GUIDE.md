@@ -68,3 +68,7 @@ Run python unified/setup.py cartoon to fetch the pinned cartoon source and asset
 ## Floating watermark (Unified renderer)
 
 Every Unified preview/full render now defaults to `untoldstory1657`, with a translucent mark moving smoothly above the subtitle zone. Motion uses the absolute timeline and does not reset at scene changes. Both 9:16 and 16:9 are supported. Change `watermark` in `config.json` or override individual keys in story/scene `config.watermark`: `enabled`, `text`, `mode` (`floating` or `fixed`), `position` (corner preference for fixed mode), `opacity` (0–1), `fontSize` (12–56 at 1080 reference width), `color` (hex), and `period` (4–120 seconds). Fixed bottom placement stays above subtitles. On this branch, Unified CPU studio exposes `watermark` (`original`, `floating`, `fixed`, `off`) and `watermark_name` (blank keeps config). Locally use `WATERMARK_MODE=off node unified/render.mjs inbox/raktvan-ep01.json preview 9:16`, or set `WATERMARK_NAME` to override the brand. The legacy Remotion entry point is unchanged.
+
+## Match the Chatterbox integration sample
+
+In Unified CPU studio, use `voice: chatterbox:documentary` (first sample line) or `chatterbox:suspense` (second sample line). An explicit manual Chatterbox selection uses natural `1.0` speed for Chatterbox scenes, including the historical pilot; duration correction will not retime this selection. `original` preserves the story-authored speed. Different text can still produce different phrasing. The existing checkpoint and preset parameters are unchanged.

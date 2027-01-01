@@ -20,7 +20,7 @@ on:
         options: ['9:16', '16:9']
         default: '9:16'
       voice:
-        description: Optional narrator override (JSON story, render task only)
+        description: Optional Chatterbox narrator at natural 1.0x speed (JSON render)
         type: choice
         options: [original, 'chatterbox:documentary', 'chatterbox:neutral', 'chatterbox:suspense']
         default: original
