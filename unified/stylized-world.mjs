@@ -1,6 +1,7 @@
 import * as T from 'three'
 import {buildImportedActor} from './stylized-model.mjs'
 import {buildExterior,makeSilhouette} from './stylized-exterior.mjs'
+import {contactMotion} from './contact-motion.mjs'
 import {familyMotion} from './family-motion.mjs'
 import {actorMotion,cameraShots,ease} from './stylized-motion.mjs'
 
@@ -132,7 +133,7 @@ export function buildStylizedWorld(s,aspect,models={}){
  const lamp=new T.PointLight('#ffbc65',11,8,2);lamp.position.set(1.92,1.65,-2.47);if(indoors)scene.add(lamp)
  const cast=s.stylized.cast.map(a=>({a,model:a.model?buildImportedActor(scene,a,models[a.model]):buildPerson(scene,a.look)}))
  const shot=cameraShots[s.stylized.camera]
- function update(t,p,line,volume=0){
+ function update(t,p,line,volume=0,viseme){
   const q=ease(p)
   camera.position.set(...shot.from.map((v,i)=>v+shot.move[i]*q))
   camera.lookAt(...shot.to)
@@ -146,7 +147,7 @@ export function buildStylizedWorld(s,aspect,models={}){
    outside.links[0].position.x=.49+(cut?.37*ease(p):0)
   }
   for(const {a,model:m} of cast){
-   const pose=m.familyRig?familyMotion(a,t,p,line,volume,s):actorMotion(a,t,p,line?.speaker===a.look.name,volume)
+   const pose=m.contactRig&&s.stylized.motionProfile==='contact-v3'?contactMotion(a,t,p,line,volume,s,viseme):m.familyRig?familyMotion(a,t,p,line,volume,s):actorMotion(a,t,p,line?.speaker===a.look.name,volume)
    m.root.position.set(pose.x,pose.y*a.look.heightScale,pose.z);m.root.rotation.y=pose.yaw
    if(m.updateImported){m.updateImported(t,pose);continue}
    m.head.rotation.y=pose.headYaw;m.head.rotation.x=pose.headPitch
@@ -155,6 +156,23 @@ export function buildStylizedWorld(s,aspect,models={}){
    m.legs[0].hip.rotation.x=pose.thighL;m.legs[1].hip.rotation.x=pose.thighR
    m.legs[0].knee.rotation.x=pose.shinL;m.legs[1].knee.rotation.x=pose.shinR
    m.mouth.scale.y=.011+pose.mouth*.045
+  }
+  // Evaluate interaction after all cast members have current world transforms.
+  if(s.stylized.motionProfile==='contact-v3'&&line){
+   scene.updateMatrixWorld(true)
+   const lineIndex=s.lines.indexOf(line)
+   for(const cue of s.stylized.interactions??[]){
+    if(cue.line!==lineIndex)continue
+    const source=cast.find(x=>x.a.id===cue.actor)?.model,target=cast.find(x=>x.a.id===cue.target)?.model
+    if(!source?.contactRig||!target?.contactRig)continue
+    const side=cue.hand==='left'?'L':'R'
+    const wrist=source.joint('Hand'+side)
+    const shoulders=['UpperArmL','UpperArmR'].map(n=>target.joint(n))
+    if(!wrist||shoulders.some(x=>!x))continue
+    const shoulder=shoulders.sort((a,b)=>a.distanceToSquared(wrist)-b.distanceToSquared(wrist))[0]
+    const weight=ease((t-line.start)/.25)*ease((line.end-t)/.25)
+    if(Number.isFinite(weight))source.applyComfort(side,shoulder,weight)
+   }
   }
  }
  update(0,0)

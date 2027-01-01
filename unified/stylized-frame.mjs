@@ -14,7 +14,7 @@ export async function makeStylizedFrame({s,w,h,fps,models}){
  const world=buildStylizedWorld(s,w/h,await loadStylizedModels(models))
  return i=>{
   const t=i/fps,p=i/Math.max(1,s.frames-1),line=s.lines.find(l=>l.start<=t&&t<l.end)
-  world.update(t,p,line,s.envelope?.[i]??0)
+  world.update(t,p,line,s.envelope?.[i]??0,s.familyVisemes?.[i])
   renderer.render(world.scene,world.camera)
   if(!renderer.info.render.calls)throw Error('Stylized 3D scene rendered no meshes')
   c.drawImage(renderer.domElement,0,0,w,h)

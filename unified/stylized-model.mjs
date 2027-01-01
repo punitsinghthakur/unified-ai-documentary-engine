@@ -1,6 +1,7 @@
 import * as T from 'three'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
 import {clone} from 'three/addons/utils/SkeletonUtils.js'
+import {legContact,solveTwoBone} from './contact-ik.mjs'
 import registry from '../asset-library/registry.json' with {type:'json'}
 
 export async function loadStylizedModels(payload={}){
@@ -25,7 +26,7 @@ export function buildImportedActor(scene,actor,gltf){
   if(Number.isInteger(index))mouth.push({mesh:o,index})
  })
  if(!mouth.length)throw Error('Missing speech morph for '+actor.model)
- if(definition.rigVersion===2)return buildFamilyActor(root,visual,gltf,actor,definition)
+ if(definition.rigVersion>=2)return buildFamilyActor(root,visual,gltf,actor,definition)
  const clip=T.AnimationClip.findByName(gltf.animations,definition.animations[actor.action])
  if(!clip)throw Error('Missing animation for '+actor.model)
  const mixer=new T.AnimationMixer(visual),action=mixer.clipAction(clip)
@@ -60,7 +61,21 @@ function buildFamilyActor(root,visual,gltf,actor,definition){
  }
  const head=bones.get('Head'),eyes=['EyeL','EyeR'].map(name=>bones.get(name)||bones.get(name.replace('Eye','Eye.')))
  if(!head||eyes.some(e=>!e))throw Error('Missing family gaze bones')
- const gazeBones=[head,...eyes],gazeRest=gazeBones.map(b=>b.quaternion.clone())
+ const v3=definition.rigVersion===3
+ const legs={},arms={}
+ if(v3){
+  root.updateWorldMatrix(true,true)
+  const get=name=>{const b=bones.get(name);if(!b)throw Error('Missing contact joint '+name);return b}
+  for(const side of ['L','R']){
+   const end=get('Foot'+side)
+   legs[side]={upper:get('Thigh'+side),lower:get('Shin'+side),end,
+    restHeight:end.getWorldPosition(new T.Vector3()).y,restRotation:end.getWorldQuaternion(new T.Quaternion())}
+   arms[side]={upper:get('UpperArm'+side),lower:get('Forearm'+side),end:get('Hand'+side)}
+  }
+ }
+ // Reset all bones touched by post-mixer IK and gaze before each deterministic seek.
+ const gazeBones=[head,...eyes,...Object.values(legs).flatMap(l=>[l.upper,l.lower,l.end]),
+  ...Object.values(arms).flatMap(a=>[a.upper,a.lower,a.end])],gazeRest=gazeBones.map(b=>b.quaternion.clone())
  const clamp=v=>Math.max(0,Math.min(1,v))
  const sample=(name,phase,weight,loop=true)=>{
   const {action,duration}=actions.get(name)
@@ -71,7 +86,18 @@ function buildFamilyActor(root,visual,gltf,actor,definition){
  const morph=(name,value)=>{
   for(const {o,index} of morphs.get(name)??[])o.morphTargetInfluences[index]=clamp(value)
  }
- return {root,familyRig:true,updateImported(t,pose){
+ const model={root,familyRig:true,contactRig:v3,contactQA:[],interactionQA:null,
+ joint(name){return bones.get(name)?.getWorldPosition(new T.Vector3())},
+ applyComfort(side,target,weight){
+  if(!v3||!arms[side]||weight<=0)return
+  const {upper,lower,end}=arms[side]
+  root.updateWorldMatrix(true,true)
+  const origin=end.getWorldPosition(new T.Vector3())
+  const goal=origin.clone().lerp(target,clamp(weight))
+  // Down/outward elbow preference for a gentle reach, not a violent arm snap.
+  const pole=new T.Vector3(side==='L'?.40:-.40,-1,.18).applyQuaternion(root.getWorldQuaternion(new T.Quaternion()))
+  model.interactionQA=solveTwoBone(upper,lower,end,goal,pole)
+ },updateImported(t,pose){
   // The actions are explicit absolute poses with normalized blending weights.
   for(const {action} of actions.values())action.setEffectiveWeight(0)
   const walk=clamp(pose.walkWeight??0),talk=pose.speaking?clamp(pose.talkWeight??0):0
@@ -94,8 +120,16 @@ function buildFamilyActor(root,visual,gltf,actor,definition){
   mixer.update(0)
   gazeBones.forEach((bone,i)=>gazeRest[i].copy(bone.quaternion))
   head.rotateY(pose.headYaw??0)
+  if(v3&&pose.contactProfile)head.rotateX(pose.headPitch??0)
   for(const eye of eyes)eye.rotateY((pose.headYaw??0)*.22)
   morph('SpeechOpen',pose.mouth??0);morph('SpeechWide',pose.speechWide??0)
   morph('Blink',pose.blink??0);morph('Concern',pose.concern??0)
+  if(v3)morph('SpeechRound',pose.speechRound??0)
+  model.contactQA=[];model.interactionQA=null
+  if(v3&&pose.contactTargets){
+   root.updateWorldMatrix(true,true)
+   for(const side of ['L','R'])model.contactQA.push({side,...legContact(root,legs[side],pose.contactTargets[side])})
+  }
  }}
+ return model
 }

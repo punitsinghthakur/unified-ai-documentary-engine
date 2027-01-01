@@ -36,3 +36,10 @@ Recovered the mine engine by three-way comparison. Integrated native cartoon fra
 - Ten named clips (all nine authored actions plus Talk) and four facial morph channels. Deterministic Three.js per-frame clip blending, speaker-only mouth/gesture control, staggered blinks, directed gaze and distance-driven walking ending before the first own dialogue where possible.
 - Existing renderer, voice settings, 2D/3D stories, old asset backend and QA preserved. New short comparison story and separate full-length authored family rig variant; old worker/creature remain procedural.
 - CPU workflow builds/caches all models, runs required real GLB/animation tests and renders Dev.2 short preview/full with a fresh Dev.1 preview on the same speech. Full-length variant is opt-in after visual review; no new AI dependency, paid service or merge to main.
+
+## V2.0.0-dev.3 — contact-aware character motion and text-guided speech (development candidate)
+- Prior Dev.2 CPU render and WhisperX job completed on run 53138555205, with 3 MP4s. ASR WER 45%, CER 14.7% and 100% recognized-word alignment; pronunciation review still required.
+- Opt-in contact-v3 scene profile and V3 GLBs. Keep the shared 18-joint skeleton and ten clips; add an independent SpeechRound morph for rounded Hindi vowels. Dev.1/Dev.2 models, story scripts and render profiles stay available.
+- Distance-based alternating world-space foot contact and analytic two-bone IK on actual skinned legs, pelvis lowering, level sandals and staged pivot foot placements. Deterministic gaze/nods, explicit scene focus and line-triggered gentle arm reach to another actor (comfort cue).
+- Reuse offline Hindi phonetic mouth-shape rules plus the measured pre-Foley speech envelope and spokenText; separate open/spread/round influences, silence and bilabial closure. Not a phoneme forced aligner.
+- New matched short comparison source and 12-scene full-length variant; workflow builds/verifies V1/V2/V3 assets and renders Dev.3 preview/full resolution and Dev.2 preview on shared utterances. No new production dependency, cloud GPU or paid API.

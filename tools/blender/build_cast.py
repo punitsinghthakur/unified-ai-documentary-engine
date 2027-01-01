@@ -93,7 +93,7 @@ def make_rig():
     for bone in rig.pose.bones:bone.rotation_mode="XYZ"
     return rig
 
-def character(ident, look):
+def character(ident, look, revision=2):
     bpy.ops.object.select_all(action="SELECT");bpy.ops.object.delete(use_global=False)
     # Purge prior orphan animation actions/materials so each GLB is self-contained.
     for action in list(bpy.data.actions): bpy.data.actions.remove(action)
@@ -172,10 +172,14 @@ def character(ident, look):
         e("Brow."+s,(d*.081,-.148,1.823),(.058,.017,.011),hair,"Head",
           {"Concern":lambda v,d=d:Vector((v.x,v.y,v.z+.20*d*v.x+.009))},angle=d*.10)
     # Lip contour and shadow. Two independent speech morphs are envelope driven.
-    e("Lip contour",(0,-.133,1.646),(.064,.023,.019),lips,"Head",
-      {"SpeechOpen":lambda v:Vector((v.x*.92,v.y,v.z*1.75)),"SpeechWide":lambda v:Vector((v.x*1.26,v.y,v.z*.90))})
-    e("Mouth opening",(0,-.156,1.646),(.047,.010,.007),open_mouth,"Head",
-      {"SpeechOpen":lambda v:Vector((v.x*.88,v.y,v.z*4.2)),"SpeechWide":lambda v:Vector((v.x*1.30,v.y,v.z*.9))})
+    lip_shapes={"SpeechOpen":lambda v:Vector((v.x*.92,v.y,v.z*1.75)),"SpeechWide":lambda v:Vector((v.x*1.26,v.y,v.z*.90))}
+    mouth_shapes={"SpeechOpen":lambda v:Vector((v.x*.88,v.y,v.z*4.2)),"SpeechWide":lambda v:Vector((v.x*1.30,v.y,v.z*.9))}
+    if revision==3:
+        # Real separate round target for Hindi उ/ऊ/ओ, not a negative wide weight.
+        lip_shapes["SpeechRound"]=lambda v:Vector((v.x*.64,v.y-.009,v.z*1.16))
+        mouth_shapes["SpeechRound"]=lambda v:Vector((v.x*.61,v.y-.010,v.z*1.55))
+    e("Lip contour",(0,-.133,1.646),(.064,.023,.019),lips,"Head",lip_shapes)
+    e("Mouth opening",(0,-.156,1.646),(.047,.010,.007),open_mouth,"Head",mouth_shapes)
     if ident=="arjun":
         for d in (-1,1):e("Trimmed moustache",(d*.030,-.157,1.673),(.033,.012,.009),hair,"Head",angle=d*.12)
     if female:
@@ -253,21 +257,22 @@ def animate(rig):
 def main():
     p=argparse.ArgumentParser();p.add_argument("--out",type=Path,default=Path("out/assets"))
     p.add_argument("--character",choices=("arjun","gauri","kishan","all"),default="all")
+    p.add_argument("--revision",type=int,choices=(2,3),default=2)
     args=p.parse_args(sys.argv[sys.argv.index("--")+1:] if "--" in sys.argv else [])
     out=args.out.resolve();out.mkdir(parents=True,exist_ok=True)
     bpy.context.scene.render.fps=24
     ids=("arjun","gauri","kishan") if args.character=="all" else (args.character,)
     for ident in ids:
-        rig=character(ident,REGISTRY["characters"][ident]);animate(rig)
-        stem=ident+"-blender-v2";target=out/(stem+".glb")
+        rig=character(ident,REGISTRY["characters"][ident],args.revision);animate(rig)
+        stem=ident+"-blender-v"+str(args.revision);target=out/(stem+".glb")
         bpy.context.scene.frame_set(1)
         bpy.ops.export_scene.gltf(filepath=str(target),export_format="GLB",export_animations=True,
                           export_animation_mode="NLA_TRACKS",export_yup=True,export_morph=True)
         manifest={"id":stem,"character":ident,"filename":target.name,
                   "sha256":hashlib.sha256(target.read_bytes()).hexdigest(),
                   "generator":"tools/blender/build_cast.py","blender":bpy.app.version_string,
-                  "license":"Original asset authored for this project","rigVersion":RIG_VERSION,
-                  "clips":list(ACTIONS),"morphs":list(MORPHS)}
+                  "license":"Original asset authored for this project","rigVersion":args.revision,
+                  "clips":list(ACTIONS),"morphs":list(MORPHS)+(["SpeechRound"] if args.revision==3 else [])}
         (out/(stem+".json")).write_text(json.dumps(manifest,indent=2)+"\n",encoding="utf8")
         print("ASSET",json.dumps(manifest),flush=True)
 if __name__=="__main__":main()

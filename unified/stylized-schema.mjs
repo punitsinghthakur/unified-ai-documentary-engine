@@ -15,6 +15,8 @@ export function validateStylizedScene(doc,s,mode,environment){
  if(st.tail!==undefined&&!finite(st.tail,0,4))throw Error('Invalid stylized tail')
  if(st.shadow!==undefined&&typeof st.shadow!=='boolean')throw Error('Invalid stylized shadow')
  if(st.effects!==undefined&&(!Array.isArray(st.effects)||st.effects.length>8||st.effects.some(e=>!e||!registry.effects.includes(e.type)||!finite(e.volume??1,0,1)||!(e.at==='start'||e.at==='end'||Number.isInteger(e.line)&&e.line>=0&&e.line<(s.speech??s.narration?.lines??[s.text]).length))))throw Error('Invalid stylized effect')
+ const profile=st.motionProfile??'legacy'
+ if(!['legacy','contact-v3'].includes(profile))throw Error('Invalid motion profile')
  const ids=new Set()
  const cast=st.cast.map(a=>{
   if(!a||!Object.hasOwn(registry.characters,a.id)||ids.has(a.id)||!pos(a.position)||!registry.animations.includes(a.action)||!finite(a.facing??0,-360,360))throw Error('Invalid stylized 3D actor')
@@ -22,10 +24,25 @@ export function validateStylizedScene(doc,s,mode,environment){
    const model=typeof a.model==='string'&&Object.hasOwn(registry.models??{},a.model)?registry.models[a.model]:null
    if(!model||model.character!==a.id||!Object.hasOwn(model.animations,a.action))throw Error('Invalid registered 3D model, character or animation')
   }
+  if(a.model&&((registry.models[a.model].rigVersion===3)!==(profile==='contact-v3')))throw Error('V3 model requires contact-v3 profile and vice versa')
+  if(a.focus!==undefined&&(profile!=='contact-v3'||typeof a.focus!=='string'||a.focus===a.id))throw Error('Invalid actor focus')
   if(a.action==='walk'&&!pos(a.to))throw Error('Walk requires destination')
   if(a.to!==undefined&&a.action!=='walk')throw Error('Only walk accepts destination')
   ids.add(a.id)
   return {...a,look:registry.characters[a.id]}
  })
+ const byId=new Map(cast.map(a=>[a.id,a]))
+ for(const a of cast)if(a.focus!==undefined&&!byId.has(a.focus))throw Error('Actor focus target must be in scene')
+ if(st.interactions!==undefined){
+  if(profile!=='contact-v3'||!Array.isArray(st.interactions)||st.interactions.length>12)throw Error('Invalid interaction profile')
+  const used=new Set(),lineCount=(s.speech??s.narration?.lines??[s.text]).length
+  for(const c of st.interactions){
+   const source=byId.get(c?.actor),target=byId.get(c?.target)
+   const key=c?.actor+':'+c?.line
+   if(!c||c.type!=='comfort'||!source?.model||!target?.model||source===target||!['left','right'].includes(c.hand)||
+     !Number.isInteger(c.line)||c.line<0||c.line>=lineCount||used.has(key))throw Error('Invalid character interaction')
+   used.add(key)
+  }
+ }
  return {stylized:{...st,cast}}
 }

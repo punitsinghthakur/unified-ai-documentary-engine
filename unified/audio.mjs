@@ -61,6 +61,11 @@ export function narrate(doc,fps){
    for(let j=i*rate/fps;j<(i+1)*rate/fps;j++)sum+=Math.abs(buf.readInt16LE(j*2))
    return Math.min(1,sum*fps/rate/1650)
   })
+  if(s.stylized?.motionProfile==='contact-v3'){
+   s.renderDuration=s.frames/fps
+   s.familyVisemes=JSON.parse(execFileSync(process.env.PYTHON||'python',['unified/family_visemes.py'],{input:JSON.stringify([s,fps])}))
+   if(s.familyVisemes.length!==s.frames)throw Error('Family viseme frame count mismatch')
+  }
   if(s.actors.length)s.mouth=JSON.parse(execFileSync(process.env.PYTHON||'python',['unified/visemes.py'],{input:JSON.stringify([s,fps])}))
   pcm.push(mixStylizedFoley(buf,s));offset+=s.frames/fps
  }

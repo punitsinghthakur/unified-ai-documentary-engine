@@ -1,5 +1,5 @@
 {
-  "version": 3,
+  "version": 4,
   "license": "Original procedural models authored for this project; no external model downloads.",
   "environments": {
     "devgarh-house": {
@@ -227,6 +227,99 @@
       ],
       "overlayClip": "Talk",
       "rigVersion": 2,
+      "units": "meters",
+      "status": "generated-opt-in"
+    },
+    "arjun-blender-v3": {
+      "character": "arjun",
+      "format": "glb",
+      "generator": "tools/blender/build_cast.py",
+      "license": "Original asset authored for this project",
+      "file": "arjun-blender-v3.glb",
+      "manifest": "arjun-blender-v3.json",
+      "animations": {
+        "idle": "Idle",
+        "sit": "Sit",
+        "walk": "Walk",
+        "reach": "Reach",
+        "warn": "Warn",
+        "look": "Look",
+        "chop": "Chop",
+        "fear": "Fear",
+        "listen": "Listen"
+      },
+      "speechMorph": "SpeechOpen",
+      "morphs": [
+        "SpeechOpen",
+        "SpeechWide",
+        "Blink",
+        "Concern",
+        "SpeechRound"
+      ],
+      "overlayClip": "Talk",
+      "rigVersion": 3,
+      "units": "meters",
+      "status": "generated-opt-in"
+    },
+    "gauri-blender-v3": {
+      "character": "gauri",
+      "format": "glb",
+      "generator": "tools/blender/build_cast.py",
+      "license": "Original asset authored for this project",
+      "file": "gauri-blender-v3.glb",
+      "manifest": "gauri-blender-v3.json",
+      "animations": {
+        "idle": "Idle",
+        "sit": "Sit",
+        "walk": "Walk",
+        "reach": "Reach",
+        "warn": "Warn",
+        "look": "Look",
+        "chop": "Chop",
+        "fear": "Fear",
+        "listen": "Listen"
+      },
+      "speechMorph": "SpeechOpen",
+      "morphs": [
+        "SpeechOpen",
+        "SpeechWide",
+        "Blink",
+        "Concern",
+        "SpeechRound"
+      ],
+      "overlayClip": "Talk",
+      "rigVersion": 3,
+      "units": "meters",
+      "status": "generated-opt-in"
+    },
+    "kishan-blender-v3": {
+      "character": "kishan",
+      "format": "glb",
+      "generator": "tools/blender/build_cast.py",
+      "license": "Original asset authored for this project",
+      "file": "kishan-blender-v3.glb",
+      "manifest": "kishan-blender-v3.json",
+      "animations": {
+        "idle": "Idle",
+        "sit": "Sit",
+        "walk": "Walk",
+        "reach": "Reach",
+        "warn": "Warn",
+        "look": "Look",
+        "chop": "Chop",
+        "fear": "Fear",
+        "listen": "Listen"
+      },
+      "speechMorph": "SpeechOpen",
+      "morphs": [
+        "SpeechOpen",
+        "SpeechWide",
+        "Blink",
+        "Concern",
+        "SpeechRound"
+      ],
+      "overlayClip": "Talk",
+      "rigVersion": 3,
       "units": "meters",
       "status": "generated-opt-in"
     }

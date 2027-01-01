@@ -6,7 +6,7 @@ on:
     inputs:
       story:
         description: Authored inbox JSON path
-        default: inbox/raktvan-v2-dev2-poc.json
+        default: inbox/raktvan-v2-dev3-poc.json
       quality:
         type: choice
         options: [both, preview, full]
@@ -59,7 +59,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 120
     env:
-      STORY: ${{ inputs.story || 'inbox/raktvan-v2-dev2-poc.json' }}
+      STORY: ${{ inputs.story || 'inbox/raktvan-v2-dev3-poc.json' }}
       QUALITY: ${{ inputs.quality || 'both' }}
       RATIO: ${{ inputs.ratio || '9:16' }}
       STUDIO_MODE: ${{ inputs.mode || 'original' }}
@@ -96,7 +96,7 @@ jobs:
       - uses: actions/cache@v4
         with:
           path: out/assets
-          key: v2-family-glb-ubuntu24-numpy-${{hashFiles('tools/blender/*.py','asset-library/registry.json')}}
+          key: v3-contact-glb-ubuntu24-numpy-${{hashFiles('tools/blender/*.py','asset-library/registry.json')}}
       - name: Install CPU system and Node tools
         run: |
           sudo apt-get update
@@ -119,7 +119,14 @@ jobs:
             test -s "out/assets/$id-blender-v2.glb"
             test -s "out/assets/$id-blender-v2.json"
           done
-          STUDIO_REQUIRE_MODEL=1 node --test tests/studio-v2.test.mjs tests/family-rig.test.mjs
+          if [[ ! -s out/assets/arjun-blender-v3.glb || ! -s out/assets/gauri-blender-v3.glb || ! -s out/assets/kishan-blender-v3.glb || ! -s out/assets/arjun-blender-v3.json || ! -s out/assets/gauri-blender-v3.json || ! -s out/assets/kishan-blender-v3.json ]]; then
+            PYTHONPATH=/usr/lib/python3/dist-packages blender -b -t 2 --python-use-system-env --python-exit-code 1 -P tools/blender/build_cast.py -- --out out/assets --revision 3
+          fi
+          for id in arjun gauri kishan; do
+            test -s "out/assets/$id-blender-v3.glb"
+            test -s "out/assets/$id-blender-v3.json"
+          done
+          STUDIO_REQUIRE_MODEL=1 node --test tests/studio-v2.test.mjs tests/family-rig.test.mjs tests/contact-rig.test.mjs
       - name: Legacy regression gates and WhisperX unit tests
         run: |
           python unified/setup.py legacy
@@ -159,7 +166,9 @@ jobs:
           if grep -q '"archive"' "$STORY"; then python unified/archive.py; fi
           if [[ "$QUALITY" == both || "$QUALITY" == preview ]]; then
             STUDIO_OUTPUT_SUFFIX=-preview node unified/render.mjs "$STORY" preview "$RATIO"
-            if [[ "$STORY" == inbox/raktvan-v2-dev2-poc.json ]]; then
+            if [[ "$STORY" == inbox/raktvan-v2-dev3-poc.json ]]; then
+              STUDIO_OUTPUT_SUFFIX=-dev2-preview node unified/render.mjs inbox/raktvan-v2-dev2-poc.json preview "$RATIO"
+            elif [[ "$STORY" == inbox/raktvan-v2-dev2-poc.json ]]; then
               STUDIO_OUTPUT_SUFFIX=-dev1-preview node unified/render.mjs inbox/raktvan-v2-poc.json preview "$RATIO"
             elif [[ "$STORY" == inbox/raktvan-v2-poc.json ]]; then
               STUDIO_ASSET_BACKEND=procedural STUDIO_OUTPUT_SUFFIX=-procedural-preview node unified/render.mjs "$STORY" preview "$RATIO"
@@ -219,7 +228,7 @@ jobs:
           if (( ! ${#videos[@]} )); then videos=(source/*-preview.mp4); fi
           (( ${#videos[@]} > 0 ))
           for video in "${videos[@]}"; do
-            [[ "$video" != *-procedural-preview.mp4 && "$video" != *-dev1-preview.mp4 ]] || continue
+            [[ "$video" != *-procedural-preview.mp4 && "$video" != *-dev1-preview.mp4 && "$video" != *-dev2-preview.mp4 ]] || continue
             stem="$(basename "$video" .mp4)"
             python qa/whisperx_audit.py --video "$video" --plan "source/$stem.plan.json" --out "audit/$stem-whisperx.json"
           done

@@ -1,0 +1,172 @@
+{
+  "meta": {
+    "title": "रक्तवन V2 — Contact and dialogue proof",
+    "episode": 1,
+    "episodeTitle": "जंगल से आई आवाज",
+    "kind": "fiction",
+    "review": "pending",
+    "year": 1998,
+    "series": "रक्तवन",
+    "productionNotes": "Two short original episode-derived scenes, opt-in generated Arjun GLB; not the full episode. Dev.2 opt-in reusable family rig; original script preserved. Dev.3 opt-in flat-floor contact IK, gaze/comfort and Hindi text-guided visemes."
+  },
+  "config": {
+    "animationMode": "3d",
+    "subtitles": false,
+    "seed": 291,
+    "environment": {
+      "fog": true,
+      "shadows": true,
+      "textures": true
+    },
+    "watermark": {
+      "enabled": true,
+      "mode": "floating",
+      "text": "untoldstory1657"
+    }
+  },
+  "voice": "chatterbox:documentary",
+  "voices": {
+    "अर्जुन": "mithi:satvik",
+    "गौरी": "mithi:charvi",
+    "किशन": "mithi:satvik",
+    "रहस्यमयी आवाज": "mithi:charvi"
+  },
+  "scenes": [
+    {
+      "chapter": "माँ की आवाज़",
+      "location": "देवगढ़",
+      "environment": "stylized_3d",
+      "lighting": "night",
+      "speech": [
+        {
+          "text": "अर्जुन धीरे धीरे दरवाज़े के पास गया।"
+        },
+        {
+          "speaker": "अर्जुन",
+          "text": "कौन है बाहर?"
+        }
+      ],
+      "stylized": {
+        "set": "devgarh-house",
+        "camera": "door",
+        "cast": [
+          {
+            "id": "arjun",
+            "position": [
+              -0.88,
+              0.28
+            ],
+            "action": "walk",
+            "facing": 0,
+            "to": [
+              -0.4,
+              -1.8
+            ],
+            "model": "arjun-blender-v3",
+            "focus": "gauri"
+          },
+          {
+            "id": "gauri",
+            "position": [
+              0.72,
+              -0.35
+            ],
+            "action": "listen",
+            "facing": -35,
+            "model": "gauri-blender-v3",
+            "focus": "arjun"
+          },
+          {
+            "id": "kishan",
+            "position": [
+              0.85,
+              0.1
+            ],
+            "action": "fear",
+            "facing": -15,
+            "model": "kishan-blender-v3",
+            "focus": "gauri"
+          }
+        ],
+        "ambience": "room",
+        "effects": [
+          {
+            "type": "knock",
+            "at": "start",
+            "volume": 0.45
+          }
+        ],
+        "tail": 0.6,
+        "motionProfile": "contact-v3"
+      }
+    },
+    {
+      "chapter": "गौरी की चेतावनी",
+      "location": "देवगढ़",
+      "environment": "stylized_3d",
+      "lighting": "night",
+      "speech": [
+        {
+          "speaker": "गौरी",
+          "text": "रुको अर्जुन! दरवाज़ा मत खोलना।"
+        },
+        {
+          "speaker": "अर्जुन",
+          "text": "तुम सही कह रही हो।"
+        }
+      ],
+      "stylized": {
+        "set": "devgarh-house",
+        "camera": "warning",
+        "cast": [
+          {
+            "id": "arjun",
+            "position": [
+              -0.5,
+              -0.5
+            ],
+            "action": "listen",
+            "facing": 0,
+            "model": "arjun-blender-v3",
+            "focus": "gauri"
+          },
+          {
+            "id": "gauri",
+            "position": [
+              0.72,
+              -0.35
+            ],
+            "action": "warn",
+            "facing": -35,
+            "model": "gauri-blender-v3",
+            "focus": "arjun"
+          },
+          {
+            "id": "kishan",
+            "position": [
+              0.85,
+              0.1
+            ],
+            "action": "fear",
+            "facing": -15,
+            "model": "kishan-blender-v3",
+            "focus": "gauri"
+          }
+        ],
+        "ambience": "room",
+        "effects": [],
+        "tail": 0.6,
+        "motionProfile": "contact-v3",
+        "interactions": [
+          {
+            "type": "comfort",
+            "actor": "gauri",
+            "target": "kishan",
+            "line": 0,
+            "hand": "left"
+          }
+        ]
+      }
+    }
+  ]
+}
