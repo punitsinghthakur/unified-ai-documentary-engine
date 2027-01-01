@@ -1,0 +1,10 @@
+{
+  "request": {
+    "prompt": "Architectural reference illustration, Upper Austria 1889, small riverside town, pastel stucco buildings, red tiled rooftops, cobbled street in early morning mist, muted warm ochre, empty, no electricity, no cars, no people, no signage",
+    "orientation": "landscape",
+    "seed": 1889
+  },
+  "revision": "340a03e5488f36f7f222e6efa29819850ad7e4be",
+  "sha256": "35d709a2d20be09d9f2998ca8a2adc760810303b838c94f07ddc53250177acd6",
+  "key": "6d6457b9b48dcb5681a67117798846c5bae3ec35433201c24a23f7472cb9dfa8"
+}
