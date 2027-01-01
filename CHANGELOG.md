@@ -48,3 +48,8 @@ Recovered the mine engine by three-way comparison. Integrated native cartoon fra
 - Preserve the original master audit, branch, completed Dev.1/Dev.2 and active Dev.3 work. Extend the existing roadmap with cinematic PBR/terrain/water/atmosphere, director/continuity, audio direction, searchable versioned assets, independent graphics profiles, 2.5D and 1:1.
 - Add docs/V2-ROADMAP-EXTENSION.md: current evidence and feature-by-feature classification, dependency-ordered acceptance gates, ten reference technology decisions supplementing the original 13-tool matrix, CPU benchmarks, commercial provenance checks, and mandatory final Dev.8 evidence report.
 - Documentation only; all added functionality remains planned/partial/optional unless tested. No rendering, workflow, dependency, story, asset, or main-branch change; no extra CI requested for the planning update.
+
+### V2.0.0-dev.3 — architecture and CPU graphics roadmap addendum (2027-01-01)
+- Add G11–G20 to the existing Dev.4–Dev.8 extension (48 IDs total): reusable procedural architecture, displacement, existing InstancedMesh reuse, HDRI/IBL, optimized and baked shadows, wetness, CPU particles, lightweight fire/smoke/lighting, optional simulation/raymarching, LOD and resource optimization.
+- Audit existing world/terrain/instancing/weather and stylized sets; add per-feature software-render A/B benchmarks and combined-profile default eligibility, historical provenance and license restrictions, fallbacks and final evidence requirements. Preserve all prior requirements and version gates.
+- Documentation only; no runtime integration, benchmark, render, dependency or workflow changes. No extra CI requested; main unchanged.
