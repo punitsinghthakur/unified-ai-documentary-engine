@@ -1,7 +1,8 @@
 name: Unified CPU studio
 on:
   push:
-    paths: ['render-batch.txt', 'inbox/*.txt', 'inbox/*.json', 'unified/**', 'tests/**', '.github/workflows/unified.yml']
+    branches-ignore: ['feature/chatterbox-hindi-integration']
+    paths: ['historical/*.json', 'render-batch.txt', 'inbox/*.txt', 'inbox/*.json', 'unified/**', 'tests/**', '.github/workflows/unified.yml']
   workflow_dispatch:
     inputs:
       task:
@@ -9,10 +10,29 @@ on:
         options: [render, compare, draft, approve, regression]
         default: render
       story:
-        default: inbox/kargil.json
+        default: inbox/hitler-ep00-introduction.json
       quality:
         type: choice
         options: [preview, full]
+      screen_ratio:
+        description: Video aspect ratio (Reels/Shorts or landscape)
+        type: choice
+        options: ['9:16', '16:9']
+        default: '9:16'
+      voice:
+        description: Optional Chatterbox narrator at natural 1.0x speed (JSON render)
+        type: choice
+        options: [original, 'chatterbox:documentary', 'chatterbox:neutral', 'chatterbox:suspense']
+        default: original
+      watermark:
+        description: Floating brand mark or override configured mode
+        type: choice
+        options: [original, floating, fixed, off]
+        default: original
+      watermark_name:
+        description: Optional brand name override (blank uses config.json)
+        type: string
+        default: ''
       request:
         default: requests/ridge.json
       run_id:
@@ -27,10 +47,14 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 150
     env:
-      TASK: ${{ inputs.task || 'changed' }}
-      STORY: ${{ inputs.story }}
-      QUALITY: ${{ inputs.quality || 'preview' }}
+      TASK: ${{ inputs.task || (github.ref_name == 'feature/stylized-3d-cinematic-engine' && 'render') || 'changed' }}
+      STORY: ${{ inputs.story || (github.ref_name == 'feature/stylized-3d-cinematic-engine' && 'inbox/raktvan-ep01-3d.json') || '' }}
+      QUALITY: ${{ inputs.quality || (github.ref_name == 'feature/stylized-3d-cinematic-engine' && 'full') || 'preview' }}
+      SCREEN_RATIO: ${{ inputs.screen_ratio || (github.ref_name == 'feature/stylized-3d-cinematic-engine' && '9:16') || '16:9' }}
       REQUEST: ${{ inputs.request }}
+      VOICE_OVERRIDE: ${{ inputs.voice || (github.ref_name == 'feature/stylized-3d-cinematic-engine' && 'chatterbox:suspense') || 'original' }}
+      WATERMARK_MODE: ${{ inputs.watermark || 'original' }}
+      WATERMARK_NAME: ${{ inputs.watermark_name || '' }}
       SHA: ${{ inputs.sha256 }}
       BEFORE: ${{ github.event.before }}
       OMP_NUM_THREADS: 2
@@ -51,7 +75,7 @@ jobs:
       - uses: actions/cache@v4
         with:
           path: models
-          key: models-${{ runner.os }}-${{ env.TASK }}-${{ hashFiles('unified/checksums.json') }}
+          key: models-${{ runner.os }}-${{ env.TASK }}-${{ hashFiles('unified/checksums.json', 'historical/archive.json') }}
       - name: Regression gates
         run: |
           npm ci --no-audit
@@ -89,6 +113,23 @@ jobs:
           python -m pip install -r unified/requirements.txt
           python -m spacy download en_core_web_sm
           python unified/setup.py mithi kokoro
+      - if: env.TASK == 'render' && startsWith(env.VOICE_OVERRIDE, 'chatterbox:')
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          update-environment: false
+        id: chatterbox
+      - name: Install optional Chatterbox Hindi CPU runtime
+        if: env.TASK == 'render' && startsWith(env.VOICE_OVERRIDE, 'chatterbox:')
+        env:
+          PY311: ${{ steps.chatterbox.outputs.python-path }}
+        run: |
+          "$PY311" -m venv "$RUNNER_TEMP/chatterbox-venv"
+          py="$RUNNER_TEMP/chatterbox-venv/bin/python"
+          "$py" -m pip install torch==2.8.0 torchaudio==2.8.0 --index-url https://download.pytorch.org/whl/cpu
+          "$py" -m pip install -r unified/requirements-chatterbox.txt
+          "$py" unified/chatterbox_voice.py --setup
+          echo "CHATTERBOX_PYTHON=$py" >> "$GITHUB_ENV"
       - name: Render selected stories
         if: env.TASK == 'render' || env.TASK == 'changed' || env.TASK == 'regression'
         run: |
@@ -111,11 +152,37 @@ jobs:
           for story in "${files[@]}"; do
             [[ "$story" =~ ^(inbox|examples|stories)/[A-Za-z0-9_-]+\.(txt|json)$ && ! -L "$story" ]]
             if grep -q "\"bg_" "$story" && [[ ! -d .refs/cartoon ]]; then python unified/setup.py cartoon; fi
-            node unified/render.mjs "$story" "$QUALITY"
-            test -s "out/$(basename "${story%.*}").mp4"
+            if grep -q '"historical"' "$story"; then python unified/setup.py maps; fi
+            if grep -q '"archive"' "$story"; then python unified/archive.py; fi
+            if [[ "$TASK" == render && "$VOICE_OVERRIDE" != original ]]; then
+              [[ "$VOICE_OVERRIDE" =~ ^chatterbox:(documentary|neutral|suspense)$ && "$story" == *.json ]]
+              python - "$story" "$VOICE_OVERRIDE" <<'PY'
+          import json, sys
+          from pathlib import Path
+          p = Path(sys.argv[1])
+          d = json.loads(p.read_text(encoding='utf-8-sig'))
+          d['voice'] = sys.argv[2]
+          for scene in d.get('scenes', []):
+              if 'voice' in scene: scene['voice'] = sys.argv[2]
+              for line in scene.get('speech', []):
+                  if isinstance(line, dict) and 'voice' in line: line['voice'] = sys.argv[2]
+          p.write_text(json.dumps(d, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+          PY
+            fi
+            [[ "$SCREEN_RATIO" == 9:16 || "$SCREEN_RATIO" == 16:9 ]]
+            node unified/render.mjs "$story" "$QUALITY" "$SCREEN_RATIO"
+            suffix=""
+            [[ "$SCREEN_RATIO" != 9:16 ]] || suffix="-portrait"
+            test -s "out/$(basename "${story%.*}")$suffix.mp4"
           done
           python docs/check_media.py > out/sync.json
           cat out/sync.json
+          # Captions are already burned into MP4. Keep SRT separate to prevent player auto-loading duplicates.
+          mkdir -p out/subtitles
+          for srt in out/*.srt; do
+            [[ -f "$srt" ]] || continue
+            mv "$srt" "out/subtitles/$(basename "${srt%.srt}")-captions.srt"
+          done
           for video in out/*.mp4; do
             echo "### $(basename "$video")" >> "$GITHUB_STEP_SUMMARY"
             ffprobe -v error -show_entries stream=codec_type,width,height,duration,nb_frames -of csv "$video" >> "$GITHUB_STEP_SUMMARY"

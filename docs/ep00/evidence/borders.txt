@@ -1,0 +1,4 @@
+1914 {'Berlin': ['German Empire'], 'Vienna': ['Austro-Hungarian Empire'], 'Warsaw': ['Russian Empire'], 'Prague': ['Austro-Hungarian Empire'], 'Paris': ['France'], 'Munich': ['German Empire']}
+1930 {'Berlin': ['Germany'], 'Vienna': ['Austria'], 'Warsaw': ['Poland'], 'Prague': ['Czechoslovakia'], 'Paris': ['France'], 'Munich': ['Germany']}
+1938 {'Berlin': ['Germany'], 'Vienna': ['Germany'], 'Warsaw': ['Poland'], 'Prague': ['Czechoslovakia'], 'Paris': ['France'], 'Munich': ['Germany']}
+1945 {'Berlin': ['Germany (Soviet)'], 'Vienna': ['Austria'], 'Warsaw': ['Poland'], 'Prague': ['Czechoslovakia'], 'Paris': ['France'], 'Munich': ['Germany (USA)']}

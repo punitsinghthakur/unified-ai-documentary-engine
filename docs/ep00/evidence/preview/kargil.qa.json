@@ -1,0 +1,19 @@
+{
+  "streams": [
+    {
+      "codec_type": "video",
+      "width": 640,
+      "height": 360,
+      "duration": "11.916667",
+      "nb_frames": "143"
+    },
+    {
+      "codec_type": "audio",
+      "duration": "11.917000",
+      "nb_frames": "281"
+    }
+  ],
+  "fps": 12,
+  "sha256": "251db01601da6dbae7fc0a3895d7a61cda768d7540dff77cf69f59d72810b2ee",
+  "decoded": true
+}

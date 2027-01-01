@@ -1,4 +1,2 @@
 full
-inbox/kargil.json
-inbox/bhopal.json
-examples/raniganj-preview.json
+inbox/hitler-ep00-full.json

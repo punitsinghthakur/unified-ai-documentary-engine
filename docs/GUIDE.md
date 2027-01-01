@@ -31,7 +31,7 @@ python unified/voice.py mithi satvik charvi
 python unified/voice.py kokoro hf_alpha hm_omega
 ```
 
-Preview is 640×360 at 12 fps. Full is 1280×720 at 24 fps. Use this candidate only for review. Movie, UTF-8 SRT, plan and QA JSON are in out/. Use different basenames to keep outputs separate. Clear out/cache after model or adapter changes. Scenes are cached by normalized data and renderer bundle. The program buffers the soundtrack in memory, so split long projects into parts.
+Landscape preview is 640×360 at 12 fps; full is 1280×720 at 24 fps. For Reels/Shorts use `npm run unified -- inbox/hitler-ep00-introduction.json full 9:16` (1080×1920, 24 fps) or `preview 9:16` (540×960, 12 fps). The optional third argument defaults to `16:9` for CLI compatibility. The manual Unified CPU studio workflow exposes `screen_ratio` (default `9:16`). Portrait outputs use a `-portrait` suffix so the landscape files are not overwritten. Wide illustrations and maps are fitted rather than cropped; captions, archive credits, and titles are separately laid out for mobile. Scenic visuals are center-cropped without stretching. Use this candidate only for review. Movie, UTF-8 SRT, plan and QA JSON are in out/. Use different basenames to keep outputs separate. Clear out/cache after model or adapter changes. Scenes are cached by normalized data and renderer bundle. The program buffers the soundtrack in memory, so split long projects into parts.
 
 ## Optional Indic and ASR
 
@@ -64,3 +64,23 @@ Run python unified/setup.py legacy once for the exact documentary fixtures and q
 ## Native cartoon adapter
 
 Run python unified/setup.py cartoon to fetch the pinned cartoon source and asset library into the ignored .refs/cartoon folder. The same parser detects original bg_ scenes with speech, calls the upstream registry, cast expansion and validation, and requests each pose from the rig engine at the export frame rate. Use npm run unified -- path/to/story.json. Retain the original speech start times and duration fields. The shared timeline delays overlapping lines to preserve synthesized speech. Long narration may move speech past a planned beat. Use explicit voices keyed by actor ID for predictable casting. The separate legacy cartoon-clip bridge remains available for precomposited footage.
+
+## Floating watermark (Unified renderer)
+
+Every Unified preview/full render now defaults to `untoldstory1657`, with a translucent mark moving smoothly above the subtitle zone. Motion uses the absolute timeline and does not reset at scene changes. Both 9:16 and 16:9 are supported. Change `watermark` in `config.json` or override individual keys in story/scene `config.watermark`: `enabled`, `text`, `mode` (`floating` or `fixed`), `position` (corner preference for fixed mode), `opacity` (0–1), `fontSize` (12–56 at 1080 reference width), `color` (hex), and `period` (4–120 seconds). Fixed bottom placement stays above subtitles. On this branch, Unified CPU studio exposes `watermark` (`original`, `floating`, `fixed`, `off`) and `watermark_name` (blank keeps config). Locally use `WATERMARK_MODE=off node unified/render.mjs inbox/raktvan-ep01.json preview 9:16`, or set `WATERMARK_NAME` to override the brand. The legacy Remotion entry point is unchanged.
+
+## Match the Chatterbox integration sample
+
+In Unified CPU studio, use `voice: chatterbox:documentary` (first sample line) or `chatterbox:suspense` (second sample line). An explicit manual Chatterbox selection uses natural `1.0` speed for Chatterbox scenes, including the historical pilot; duration correction will not retime this selection. `original` preserves the story-authored speed. Different text can still produce different phrasing. The existing checkpoint and preset parameters are unchanged.
+
+## Cinematic horror visual mode
+
+`inbox/raktvan-ep01.json` opts into `config.horrorMode: true` for original fictional 2D stories. Each scene selects a reviewed original image plate by `horror.plate` from `horror/plates.json`, plus optional `camera` (`push`, `pan`, `pull`, `still`), `title` and `blackout` (seconds). The renderer crops and animates the shot natively in 9:16 or 16:9 with the existing watermark. The plates are cinematic still illustrations, not fully animated actors. Audio is unchanged; single short Hindi captions use estimated word timing within measured TTS line duration. The workflow stores SRT separately in `out/subtitles/` to avoid auto-loaded duplicate subtitles; the MP4 already contains captions. Foley notes remain editorial. To add a new shot, review an original image, record its exact SHA-256 and crop and select its ID in the story; unknown or modified assets fail closed.
+
+## Subtitle output (opt-in)
+
+Unified videos now default to `config.json` → `subtitles: false`: no burned-in narration captions or SRT file is delivered. Narration, the watermark, and authored scene titles are unchanged. Set `config.subtitles: true` in a story to enable captions and its SRT. Audio QA reads measured narration times from the scene plan, so caption-free videos still receive sync checks.
+
+## Stylized 3D cinematic pilot (development branch)
+
+`inbox/raktvan-3d-pilot.json` uses the new `stylized_3d` environment with strict `animationMode: 3d`. The original asset registry (`asset-library/registry.json`) defines procedural character appearances, a Devgarh house set, reusable camera shots and movement presets. No third-party models or paid API required. Each scene selects a set, camera and cast IDs with X/Z positions, facing and action; walk also has `to`. Unknown assets fail validation. Native 9:16 render uses Three.js meshes, lighting, shadows, and timed joint movements; speaking mouth motion is envelope-based, not phoneme-accurate lip-sync. The branch push triggers the preview pilot in Unified CPU studio. To run locally: `npm run unified -- inbox/raktvan-3d-pilot.json preview 9:16` (set up Mithi or Chatterbox as appropriate). No claim of full-series quality or exact reference style; this is an initial original 3D pilot for review.

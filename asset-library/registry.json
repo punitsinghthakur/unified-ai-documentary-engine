@@ -1,0 +1,126 @@
+{
+  "version": 1,
+  "license": "Original procedural models authored for this project; no external model downloads.",
+  "environments": {
+    "devgarh-house": {
+      "kind": "interior",
+      "era": 1998,
+      "description": "Mud-plastered Devgarh home, tiled wooden door, lamp, woven floor mat and dinner props."
+    },
+    "devgarh-village": {
+      "kind": "exterior",
+      "era": 1998,
+      "description": "Reusable 3D village lanes, tiled mud homes and lamps."
+    },
+    "raktvan-banyan": {
+      "kind": "exterior",
+      "era": 1998,
+      "description": "Ancient banyan, roots, chained stone and axe."
+    },
+    "raktvan-forest": {
+      "kind": "exterior",
+      "era": 1998,
+      "description": "Forest track with trees, mist and hidden figure."
+    },
+    "raktvan-trail": {
+      "kind": "exterior",
+      "era": 1998,
+      "description": "Forest ground, abandoned sandals and reversed tracks."
+    }
+  },
+  "characters": {
+    "arjun": {
+      "name": "अर्जुन",
+      "heightScale": 1,
+      "skin": "#a96e46",
+      "clothes": "#bca47f",
+      "pants": "#766747",
+      "hair": "#22201e",
+      "style": "short",
+      "age": "adult"
+    },
+    "gauri": {
+      "name": "गौरी",
+      "heightScale": 0.93,
+      "skin": "#ad754b",
+      "clothes": "#345e48",
+      "pants": "#284836",
+      "hair": "#231d1b",
+      "style": "bun",
+      "age": "adult"
+    },
+    "kishan": {
+      "name": "किशन",
+      "heightScale": 0.68,
+      "skin": "#c18c59",
+      "clothes": "#b48847",
+      "pants": "#776343",
+      "hair": "#252321",
+      "style": "short",
+      "age": "child"
+    },
+    "worker": {
+      "name": "मजदूर",
+      "heightScale": 1.02,
+      "skin": "#99623d",
+      "clothes": "#77634b",
+      "pants": "#66533e",
+      "hair": "#241e19",
+      "style": "short",
+      "age": "adult"
+    }
+  },
+  "animations": [
+    "idle",
+    "sit",
+    "walk",
+    "reach",
+    "warn",
+    "look",
+    "chop",
+    "fear",
+    "listen"
+  ],
+  "cameras": [
+    "dinner",
+    "door",
+    "warning",
+    "reaction",
+    "village",
+    "village-lamps",
+    "banyan",
+    "stone",
+    "forest",
+    "trail",
+    "close-door",
+    "child",
+    "shadow"
+  ],
+  "props": [
+    "wooden-door",
+    "oil-lamp",
+    "woven-mat",
+    "dinner-plates",
+    "clay-pot",
+    "banyan",
+    "chained-stone",
+    "axe",
+    "sandals",
+    "footprints",
+    "forest-silhouette"
+  ],
+  "ambience": [
+    "wind",
+    "night",
+    "room",
+    "forest"
+  ],
+  "effects": [
+    "axe",
+    "chain",
+    "knock",
+    "rustle",
+    "impact",
+    "creak"
+  ]
+}

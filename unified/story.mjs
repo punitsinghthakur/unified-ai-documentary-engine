@@ -1,3 +1,6 @@
+import {validateStylizedScene} from './stylized-schema.mjs'
+import {validateHorrorScene} from './horror-schema.mjs'
+import {historicalScene} from './history.mjs'
 import {configFor,modeFor} from '../scripts/config.mjs'
 import {createHash} from 'node:crypto'
 export const hash=data=>createHash('sha256').update(data).digest('hex')
@@ -13,8 +16,11 @@ export function parse(raw,json=true){
  if(doc.voiceMode&&!Object.hasOwn(legacy,doc.voiceMode))throw Error('Use legacy npm run render for this voice mode')
  const cast=new Map(),requests=new Map()
  const scenes=doc.scenes.map(s=>{
+  if(Object.hasOwn(s,'archiveMeta'))throw Error('archiveMeta is renderer-owned; use history.archive')
   const mode=modeFor(doc,s),environment=s.environment??(s.location==='mountain_valley'?'mountain_valley':'highlands')
-  if(!['highlands','mountain_valley','industrial_city','coal_mine'].includes(environment))throw Error('Unsupported environment')
+  if(!['highlands','mountain_valley','industrial_city','coal_mine','historical','stylized_3d'].includes(environment))throw Error('Unsupported environment')
+  if(environment==='historical')s=historicalScene(doc,s,mode)
+  else if(s.history)throw Error('Historical set needs historical environment')
   if(environment==='coal_mine'&&mode!=='2d')throw Error('Mine requires 2d')
   if(mode==='3d'&&(s.actors?.length||s.background||s.map||s.prop))throw Error('2D elements in strict 3d')
   const lines=(s.speech??s.narration?.lines??[s.text??s.caption]).map(entry=>{
@@ -24,10 +30,10 @@ export function parse(raw,json=true){
    const female=/woman|female|माँ|रीना/.test(speaker)||cast.get(speaker)%2===1
    return {text,speaker,voice:voice??doc.voices?.[speaker]??doc.voice??legacy[doc.voiceMode]??(female?'mithi:charvi':'mithi:satvik')}
   })
-  const actors=s.actors??[...new Set(lines.map(l=>l.speaker).filter(Boolean))].map(asset=>({asset}))
+  const actors=s.actors??(environment==='stylized_3d'?[]:[...new Set(lines.map(l=>l.speaker).filter(Boolean))].map(asset=>({asset})))
   if(mode==='3d'&&actors.length)throw Error('Cast requires 2d or hybrid')
   if(s.background)requests.set(JSON.stringify([s.background,s.config?.seed??doc.config?.seed??42]),{prompt:s.background,orientation:'landscape',seed:s.config?.seed??doc.config?.seed??42})
-  return {weather:'clear',lighting:'day',camera:'push',flood:0,...s,lines,actors,mode,environment,backgroundSeed:s.config?.seed??doc.config?.seed??42,config:configFor(doc,s)}
+  return {weather:'clear',lighting:'day',camera:'push',flood:0,...s,lines,actors,mode,environment,backgroundSeed:s.config?.seed??doc.config?.seed??42,config:configFor(doc,s),...validateHorrorScene(doc,s,mode),...validateStylizedScene(doc,s,mode,environment)}
  })
  return {meta:doc.meta,cast:[...cast.keys()],requests:[...requests.values()],scenes}
 }

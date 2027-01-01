@@ -1,0 +1,21 @@
+{
+  "config": {
+    "animationMode": "2d"
+  },
+  "voice": "chatterbox:documentary",
+  "scenes": [
+    {
+      "environment": "highlands",
+      "text": "इतिहास के पन्नों में कई अनसुनी कहानियाँ छिपी हैं।"
+    },
+    {
+      "environment": "highlands",
+      "speech": [
+        {
+          "text": "आखिर उस दिन ऐसा क्या हुआ था?",
+          "voice": "chatterbox:suspense"
+        }
+      ]
+    }
+  ]
+}

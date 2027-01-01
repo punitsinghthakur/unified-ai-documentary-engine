@@ -1,0 +1,10 @@
+{
+  "request": {
+    "prompt": "Historical architectural study, Berlin residential street in winter 1933, restrained muted blue grey tones, wet cobblestones, stucco apartment facades with cornices and tall wooden windows, mist, empty street at dawn, no people, no flags, no signs, no symbols, no vehicles, no text",
+    "orientation": "landscape",
+    "seed": 1933
+  },
+  "revision": "340a03e5488f36f7f222e6efa29819850ad7e4be",
+  "sha256": "8256440bc7e914f1427a004ca97366f8b7de048516b0caf33b64fd8226e95945",
+  "key": "65d22b429ced75554fe82fd6e9c883982a5530a148e88754a55b46805a06011b"
+}

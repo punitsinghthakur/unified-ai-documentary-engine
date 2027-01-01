@@ -1,3 +1,5 @@
+import {horrorImage} from './horror-assets.mjs'
+import {borders,approvedPlate,archivePhoto} from './history.mjs'
 import fs from 'node:fs'
 import path from 'node:path'
 import {chromium} from 'playwright-core'
@@ -7,21 +9,26 @@ import {createInterface} from 'node:readline'
 import {once} from 'node:events'
 import {parse,hash} from './story.mjs'
 import {ff,run,cache,narrate} from './audio.mjs'
+import {applyManualChatterboxSpeed,shouldRetimePilot} from './voice-profile.mjs'
+import {watermarkOverride} from './watermark.mjs'
+import {renderFormat,stageSize} from './portrait.mjs'
 
-const [file,quality='preview']=process.argv.slice(2)
-const full=quality==='full',fps=full?24:12,w=full?1280:640,h=w*9/16
+const [file,quality='preview',ratio='16:9']=process.argv.slice(2)
+const {w,h,fps,portrait}=renderFormat(quality,ratio)
 const raw=fs.readFileSync(file,'utf8').replace(/^\uFEFF/,'')
 const json=!file.endsWith('.txt')
 const python=process.env.PYTHON||'python'
 const rigged=json&&JSON.parse(raw).scenes?.some(s=>s.background?.startsWith('bg_')&&s.speech)
 const doc=rigged?parseRig():parse(raw,json)
+const naturalChatterbox=applyManualChatterboxSpeed(doc,process.env.VOICE_OVERRIDE||'original')
+for(const s of doc.scenes)s.config.watermark=watermarkOverride(s.config.watermark,{mode:process.env.WATERMARK_MODE||'original',name:process.env.WATERMARK_NAME||''})
 function parseRig(){
  const plan=JSON.parse(run(python,['unified/cartoon.py','plan',file]))
  plan.scenes=plan.scenes.map(rig=>({rig,animationMode:'2d',actors:[],duration:rig.duration,
   chapter:plan.title,speech:rig.speech.map(l=>({...l,speaker:l.character??l.speaker}))}))
  return parse(JSON.stringify(plan))
 }
-const dest='out/'+path.parse(file).name
+const dest='out/'+path.parse(file).name+(portrait?'-portrait':'')
 fs.mkdirSync(cache,{recursive:true})
 fs.writeFileSync(dest+'.plan.json',JSON.stringify(doc,null,2))
 if(doc.requests.length){
@@ -29,16 +36,39 @@ if(doc.requests.length){
  for(const request of doc.requests)fs.writeFileSync('out/requests/'+hash(JSON.stringify(request))+'.json',JSON.stringify(request,null,2))
  if(!fs.existsSync('approved'))throw Error('Review out/requests and approve backgrounds before rendering')
 }
-const {audio,srt}=narrate(doc,fps)
+let {audio,srt}=narrate(doc,fps)
+if(path.basename(file)==='hitler-ep00-introduction.json'){
+ const seconds=audio.length/48000
+ if(shouldRetimePilot(seconds,naturalChatterbox)){
+  for(const s of doc.scenes)s.speed=Math.max(.81,Math.min(1.12,s.speed*seconds/76))
+  ;({audio,srt}=narrate(doc,fps))
+ }
+ if(audio.length<60*48000||audio.length>90*48000){
+  if(naturalChatterbox)console.warn('Pilot outside review duration; preserving selected Chatterbox natural speech speed.')
+  else throw Error('Pilot outside review duration. Revise pauses without cutting words.')
+ }
+}
+let elapsed=0
+for(const s of doc.scenes){
+ s.startSeconds=elapsed
+ elapsed+=s.frames/fps
+ if(s.history?.plate)s.history.plateUsed=!!approvedPlate(s.history.plate)
+ if(s.history?.archive)s.archiveMeta=archivePhoto(s.history.archive).meta
+}
+fs.writeFileSync(dest+'.plan.json',JSON.stringify(doc,null,2))
 fs.writeFileSync(dest+'.pcm',audio)
-fs.writeFileSync(dest+'.srt',srt)
+if(srt.trim())fs.writeFileSync(dest+'.srt',srt)
+else fs.rmSync(dest+'.srt',{force:true})
 const js=buildSync({entryPoints:['unified/frame.js'],bundle:true,write:false}).outputFiles[0].text
 const bundle=hash(js)
+const workers=Number(process.env.RENDER_WORKERS||1)
+if(!Number.isInteger(workers)||workers<1||workers>4)throw Error('RENDER_WORKERS must be 1–4; default 1 for low-spec hardware')
 const browser=await chromium.launch({executablePath:process.env.CHROME||'/usr/bin/chromium',args:['--enable-unsafe-swiftshader','--use-angle=swiftshader']})
-const clips=[]
-try{
- for(const s of doc.scenes){
-  let bg
+const clips=new Array(doc.scenes.length)
+async function renderScene(s,index){
+  let bg=s.horror?horrorImage(s):s.history?.plate?approvedPlate(s.history.plate):undefined
+  if(s.history?.archive){const a=archivePhoto(s.history.archive);bg=a.bg;s.archiveMeta=a.meta}
+  if(s.history?.set==='atlas')s.regions=borders(s.history.year)
   if(s.background){
    for(const f of fs.readdirSync('approved').filter(x=>/^[a-f0-9]{64}\.json$/.test(x))){
     const info=JSON.parse(fs.readFileSync('approved/'+f))
@@ -49,10 +79,15 @@ try{
    }
    if(!bg)throw Error('Background needs approval')
   }
+  if(s.history?.set==='portrait1938'){
+   const photo=fs.readFileSync('historical/portrait.jpg')
+   if(hash(photo)!=='8c37e9b8db5d2499216e131ffac6034123d68a26d224ce60a144be2ef86c2ed0')throw Error('Archive photograph mismatch')
+   bg='data:image/jpeg;base64,'+photo.toString('base64')
+  }
   const input={s,w,h,fps,meta:doc.meta,bg}
   const clip=cache+hash(JSON.stringify([bundle,input]))+'.mp4'
-  clips.push("file '"+path.basename(clip)+"'")
-  if(fs.existsSync(clip))continue
+  clips[index]="file '"+path.basename(clip)+"'"
+  if(fs.existsSync(clip))return
   const page=await browser.newPage()
   await page.addScriptTag({content:js})
   await page.evaluate(input=>window.init(input),input)
@@ -61,7 +96,8 @@ try{
   const rig=s.rig?spawn(python,['unified/cartoon.py','frames'],{stdio:['pipe','pipe','inherit']}):null
   const finished=rig&&once(rig,'close')
   const frames=rig&&createInterface({input:rig.stdout})[Symbol.asyncIterator]()
-  if(rig)rig.stdin.end(JSON.stringify([s,w,h,fps]))
+  const stage=stageSize(w,h)
+  if(rig)rig.stdin.end(JSON.stringify([s,stage.w,stage.h,fps]))
   try{
    for(let i=0;i<s.frames;i++){
     const layer=frames?(await frames.next()).value:null
@@ -73,8 +109,18 @@ try{
   }finally{if(rig&&rig.exitCode===null)rig.kill();enc.stdin.end();await page.close()}
   if((await closed)[0])throw Error('Encoding failed')
   fs.renameSync(clip+'.tmp.mp4',clip)
-  console.log(s.environment,s.mode,s.frames)
- }
+  console.log('scene '+(index+1)+'/'+doc.scenes.length,s.environment,s.mode,s.frames)
+}
+let next=0,failure
+try{
+ await Promise.all(Array.from({length:Math.min(workers,doc.scenes.length)},async()=>{
+  while(!failure){
+   const index=next++
+   if(index>=doc.scenes.length)return
+   try{await renderScene(doc.scenes[index],index)}catch(e){failure=e;return}
+  }
+ }))
+ if(failure)throw failure
 }finally{await browser.close()}
 const list=cache+hash(JSON.stringify(clips))+'.txt'
 fs.writeFileSync(list,clips.join('\n'))
@@ -83,5 +129,6 @@ ff('-f','concat','-safe','1','-i',list,'-f','s16le','-ar','24000','-ac','1','-i'
 ff('-xerror','-i',mp4,'-f','null','-')
 const streams=JSON.parse(run('ffprobe',['-v','error','-show_entries','stream=codec_type,duration,width,height,nb_frames','-of','json',mp4])).streams
 if(!['audio','video'].every(type=>streams.some(st=>st.codec_type===type&&Math.abs(Number(st.duration)-audio.length/48000)<1/fps)))throw Error('A/V duration mismatch')
+if(!streams.some(st=>st.codec_type==='video'&&st.width===w&&st.height===h))throw Error('Video dimensions mismatch')
 console.log(mp4,streams)
-fs.writeFileSync(dest+'.qa.json',JSON.stringify({streams,fps,sha256:hash(fs.readFileSync(mp4)),decoded:true},null,2))
+fs.writeFileSync(dest+'.qa.json',JSON.stringify({streams,fps,ratio,sha256:hash(fs.readFileSync(mp4)),decoded:true},null,2))
