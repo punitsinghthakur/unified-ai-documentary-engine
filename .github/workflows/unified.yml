@@ -1,7 +1,7 @@
 name: Unified CPU studio
 on:
   push:
-    branches-ignore: ['feature/chatterbox-hindi-integration']
+    branches: ['render/raktvan-ep01-balanced-dialogue']
     paths: ['historical/*.json', 'render-batch.txt', 'inbox/*.txt', 'inbox/*.json', 'unified/**', 'tests/**', '.github/workflows/unified.yml']
   workflow_dispatch:
     inputs:
@@ -47,13 +47,13 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 150
     env:
-      TASK: ${{ inputs.task || 'changed' }}
-      STORY: ${{ inputs.story }}
-      QUALITY: ${{ inputs.quality || 'preview' }}
-      SCREEN_RATIO: ${{ inputs.screen_ratio || '16:9' }}
+      TASK: ${{ inputs.task || 'render' }}
+      STORY: ${{ inputs.story || 'inbox/raktvan-ep01.json' }}
+      QUALITY: ${{ inputs.quality || 'full' }}
+      SCREEN_RATIO: ${{ inputs.screen_ratio || '9:16' }}
       REQUEST: ${{ inputs.request }}
-      VOICE_OVERRIDE: ${{ inputs.voice || 'original' }}
-      WATERMARK_MODE: ${{ inputs.watermark || 'original' }}
+      VOICE_OVERRIDE: ${{ inputs.voice || 'chatterbox:suspense' }}
+      WATERMARK_MODE: ${{ inputs.watermark || 'floating' }}
       WATERMARK_NAME: ${{ inputs.watermark_name || '' }}
       SHA: ${{ inputs.sha256 }}
       BEFORE: ${{ github.event.before }}
