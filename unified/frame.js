@@ -8,8 +8,13 @@ import {buildHighlands,drawHighlands} from '../src/highlands'
 import {buildWorld} from '../src/world'
 import {drawLandscape} from '../src/landscape2d'
 import {drawCast} from './actors'
-window.init=async({s,w,h,fps,meta,bg})=>{
+import {composePortrait,stageSize} from './portrait.mjs'
+window.init=async({s,w:outputWidth,h:outputHeight,fps,meta,bg})=>{
+ const portrait=outputHeight>outputWidth
+ const {w,h}=stageSize(outputWidth,outputHeight)
  const canvas=document.createElement('canvas')
+ const output=portrait?document.createElement('canvas'):canvas
+ output.width=outputWidth;output.height=outputHeight
  canvas.width=w;canvas.height=h
  const c=canvas.getContext('2d',{willReadFrequently:true}),cfg=s.config
  let world,renderer,img
@@ -54,6 +59,10 @@ window.init=async({s,w,h,fps,meta,bg})=>{
    c.stroke()
   }
   if(s.steps)label(s.steps[Math.floor(p*.999*s.steps.length)],355,55,'white')
+  if(portrait){
+   c.restore()
+   return composePortrait(output,canvas,{s,meta,img,still,archive,line,i,fps,p})
+  }
   const shade=c.createLinearGradient(0,0,0,720)
   for(const [at,color] of [[0,'#061221e8'],[.27,'#06122100'],[.7,'#06122100'],[1,'#061221fa']])shade.addColorStop(at,color)
   c.fillStyle=shade;c.fillRect(0,0,1280,720)

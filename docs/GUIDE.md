@@ -31,7 +31,7 @@ python unified/voice.py mithi satvik charvi
 python unified/voice.py kokoro hf_alpha hm_omega
 ```
 
-Preview is 640×360 at 12 fps. Full is 1280×720 at 24 fps. Use this candidate only for review. Movie, UTF-8 SRT, plan and QA JSON are in out/. Use different basenames to keep outputs separate. Clear out/cache after model or adapter changes. Scenes are cached by normalized data and renderer bundle. The program buffers the soundtrack in memory, so split long projects into parts.
+Landscape preview is 640×360 at 12 fps; full is 1280×720 at 24 fps. For Reels/Shorts use `npm run unified -- inbox/hitler-ep00-introduction.json full 9:16` (1080×1920, 24 fps) or `preview 9:16` (540×960, 12 fps). The optional third argument defaults to `16:9` for CLI compatibility. The manual Unified CPU studio workflow exposes `screen_ratio` (default `9:16`). Portrait outputs use a `-portrait` suffix so the landscape files are not overwritten. Wide illustrations and maps are fitted rather than cropped; captions, archive credits, and titles are separately laid out for mobile. Scenic visuals are center-cropped without stretching. Use this candidate only for review. Movie, UTF-8 SRT, plan and QA JSON are in out/. Use different basenames to keep outputs separate. Clear out/cache after model or adapter changes. Scenes are cached by normalized data and renderer bundle. The program buffers the soundtrack in memory, so split long projects into parts.
 
 ## Optional Indic and ASR
 

@@ -8,6 +8,10 @@ on:
       - 'unified/requirements-chatterbox.txt'
       - 'unified/voice.py'
       - 'unified/audio.mjs'
+      - 'unified/portrait.mjs'
+      - 'unified/render.mjs'
+      - 'unified/frame.js'
+      - 'tests/portrait.test.mjs'
       - 'examples/chatterbox-hindi.json'
       - 'tests/chatterbox.test.mjs'
   workflow_dispatch:
@@ -30,7 +34,7 @@ jobs:
           python-version: '3.11'
       - name: Verify parser and chunking
         run: |
-          node --test tests/chatterbox.test.mjs
+          node --test tests/chatterbox.test.mjs tests/portrait.test.mjs
           python - <<'PY'
           from unified.chatterbox_voice import chunks
           text = 'इतिहास हमें बहुत कुछ सिखाता है। ' * 30
@@ -65,6 +69,17 @@ jobs:
           assert json.loads(Path('out/chatterbox-hindi.qa.json').read_text())['decoded']
           PY
           ffmpeg -v error -y -i out/chatterbox-hindi.mp4 -vn -c:a libmp3lame -q:a 2 out/chatterbox-hindi.mp3
+      - name: Render and verify Reels format
+        run: |
+          npm run unified -- examples/chatterbox-hindi.json full 9:16
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          d=json.loads(Path('out/chatterbox-hindi-portrait.qa.json').read_text())
+          v=next(s for s in d['streams'] if s['codec_type']=='video')
+          assert (v['width'],v['height'])==(1080,1920)
+          assert d['decoded'] and d['ratio']=='9:16'
+          PY
       - name: Upload smoke outputs
         if: always()
         uses: actions/upload-artifact@v4
@@ -76,4 +91,7 @@ jobs:
             out/chatterbox-hindi.srt
             out/chatterbox-hindi.plan.json
             out/chatterbox-hindi.qa.json
+            out/chatterbox-hindi-portrait.mp4
+            out/chatterbox-hindi-portrait.qa.json
+            out/chatterbox-hindi-portrait.srt
           if-no-files-found: warn

@@ -14,6 +14,11 @@ on:
       quality:
         type: choice
         options: [preview, full]
+      screen_ratio:
+        description: Video aspect ratio (Reels/Shorts or landscape)
+        type: choice
+        options: ['9:16', '16:9']
+        default: '9:16'
       voice:
         description: Optional narrator override (JSON story, render task only)
         type: choice
@@ -36,6 +41,7 @@ jobs:
       TASK: ${{ inputs.task || 'changed' }}
       STORY: ${{ inputs.story }}
       QUALITY: ${{ inputs.quality || 'preview' }}
+      SCREEN_RATIO: ${{ inputs.screen_ratio || '16:9' }}
       REQUEST: ${{ inputs.request }}
       VOICE_OVERRIDE: ${{ inputs.voice || 'original' }}
       SHA: ${{ inputs.sha256 }}
@@ -152,8 +158,11 @@ jobs:
           p.write_text(json.dumps(d, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
           PY
             fi
-            node unified/render.mjs "$story" "$QUALITY"
-            test -s "out/$(basename "${story%.*}").mp4"
+            [[ "$SCREEN_RATIO" == 9:16 || "$SCREEN_RATIO" == 16:9 ]]
+            node unified/render.mjs "$story" "$QUALITY" "$SCREEN_RATIO"
+            suffix=""
+            [[ "$SCREEN_RATIO" != 9:16 ]] || suffix="-portrait"
+            test -s "out/$(basename "${story%.*}")$suffix.mp4"
           done
           python docs/check_media.py > out/sync.json
           cat out/sync.json

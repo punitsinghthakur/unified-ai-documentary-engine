@@ -8,9 +8,10 @@ import {createInterface} from 'node:readline'
 import {once} from 'node:events'
 import {parse,hash} from './story.mjs'
 import {ff,run,cache,narrate} from './audio.mjs'
+import {renderFormat,stageSize} from './portrait.mjs'
 
-const [file,quality='preview']=process.argv.slice(2)
-const full=quality==='full',fps=full?24:12,w=full?1280:640,h=w*9/16
+const [file,quality='preview',ratio='16:9']=process.argv.slice(2)
+const {w,h,fps,portrait}=renderFormat(quality,ratio)
 const raw=fs.readFileSync(file,'utf8').replace(/^\uFEFF/,'')
 const json=!file.endsWith('.txt')
 const python=process.env.PYTHON||'python'
@@ -22,7 +23,7 @@ function parseRig(){
   chapter:plan.title,speech:rig.speech.map(l=>({...l,speaker:l.character??l.speaker}))}))
  return parse(JSON.stringify(plan))
 }
-const dest='out/'+path.parse(file).name
+const dest='out/'+path.parse(file).name+(portrait?'-portrait':'')
 fs.mkdirSync(cache,{recursive:true})
 fs.writeFileSync(dest+'.plan.json',JSON.stringify(doc,null,2))
 if(doc.requests.length){
@@ -86,7 +87,8 @@ async function renderScene(s,index){
   const rig=s.rig?spawn(python,['unified/cartoon.py','frames'],{stdio:['pipe','pipe','inherit']}):null
   const finished=rig&&once(rig,'close')
   const frames=rig&&createInterface({input:rig.stdout})[Symbol.asyncIterator]()
-  if(rig)rig.stdin.end(JSON.stringify([s,w,h,fps]))
+  const stage=stageSize(w,h)
+  if(rig)rig.stdin.end(JSON.stringify([s,stage.w,stage.h,fps]))
   try{
    for(let i=0;i<s.frames;i++){
     const layer=frames?(await frames.next()).value:null
@@ -118,5 +120,6 @@ ff('-f','concat','-safe','1','-i',list,'-f','s16le','-ar','24000','-ac','1','-i'
 ff('-xerror','-i',mp4,'-f','null','-')
 const streams=JSON.parse(run('ffprobe',['-v','error','-show_entries','stream=codec_type,duration,width,height,nb_frames','-of','json',mp4])).streams
 if(!['audio','video'].every(type=>streams.some(st=>st.codec_type===type&&Math.abs(Number(st.duration)-audio.length/48000)<1/fps)))throw Error('A/V duration mismatch')
+if(!streams.some(st=>st.codec_type==='video'&&st.width===w&&st.height===h))throw Error('Video dimensions mismatch')
 console.log(mp4,streams)
-fs.writeFileSync(dest+'.qa.json',JSON.stringify({streams,fps,sha256:hash(fs.readFileSync(mp4)),decoded:true},null,2))
+fs.writeFileSync(dest+'.qa.json',JSON.stringify({streams,fps,ratio,sha256:hash(fs.readFileSync(mp4)),decoded:true},null,2))
