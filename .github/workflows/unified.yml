@@ -1,6 +1,7 @@
 name: Unified CPU studio
 on:
   push:
+    branches-ignore: ['feature/chatterbox-hindi-integration']
     paths: ['historical/*.json', 'render-batch.txt', 'inbox/*.txt', 'inbox/*.json', 'unified/**', 'tests/**', '.github/workflows/unified.yml']
   workflow_dispatch:
     inputs:
@@ -13,6 +14,11 @@ on:
       quality:
         type: choice
         options: [preview, full]
+      voice:
+        description: Optional narrator override (JSON story, render task only)
+        type: choice
+        options: [original, 'chatterbox:documentary', 'chatterbox:neutral', 'chatterbox:suspense']
+        default: original
       request:
         default: requests/ridge.json
       run_id:
@@ -31,6 +37,7 @@ jobs:
       STORY: ${{ inputs.story }}
       QUALITY: ${{ inputs.quality || 'preview' }}
       REQUEST: ${{ inputs.request }}
+      VOICE_OVERRIDE: ${{ inputs.voice || 'original' }}
       SHA: ${{ inputs.sha256 }}
       BEFORE: ${{ github.event.before }}
       OMP_NUM_THREADS: 2
@@ -89,6 +96,23 @@ jobs:
           python -m pip install -r unified/requirements.txt
           python -m spacy download en_core_web_sm
           python unified/setup.py mithi kokoro
+      - if: env.TASK == 'render' && startsWith(env.VOICE_OVERRIDE, 'chatterbox:')
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          update-environment: false
+        id: chatterbox
+      - name: Install optional Chatterbox Hindi CPU runtime
+        if: env.TASK == 'render' && startsWith(env.VOICE_OVERRIDE, 'chatterbox:')
+        env:
+          PY311: ${{ steps.chatterbox.outputs.python-path }}
+        run: |
+          "$PY311" -m venv "$RUNNER_TEMP/chatterbox-venv"
+          py="$RUNNER_TEMP/chatterbox-venv/bin/python"
+          "$py" -m pip install torch==2.8.0 torchaudio==2.8.0 --index-url https://download.pytorch.org/whl/cpu
+          "$py" -m pip install -r unified/requirements-chatterbox.txt
+          "$py" unified/chatterbox_voice.py --setup
+          echo "CHATTERBOX_PYTHON=$py" >> "$GITHUB_ENV"
       - name: Render selected stories
         if: env.TASK == 'render' || env.TASK == 'changed' || env.TASK == 'regression'
         run: |
@@ -113,6 +137,21 @@ jobs:
             if grep -q "\"bg_" "$story" && [[ ! -d .refs/cartoon ]]; then python unified/setup.py cartoon; fi
             if grep -q '"historical"' "$story"; then python unified/setup.py maps; fi
             if grep -q '"archive"' "$story"; then python unified/archive.py; fi
+            if [[ "$TASK" == render && "$VOICE_OVERRIDE" != original ]]; then
+              [[ "$VOICE_OVERRIDE" =~ ^chatterbox:(documentary|neutral|suspense)$ && "$story" == *.json ]]
+              python - "$story" "$VOICE_OVERRIDE" <<'PY'
+          import json, sys
+          from pathlib import Path
+          p = Path(sys.argv[1])
+          d = json.loads(p.read_text(encoding='utf-8-sig'))
+          d['voice'] = sys.argv[2]
+          for scene in d.get('scenes', []):
+              if 'voice' in scene: scene['voice'] = sys.argv[2]
+              for line in scene.get('speech', []):
+                  if isinstance(line, dict) and 'voice' in line: line['voice'] = sys.argv[2]
+          p.write_text(json.dumps(d, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+          PY
+            fi
             node unified/render.mjs "$story" "$QUALITY"
             test -s "out/$(basename "${story%.*}").mp4"
           done
