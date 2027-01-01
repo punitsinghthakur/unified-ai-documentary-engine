@@ -35,7 +35,7 @@ export function drawHorrorFrame(output,s,img,i,fps,meta){
   const size=w*(portrait?.048:.035)
   text(meta?.title??s.chapter,w/2,h*.14,w*.84,size,'#fff0d3')
  }
- if(cap){
+ if(cap&&s.config?.subtitles){
   const size=w*(portrait?.050:.036)
   c.font=font(size)
   const maxWidth=w*(portrait?.78:.84),rows=wrapLines(cap.text,maxWidth,v=>c.measureText(v).width)

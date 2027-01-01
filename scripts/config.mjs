@@ -18,6 +18,7 @@ export function configFor(story={},scene={}){
  }
  for(const k of ['shadows','textures','fog'])if(typeof c.environment[k]!=='boolean')fail(k);
   if(!Number.isSafeInteger(c.seed)||c.seed<0||c.seed>4294967295)fail('seed');
+  if(typeof c.subtitles!=='boolean')fail('subtitles');
   validateWatermark(c.watermark);
   return c;
 }

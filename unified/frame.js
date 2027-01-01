@@ -110,7 +110,7 @@ window.init=async({s,w:outputWidth,h:outputHeight,fps,meta,bg})=>{
    c.fillStyle='#f1b667';c.fillRect(64,580,1152*p,5)
    label(s.location||'',558,40,'#ffffff')
   }
-  if(line){
+  if(line&&cfg.subtitles){
    c.font='bold 32px "Noto Sans Devanagari"';let rows=['']
    for(const word of line.text.split(/\s+/)){
     if(c.measureText(rows.at(-1)+word).width>1100)rows.push('')

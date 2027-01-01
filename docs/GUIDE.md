@@ -76,3 +76,7 @@ In Unified CPU studio, use `voice: chatterbox:documentary` (first sample line) o
 ## Cinematic horror visual mode
 
 `inbox/raktvan-ep01.json` opts into `config.horrorMode: true` for original fictional 2D stories. Each scene selects a reviewed original image plate by `horror.plate` from `horror/plates.json`, plus optional `camera` (`push`, `pan`, `pull`, `still`), `title` and `blackout` (seconds). The renderer crops and animates the shot natively in 9:16 or 16:9 with the existing watermark. The plates are cinematic still illustrations, not fully animated actors. Audio is unchanged; single short Hindi captions use estimated word timing within measured TTS line duration. The workflow stores SRT separately in `out/subtitles/` to avoid auto-loaded duplicate subtitles; the MP4 already contains captions. Foley notes remain editorial. To add a new shot, review an original image, record its exact SHA-256 and crop and select its ID in the story; unknown or modified assets fail closed.
+
+## Subtitle output (opt-in)
+
+Unified videos now default to `config.json` → `subtitles: false`: no burned-in narration captions or SRT file is delivered. Narration, the watermark, and authored scene titles are unchanged. Set `config.subtitles: true` in a story to enable captions and its SRT. Audio QA reads measured narration times from the scene plan, so caption-free videos still receive sync checks.

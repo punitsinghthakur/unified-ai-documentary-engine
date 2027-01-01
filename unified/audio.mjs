@@ -38,7 +38,7 @@ export function narrate(doc,fps){
    if(data.length<2400)throw Error('Empty audio')
    l.start=at;l.end=at+data.length/(2*rate)
    samples.push([Math.round(at*rate),data])
-   for(const cap of s.horror?captionSegments(l):[l])subs.push({...cap,start:offset+cap.start,end:offset+cap.end})
+   if(s.config.subtitles)for(const cap of s.horror?captionSegments(l):[l])subs.push({...cap,start:offset+cap.start,end:offset+cap.end})
    at=l.end+.32
   }
   s.cues=s.narration?.actions?.map(a=>({...a,at:Math.ceil(fps*s.lines[a.lineIndex].end)/fps,duration:a.duration??3}))??s.cues??[]

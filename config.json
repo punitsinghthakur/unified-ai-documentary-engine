@@ -22,5 +22,6 @@
     "fontSize": 27,
     "color": "#ffffff",
     "period": 18
-  }
+  },
+  "subtitles": false
 }

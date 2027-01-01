@@ -93,7 +93,7 @@ export function composePortrait(output,stage,{s,meta,img,still,archive,line,i,fp
   rect(76,1230,842,4,'#ffffff66');rect(76,1230,842*p,4,'#f1b667')
   textBlock(s.location||'',76,1160,842,65,38,'white')
  }
- if(line){
+ if(line&&s.config?.subtitles){
   rect(54,1300,884,296,'#07121fd9')
   textBlock(line.text,80,1316,832,264,48,'#ffffff',{center:true,minSize:20})
  }

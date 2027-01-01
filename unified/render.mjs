@@ -57,7 +57,8 @@ for(const s of doc.scenes){
 }
 fs.writeFileSync(dest+'.plan.json',JSON.stringify(doc,null,2))
 fs.writeFileSync(dest+'.pcm',audio)
-fs.writeFileSync(dest+'.srt',srt)
+if(srt.trim())fs.writeFileSync(dest+'.srt',srt)
+else fs.rmSync(dest+'.srt',{force:true})
 const js=buildSync({entryPoints:['unified/frame.js'],bundle:true,write:false}).outputFiles[0].text
 const bundle=hash(js)
 const workers=Number(process.env.RENDER_WORKERS||1)
