@@ -96,11 +96,11 @@ jobs:
       - uses: actions/cache@v4
         with:
           path: out/assets
-          key: v2-glb-ubuntu24-${{hashFiles('tools/blender/build_character.py','asset-library/registry.json')}}
+          key: v2-glb-ubuntu24-numpy-${{hashFiles('tools/blender/build_character.py','asset-library/registry.json')}}
       - name: Install CPU system and Node tools
         run: |
           sudo apt-get update
-          sudo apt-get install -y ffmpeg fonts-noto-core blender
+          sudo apt-get install -y ffmpeg fonts-noto-core blender python3-numpy
           echo "CHROME=$(which google-chrome)" >> "$GITHUB_ENV"
           npm ci --no-audit
           python -m pip install Pillow PyYAML
@@ -108,9 +108,11 @@ jobs:
         run: |
           blender --version
           if [[ ! -s out/assets/arjun-blender-v1.glb || ! -s out/assets/arjun-blender-v1.json ]]; then
-            blender -b -t 2 -P tools/blender/build_character.py -- --out out/assets
+            PYTHONPATH=/usr/lib/python3/dist-packages blender -b -t 2 --python-use-system-env --python-exit-code 1 -P tools/blender/build_character.py -- --out out/assets
           fi
-          node --test tests/studio-v2.test.mjs
+          test -s out/assets/arjun-blender-v1.glb
+          test -s out/assets/arjun-blender-v1.json
+          STUDIO_REQUIRE_MODEL=1 node --test tests/studio-v2.test.mjs
       - name: Legacy regression gates and WhisperX unit tests
         run: |
           python unified/setup.py legacy

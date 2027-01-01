@@ -27,3 +27,6 @@ Recovered the mine engine by three-way comparison. Integrated native cartoon fra
 - Added validated studio settings, narrator-only voice override, dialogue/Foley gain and PCM peak evidence; added word-edit QA details to existing WhisperX.
 - New V2 branch-only CPU workflow for short preview/full/procedural comparison and final-audio QA. These are pending integration/visual review until successful workflow output is obtained.
 - Cumulative upstream compatibility and implementation roadmap: docs/V2-MASTER-AUDIT.md. No paid APIs or GPU-only dependency activated. Main unchanged.
+
+### V2.0.0-dev.1 CI fix
+- First proof run 53135770246 failed before rendering because Ubuntu Blender 4.0.2 could not import NumPy in the glTF exporter, but Blender exited zero and the optional asset test skipped. Install system NumPy, expose the distro Python package path only to Blender, propagate Blender Python errors, check both generated artifacts and require the real GLB test on CI. No video was produced by the failed run.

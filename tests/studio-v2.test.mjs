@@ -54,7 +54,10 @@ test('Model missing/corruption is an explicit error, no substitution with a gene
  assert.throws(()=>inspectGlb(Buffer.from('invalid')),/header/)
 })
 test('Generated GLB integrity, actual skin/AnimationMixer and speech morph, when built',async t=>{
- if(!fs.existsSync('out/assets/arjun-blender-v1.glb'))return t.skip('Build asset with Blender')
+ if(!fs.existsSync('out/assets/arjun-blender-v1.glb')){
+  if(process.env.STUDIO_REQUIRE_MODEL==='1')assert.fail('Required generated Blender asset not built')
+  return t.skip('Build asset with Blender')
+ }
  const d=parse(JSON.stringify(story())),{models,metadata}=readRegisteredModels(d.scenes[0])
  const {loadStylizedModels}=await import('../unified/stylized-model.mjs')
  const {buildStylizedWorld}=await import('../unified/stylized-world.mjs')
