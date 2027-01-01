@@ -10,18 +10,18 @@ export function narrate(doc,fps){
  for(const s of doc.scenes)for(const l of s.lines){
   const [engine,voice]=l.voice.split(':')
   const text=Object.entries(s.pronunciation??{}).reduce((v,[k,w])=>v.replaceAll(k,w),l.text)
-  const key=hash(JSON.stringify([engine,voice,text,1]))
+  const key=hash(JSON.stringify([engine,voice,text,engine==='chatterbox'?'hi-449843a-v1':1]))
   l.file=cache+key+'.wav'
   if(!fs.existsSync(l.file))jobs.set(key,[engine,voice,text,l.file])
  }
  if(jobs.size){
   const file=cache+hash(JSON.stringify([...jobs]))+'.json'
   fs.writeFileSync(file,JSON.stringify([...jobs.values()]))
-  for(const indic of [false,true]){
-   const batch=[...jobs.values()].filter(j=>(j[0]==='indic')===indic)
+  for(const group of ['default','indic','chatterbox']){
+   const batch=[...jobs.values()].filter(j=>(['indic','chatterbox'].includes(j[0])?j[0]:'default')===group)
    if(!batch.length)continue
    fs.writeFileSync(file,JSON.stringify(batch))
-   execFileSync((indic?process.env.INDIC_PYTHON:process.env.PYTHON)||'python',['unified/voice.py','batch',file],{stdio:'inherit'})
+   execFileSync((group==='indic'?process.env.INDIC_PYTHON:group==='chatterbox'?process.env.CHATTERBOX_PYTHON:process.env.PYTHON)||'python',['unified/voice.py','batch',file],{stdio:'inherit'})
   }
  }
  const rate=24000,pcm=[],subs=[]
