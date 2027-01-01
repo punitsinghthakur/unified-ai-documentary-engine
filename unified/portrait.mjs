@@ -1,3 +1,4 @@
+import {drawWatermark} from './watermark.mjs'
 // A separate portrait composition keeps existing landscape artwork in its native proportions.
 export function renderFormat(quality='preview',ratio='16:9'){
  if(!['preview','full'].includes(quality))throw Error('Quality must be preview or full')
@@ -101,5 +102,6 @@ export function composePortrait(output,stage,{s,meta,img,still,archive,line,i,fp
   rect(0,0,1080,1920,'#091522')
  }
  c.restore()
+ drawWatermark(output,s.config?.watermark,(s.startSeconds??0)+i/fps)
  return output.toDataURL('image/jpeg',.935).split(',')[1]
 }

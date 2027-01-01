@@ -1,7 +1,26 @@
 {
   "animationMode": "hybrid",
   "quality": "medium",
-  "colors": {"palette":"auto","saturation":1.18,"brightness":1,"contrast":1.06},
-  "environment": {"shadows":true,"textures":true,"fog":true},
-  "seed": 291
+  "colors": {
+    "palette": "auto",
+    "saturation": 1.18,
+    "brightness": 1,
+    "contrast": 1.06
+  },
+  "environment": {
+    "shadows": true,
+    "textures": true,
+    "fog": true
+  },
+  "seed": 291,
+  "watermark": {
+    "enabled": true,
+    "text": "untoldstory1657",
+    "mode": "floating",
+    "position": "top-right",
+    "opacity": 0.48,
+    "fontSize": 27,
+    "color": "#ffffff",
+    "period": 18
+  }
 }

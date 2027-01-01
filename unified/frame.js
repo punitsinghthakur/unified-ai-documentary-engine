@@ -8,6 +8,7 @@ import {buildHighlands,drawHighlands} from '../src/highlands'
 import {buildWorld} from '../src/world'
 import {drawLandscape} from '../src/landscape2d'
 import {drawCast} from './actors'
+import {drawWatermark} from './watermark.mjs'
 import {composePortrait,stageSize} from './portrait.mjs'
 window.init=async({s,w:outputWidth,h:outputHeight,fps,meta,bg})=>{
  const portrait=outputHeight>outputWidth
@@ -121,6 +122,7 @@ window.init=async({s,w:outputWidth,h:outputHeight,fps,meta,bg})=>{
    c.fillRect(0,0,1280,720)
   }
   c.restore()
+  drawWatermark(canvas,cfg.watermark,(s.startSeconds??0)+t)
   return canvas.toDataURL('image/jpeg',.935).split(',')[1]
  }
 }

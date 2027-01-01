@@ -8,6 +8,7 @@ import {createInterface} from 'node:readline'
 import {once} from 'node:events'
 import {parse,hash} from './story.mjs'
 import {ff,run,cache,narrate} from './audio.mjs'
+import {watermarkOverride} from './watermark.mjs'
 import {renderFormat,stageSize} from './portrait.mjs'
 
 const [file,quality='preview',ratio='16:9']=process.argv.slice(2)
@@ -17,6 +18,7 @@ const json=!file.endsWith('.txt')
 const python=process.env.PYTHON||'python'
 const rigged=json&&JSON.parse(raw).scenes?.some(s=>s.background?.startsWith('bg_')&&s.speech)
 const doc=rigged?parseRig():parse(raw,json)
+for(const s of doc.scenes)s.config.watermark=watermarkOverride(s.config.watermark,{mode:process.env.WATERMARK_MODE||'original',name:process.env.WATERMARK_NAME||''})
 function parseRig(){
  const plan=JSON.parse(run(python,['unified/cartoon.py','plan',file]))
  plan.scenes=plan.scenes.map(rig=>({rig,animationMode:'2d',actors:[],duration:rig.duration,

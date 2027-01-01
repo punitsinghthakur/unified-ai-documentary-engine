@@ -1,11 +1,12 @@
 import defaults from '../config.json' with {type:'json'};
+import {validateWatermark} from '../unified/watermark.mjs';
 export const modes=['2d','3d','hybrid'];
 export const palettes=['auto','vibrant','warm','disaster','night'];
 const fail=(p)=>{throw Error('Invalid '+p)};
 const validNumber=(v,min,max)=>typeof v==='number'&&Number.isFinite(v)&&v>=min&&v<=max;
 export function configFor(story={},scene={}){
   const a=story.config??{},b=scene.config??{};
-  const c={...defaults,...a,...b,colors:{...defaults.colors,...a.colors,...b.colors,custom:{...a.colors?.custom,...b.colors?.custom}},environment:{...defaults.environment,...a.environment,...b.environment}};
+  const c={...defaults,...a,...b,colors:{...defaults.colors,...a.colors,...b.colors,custom:{...a.colors?.custom,...b.colors?.custom}},environment:{...defaults.environment,...a.environment,...b.environment},watermark:{...defaults.watermark,...a.watermark,...b.watermark}};
   if(!modes.includes(c.animationMode))fail('animationMode');
   if(!['low','medium','high'].includes(c.quality))fail('quality');
   if(!palettes.includes(c.colors.palette))fail('palette');
@@ -17,6 +18,7 @@ export function configFor(story={},scene={}){
  }
  for(const k of ['shadows','textures','fog'])if(typeof c.environment[k]!=='boolean')fail(k);
   if(!Number.isSafeInteger(c.seed)||c.seed<0||c.seed>4294967295)fail('seed');
+  validateWatermark(c.watermark);
   return c;
 }
 export function modeFor(story,scene){

@@ -24,6 +24,15 @@ on:
         type: choice
         options: [original, 'chatterbox:documentary', 'chatterbox:neutral', 'chatterbox:suspense']
         default: original
+      watermark:
+        description: Floating brand mark or override configured mode
+        type: choice
+        options: [original, floating, fixed, off]
+        default: original
+      watermark_name:
+        description: Optional brand name override (blank uses config.json)
+        type: string
+        default: ''
       request:
         default: requests/ridge.json
       run_id:
@@ -44,6 +53,8 @@ jobs:
       SCREEN_RATIO: ${{ inputs.screen_ratio || '16:9' }}
       REQUEST: ${{ inputs.request }}
       VOICE_OVERRIDE: ${{ inputs.voice || 'original' }}
+      WATERMARK_MODE: ${{ inputs.watermark || 'original' }}
+      WATERMARK_NAME: ${{ inputs.watermark_name || '' }}
       SHA: ${{ inputs.sha256 }}
       BEFORE: ${{ github.event.before }}
       OMP_NUM_THREADS: 2
