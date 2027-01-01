@@ -89,7 +89,7 @@ export function buildAtmosphere(scene,outside,{spec,graphics,seed,day,fog,shadow
  if(!spec)return null
  const active=new Set(spec.features),detail=graphics.settings.detail,root=new T.Group();root.name='v4b-atmosphere';scene.add(root)
  const monsoon=spec.id==='monsoon-v4b',sunbreak=spec.id==='sunbreak-v4b2',moonlight=spec.id==='moonlight-v4b2',disposables=[]
- const stats={preset:spec.id,revision:spec.revision,features:spec.features,wetness:0,wetMaterials:0,particles:{},fog:false,lights:0}
+ const stats={...(spec.iblScope===undefined?{}:{iblScope:spec.iblScope}),preset:spec.id,revision:spec.revision,features:spec.features,wetness:0,wetMaterials:0,particles:{},fog:false,lights:0}
  if(active.has('lighting')){
   const sky=new T.Color(sunbreak?'#c2c9b2':moonlight?'#21354d':monsoon?(day?'#788b98':'#253746'):(day?'#9daeb4':'#25364b'))
   scene.background=sky

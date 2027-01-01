@@ -26,15 +26,20 @@ def engine(name):
 def synth(name,voice,text,file):
     start=time.monotonic()
     model=engine(name)
-    if name=='mithi':
-        model.save(model.synthesize(text,lang='hi',voice=voice,seed=42),file)
-    elif name=='kokoro':
-        y,sr=model.create(text,voice=voice,lang='hi')
-        sf.write(file,y,sr)
-    else:
-        model.synthesize(text,file,speaker=voice)
-    y,sr=sf.read(file)
-    if not np.isfinite(y).all() or np.max(abs(y))<0.005: raise ValueError('silent or invalid')
+    temp = str(file) + f".{os.getpid()}.pending.wav"
+    try:
+        if name=='mithi':
+            model.save(model.synthesize(text,lang='hi',voice=voice,seed=42),temp)
+        elif name=='kokoro':
+            y,sr=model.create(text,voice=voice,lang='hi')
+            sf.write(temp,y,sr)
+        else:
+            model.synthesize(text,temp,speaker=voice)
+        y,sr=sf.read(temp)
+        if not np.isfinite(y).all() or np.max(abs(y))<0.005: raise ValueError('silent or invalid')
+        os.replace(temp,file)
+    finally:
+        Path(temp).unlink(missing_ok=True)
     print(json.dumps(dict(voice=voice,engine=name,seconds=len(y)/sr,runtime=time.monotonic()-start,rms=float(np.sqrt(np.mean(y*y))))),flush=True)
 
 if __name__=='__main__':

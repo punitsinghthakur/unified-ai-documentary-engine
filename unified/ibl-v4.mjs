@@ -22,7 +22,36 @@ export function hdrPixels(day,width=64){
  }
  return {data,width,height,peak}
 }
-export function installIbl(renderer,scene,day){
+// The scoped variant keeps the very same filtered HDR on moving characters and
+// named architectural accents. Large-area terrain, vegetation and water use
+// the existing direct/hemisphere lights. Existing full-scene mode is unchanged.
+export function applyIblMaterials(scene,texture,day,scope='full'){
+ if(!['full','cast-accent'].includes(scope))throw Error('Invalid IBL scope')
+ const previous=scene.environment,all=new Set(),selected=new Set(),materials=new Map()
+ scene.traverse(o=>{
+  let cast=false
+  for(let a=o;a&&!cast;a=a.parent)cast=a.userData.v4IblCast===true
+  for(const m of Array.isArray(o.material)?o.material:[o.material]){
+   if(!m?.isMeshStandardMaterial)continue
+   all.add(m)
+   if(scope==='full'||cast||['trim','shrine-lamp'].includes(m.name))selected.add(m)
+  }
+ })
+ if(scope==='full')scene.environment=texture
+ for(const m of selected){
+  materials.set(m,{intensity:m.envMapIntensity,map:m.envMap})
+  m.envMapIntensity=day?.48:.35
+  if(scope==='cast-accent'){m.envMap=texture;m.needsUpdate=true}
+ }
+ return {scope,materials:selected.size,totalMaterials:all.size,names:[...selected].map(m=>m.name).sort(),dispose(){
+  scene.environment=previous
+  for(const [m,old] of materials){
+   m.envMapIntensity=old.intensity
+   if(scope==='cast-accent'){m.envMap=old.map;m.needsUpdate=true}
+  }
+ }}
+}
+export function installIbl(renderer,scene,day,scope='full'){
  const start=performance.now(),src=hdrPixels(day)
  const texture=new T.DataTexture(src.data,src.width,src.height,T.RGBAFormat,T.HalfFloatType)
  texture.mapping=T.EquirectangularReflectionMapping;texture.colorSpace=T.LinearSRGBColorSpace
@@ -34,20 +63,13 @@ export function installIbl(renderer,scene,day){
   renderer.getContext().finish() // include actual prefilter work in startup measurement
  }catch(e){target?.dispose();throw e}
  finally{generator.dispose();texture.dispose()}
- const previous=scene.environment
- scene.environment=target.texture
- const materials=new Map()
- scene.traverse(o=>{
-  const list=Array.isArray(o.material)?o.material:[o.material]
-  for(const m of list)if(m?.isMeshStandardMaterial&&!materials.has(m)){
-   materials.set(m,m.envMapIntensity);m.envMapIntensity=day?.48:.35
-  }
- })
+ let applied
+ try{applied=applyIblMaterials(scene,target.texture,day,scope)}
+ catch(e){target.dispose();throw e}
  return {stats:{active:true,source:'original-synthetic-linear-hdr',width:src.width,height:src.height,
   peakRadiance:src.peak,sourceBytes:src.data.byteLength,pmremWidth:target.width,pmremHeight:target.height,
-  pmremBytes:target.width*target.height*8,initMs:performance.now()-start,materials:materials.size},dispose(){
-  scene.environment=previous
-  for(const [m,value] of materials)m.envMapIntensity=value
+  pmremBytes:target.width*target.height*8,initMs:performance.now()-start,scope:applied.scope,materials:applied.materials,totalMaterials:applied.totalMaterials,materialNames:applied.names},dispose(){
+  applied.dispose()
   target.dispose()
  }}
 }

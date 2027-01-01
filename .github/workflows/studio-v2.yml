@@ -6,7 +6,7 @@ on:
     inputs:
       story:
         description: Authored inbox JSON path
-        default: inbox/raktvan-v2-dev4b2-poc.json
+        default: inbox/raktvan-v2-dev4b3-poc.json
       quality:
         type: choice
         options: [both, preview, full]
@@ -44,6 +44,11 @@ on:
         type: choice
         options: ['chatterbox:documentary', 'chatterbox:neutral', 'chatterbox:suspense', original]
         default: 'chatterbox:documentary'
+      voice_cache:
+        description: Reuse exact raw speech across runs; off regenerates voices
+        type: choice
+        options: ['on', 'off']
+        default: 'on'
       subtitles:
         type: choice
         options: ['off', 'on', original]
@@ -69,7 +74,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 120
     env:
-      STORY: ${{ inputs.story || 'inbox/raktvan-v2-dev4b2-poc.json' }}
+      STORY: ${{ inputs.story || 'inbox/raktvan-v2-dev4b3-poc.json' }}
       QUALITY: ${{ inputs.quality || 'both' }}
       RATIO: ${{ inputs.ratio || '9:16' }}
       STUDIO_MODE: ${{ inputs.mode || 'original' }}
@@ -86,6 +91,7 @@ jobs:
       WATERMARK_NAME: ${{ inputs.watermark_name || 'untoldstory1657' }}
       HF_HUB_DISABLE_TELEMETRY: '1'
       OMP_NUM_THREADS: 2
+      CHATTERBOX_THREADS: 2
     steps:
       - uses: actions/checkout@v4
         with:
@@ -138,7 +144,7 @@ jobs:
             test -s "out/assets/$id-blender-v3.glb"
             test -s "out/assets/$id-blender-v3.json"
           done
-          STUDIO_REQUIRE_MODEL=1 node --test tests/studio-v2.test.mjs tests/family-rig.test.mjs tests/contact-rig.test.mjs tests/environment-kit.test.mjs tests/riverside-v4.test.mjs tests/atmosphere-v4.test.mjs tests/air-effects-v4.test.mjs
+          STUDIO_REQUIRE_MODEL=1 node --test tests/studio-v2.test.mjs tests/family-rig.test.mjs tests/contact-rig.test.mjs tests/environment-kit.test.mjs tests/riverside-v4.test.mjs tests/atmosphere-v4.test.mjs tests/air-effects-v4.test.mjs tests/ibl-budget-v4.test.mjs tests/voice-cache.test.mjs
       - name: Legacy regression gates and WhisperX unit tests
         run: |
           python unified/setup.py legacy
@@ -170,6 +176,11 @@ jobs:
           BENCH_STORY=air BENCH_PROFILES=balanced BENCH_VARIANTS=off,shadow,combined node tools/benchmark-v4.mjs
           BENCH_STORY=air BENCH_PROFILES=fast BENCH_VARIANTS=off,combined BENCH_FULL=1 node tools/benchmark-v4.mjs
           cat out/dev4b2-benchmark/benchmark.json out/dev4b2-benchmark-balanced/benchmark.json out/dev4b2-benchmark-full/benchmark.json >> "$GITHUB_STEP_SUMMARY"
+      - name: V4 scoped HDR matched Full HD CPU benchmark
+        if: env.STORY == 'inbox/raktvan-v2-dev4b3-poc.json'
+        run: |
+          BENCH_STORY=budget BENCH_FULL=1 BENCH_PROFILES=fast node tools/benchmark-v4.mjs
+          cat out/dev4b3-benchmark-full/benchmark.json >> "$GITHUB_STEP_SUMMARY"
       - name: Install existing local speech runtime for character voices
         run: |
           python -m pip install --index-url https://download.pytorch.org/whl/cpu torch==2.8.0
@@ -191,6 +202,22 @@ jobs:
           "$py" -m pip install -r unified/requirements-chatterbox.txt
           "$py" unified/chatterbox_voice.py --setup
           echo "CHATTERBOX_PYTHON=$py" >> "$GITHUB_ENV"
+      - name: Resolve reusable raw speech cache identity
+        if: inputs.voice_cache != 'off'
+        id: speech
+        env:
+          SPEECH_REV: ${{ hashFiles('unified/voice.py','unified/voice-cache.mjs','unified/chatterbox_voice.py','unified/checksums.json','unified/setup.py','unified/requirements*.txt','scripts/hindi/requirements-mithi.txt') }}
+        run: |
+          signature=$(node tools/voice-cache-key.mjs "$STORY")
+          [[ "$signature" =~ ^[a-f0-9]{64}$ && "$SPEECH_REV" =~ ^[a-f0-9]{64}$ ]]
+          echo "signature=$signature" >> "$GITHUB_OUTPUT"
+          echo "revision=$SPEECH_REV" >> "$GITHUB_OUTPUT"
+          echo "STUDIO_VOICE_CACHE_REV=$SPEECH_REV" >> "$GITHUB_ENV"
+      - uses: actions/cache@v4
+        if: inputs.voice_cache != 'off'
+        with:
+          path: out/voice-cache
+          key: v2-raw-speech-v1-${{ runner.os }}-${{ steps.speech.outputs.revision }}-${{ steps.speech.outputs.signature }}
       - name: Render selected story and compare preserved previous rig
         run: |
           [[ "$STORY" =~ ^(inbox|examples|stories)/[a-zA-Z0-9_-]+\.json$ && ! -L "$STORY" ]]
@@ -261,6 +288,9 @@ jobs:
             out/dev4b2-benchmark-full/*.mp4
             out/dev4b2-benchmark-full/*.jpg
             out/dev4b2-benchmark-full/benchmark.json
+            out/dev4b3-benchmark-full/*.mp4
+            out/dev4b3-benchmark-full/*.jpg
+            out/dev4b3-benchmark-full/benchmark.json
           if-no-files-found: warn
   whisperx:
     needs: render

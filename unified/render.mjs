@@ -50,12 +50,14 @@ if(doc.requests.length){
  if(!fs.existsSync('approved'))throw Error('Review out/requests and approve backgrounds before rendering')
 }
 const narrationStarted=performance.now()
-let {audio,srt}=narrate(doc,fps)
+let {audio,srt,voiceCache}=narrate(doc,fps)
+const voiceCachePasses=[voiceCache]
 if(path.basename(file)==='hitler-ep00-introduction.json'){
  const seconds=audio.length/48000
  if(shouldRetimePilot(seconds,naturalChatterbox)){
   for(const s of doc.scenes)s.speed=Math.max(.81,Math.min(1.12,s.speed*seconds/76))
-  ;({audio,srt}=narrate(doc,fps))
+  ;({audio,srt,voiceCache}=narrate(doc,fps))
+  voiceCachePasses.push(voiceCache)
  }
  if(audio.length<60*48000||audio.length>90*48000){
   if(naturalChatterbox)console.warn('Pilot outside review duration; preserving selected Chatterbox natural speech speed.')
@@ -153,7 +155,7 @@ if(!['audio','video'].every(type=>streams.some(st=>st.codec_type===type&&Math.ab
 if(!streams.some(st=>st.codec_type==='video'&&st.width===w&&st.height===h))throw Error('Video dimensions mismatch')
 let peak=0,fullScaleSamples=0
 for(let i=0;i<audio.length;i+=2){const sample=Math.abs(audio.readInt16LE(i));peak=Math.max(peak,sample);if(sample>=32767)fullScaleSamples++}
-const timing={scope:'renderer process only; workflow setup and WhisperX excluded',durationSeconds:audio.length/48000,workers,narrationMs,graphicsMs,encodeAndVerifyMs:performance.now()-encodeStarted,totalMs:performance.now()-runStarted,renderedFrames:sceneTimings.filter(x=>!x.cached).reduce((n,x)=>n+x.frames,0),cachedFrames:sceneTimings.filter(x=>x.cached).reduce((n,x)=>n+x.frames,0),scenes:sceneTimings}
+const timing={scope:'renderer process only; workflow setup and WhisperX excluded',durationSeconds:audio.length/48000,workers,voiceCachePasses,narrationMs,graphicsMs,encodeAndVerifyMs:performance.now()-encodeStarted,totalMs:performance.now()-runStarted,renderedFrames:sceneTimings.filter(x=>!x.cached).reduce((n,x)=>n+x.frames,0),cachedFrames:sceneTimings.filter(x=>x.cached).reduce((n,x)=>n+x.frames,0),scenes:sceneTimings}
 console.log('productionTiming',JSON.stringify(timing))
 const pcmQA={peakDbFS:20*Math.log10(Math.max(1,peak)/32768),fullScaleSamples,clipReview:fullScaleSamples>0}
 console.log(mp4,streams,pcmQA)

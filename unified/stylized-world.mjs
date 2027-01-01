@@ -144,6 +144,7 @@ export function buildStylizedWorld(s,aspect,models={}){
  const lamp=new T.PointLight('#ffbc65',11,8,2);lamp.position.set(1.92,1.65,-2.47);if(indoors)scene.add(lamp)
  const atmosphere=buildAtmosphere(scene,outside,{spec:resolveAtmosphere(s.stylized,graphics),graphics,seed:s.config.seed,day,fog:s.config.environment.fog,shadows:s.config.environment.shadows,hemi,key,cool})
  const cast=s.stylized.cast.map(a=>({a,model:a.model?buildImportedActor(scene,a,models[a.model]):buildPerson(scene,a.look)}))
+ for(const {model} of cast)model.root.userData.v4IblCast=true
  const shot=cameraShots[s.stylized.camera]
  function update(t,p,line,volume=0,viseme){
   const q=ease(p)

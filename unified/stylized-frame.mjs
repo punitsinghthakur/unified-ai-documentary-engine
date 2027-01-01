@@ -13,7 +13,7 @@ export async function makeStylizedFrame({s,w,h,fps,models}){
  renderer.shadowMap.type=T.PCFSoftShadowMap;renderer.outputColorSpace=T.SRGBColorSpace
  renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.22
  const world=buildStylizedWorld(s,w/h,await loadStylizedModels(models))
- const ibl=world.atmosphereStats?.features.includes('ibl')?installIbl(renderer,world.scene,s.lighting==='day'):null
+ const ibl=world.atmosphereStats?.features.includes('ibl')?installIbl(renderer,world.scene,s.lighting==='day',world.atmosphereStats.iblScope??'full'):null
  if(ibl)world.atmosphereStats.ibl=ibl.stats
  const frame=i=>{
   const t=i/fps,p=i/Math.max(1,s.frames-1),line=s.lines.find(l=>l.start<=t&&t<l.end)

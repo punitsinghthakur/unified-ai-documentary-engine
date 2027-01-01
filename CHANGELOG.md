@@ -74,3 +74,9 @@ Recovered the mine engine by three-way comparison. Integrated native cartoon fra
 - Dev.4b.1 GitHub 53164524374 passed 137 tests, narrated preview/full and WhisperX job. Voice WER .50/CER .107 require listening; 88.63s cold voice time for 9.33s output is a production bottleneck.
 - Registry revision 8: original synthetic HDR-based IBL/PMREM, seeded dust & real instanced leaves, depth-tested tapered light shafts and optional smaller dynamic shadow maps. Old presets and defaults preserved.
 - Four-shot original longer target proof with previous Arjun/Gauri GLB revision3, mixed narration/dialogue, per-scene effective renderer data and CPU timing. Matched local software rendering and tests; cast-heavy combined Full HD local median 702.1ms/frame exceeds provisional budget, no default promotion. GitHub narrated proof pending. Actual 3–5 minute acceptance not claimed; see docs/V2-DEV4B2-AIR-IBL.md.
+
+## V2.0.0-dev.4b.3 — CPU HDR budget and raw speech cache (development checkpoint)
+- Preserve the successful Dev.4B.2 run 53168143634 and all original stories/assets. New explicit cast-accent IBL scope limits costly HDR shading to cast + named architecture accents; full IBL still available and unchanged by default.
+- Matched silent Full HD SwiftShader local 24-frame proof: 780.3ms full vs 447.3ms scoped median; all three variants decode. New 4B.3 narrated story differs only in IBL scope and metadata.
+- Optional exact persistent raw WAV cache between workflow runs; atomic validated voice publications, unchanged engines/profiles/pacing/balancing, cache counts in timing QA. Actual reuse across runs still needs CI evidence; cached takes still require WhisperX and listening review.
+- Added five tests and Full HD A/B benchmark CI with previous compatibility paths preserved. 146/147 local Node tests (old missing model fixture), 40/40 focused; see docs/V2-DEV4B3-PERFORMANCE.md. No paid API, GPU dependency or main modification.

@@ -4,20 +4,13 @@ import {captionSegments} from './horror-captions.mjs'
 import fs from 'node:fs'
 import {execFileSync} from 'node:child_process'
 import {hash} from './story.mjs'
+import {prepareVoiceJobs} from './voice-cache.mjs'
 export const run=(cmd,args)=>execFileSync(cmd,args,{maxBuffer:32000000})
 export const ff=(...args)=>run('ffmpeg',['-loglevel','error','-y',...args])
 export const cache='out/cache/'
 export function narrate(doc,fps){
- fs.mkdirSync(cache,{recursive:true})
- const jobs=new Map()
- for(const s of doc.scenes)for(const l of s.lines){
-  const [engine,voice]=l.voice.split(':')
-  const text=Object.entries(s.pronunciation??{}).reduce((v,[k,w])=>v.replaceAll(k,w),l.text)
-  l.spokenText=text
-  const key=hash(JSON.stringify([engine,voice,text,engine==='chatterbox'?'hi-449843a-v1':1]))
-  l.file=cache+key+'.wav'
-  if(!fs.existsSync(l.file))jobs.set(key,[engine,voice,text,l.file])
- }
+ const {jobs,stats:voiceCache}=prepareVoiceJobs(doc,process.env.STUDIO_VOICE_CACHE_REV||'')
+ console.log('voiceCache',JSON.stringify(voiceCache))
  if(jobs.size){
   const file=cache+hash(JSON.stringify([...jobs]))+'.json'
   fs.writeFileSync(file,JSON.stringify([...jobs.values()]))
@@ -70,5 +63,5 @@ export function narrate(doc,fps){
   pcm.push(mixStylizedFoley(buf,s));offset+=s.frames/fps
  }
  const stamp=t=>new Date(Math.round(t*1000)).toISOString().slice(11,23).replace('.',',')
- return {audio:Buffer.concat(pcm),srt:subs.map((l,i)=>[i+1,stamp(l.start)+' --> '+stamp(l.end),l.text,''].join('\n')).join('\n')}
+ return {voiceCache,audio:Buffer.concat(pcm),srt:subs.map((l,i)=>[i+1,stamp(l.start)+' --> '+stamp(l.end),l.text,''].join('\n')).join('\n')}
 }
