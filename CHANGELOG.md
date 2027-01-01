@@ -59,3 +59,8 @@ Recovered the mine engine by three-way comparison. Integrated native cartoon fra
 - Add opt-in original Devgarh village recipe (registry v5), shared canonical layout, searchable/versioned original asset ID, procedural colour/normal/roughness textures, batched repeated geometry, detailed houses and warm lamp lighting. Fast/Balanced/Cinematic settings independent of preview/full; legacy defaults preserved, Ultra rejected.
 - Add matched day/night local SwiftShader benchmark and short narrated production proof story plus same-story legacy comparison workflow. All four local 4s silent graphics videos decoded and verified; real full production and new CI still pending. See docs/V2-DEV4A-ENVIRONMENT.md for measured render timings, 25 focused passing tests and existing missing Kokoro fixture.
 - No new dependencies, model downloads, paid APIs or mandatory GPU. This is the first Dev.4a slice, not the complete Dev.4 feature set.
+
+### V2.0.0-dev.4a.2 — original riverside environment
+- Verified Dev.4a GitHub render and WhisperX workflow 53157777122. Balanced village profile exceeded CPU promotion budget; original defaults retained.
+- Added registered shrine/ruin terrain kit, animated indexed river, spatial InstancedMesh and distance-based canopy LOD; shared V4 resource management and existing village layout. Explicit profiles only, no new dependencies.
+- Added matched local software-rendered Fast/Balanced clips, tests and CI artifact path. Fast authored in new short proof; previous stories and existing pipeline preserved. New narrated preview/full and QA pending CI; see docs/V2-DEV4A2-RIVERSIDE.md.

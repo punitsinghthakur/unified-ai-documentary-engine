@@ -1,0 +1,80 @@
+{
+  "meta": {
+    "title": "रक्तवन V2 — नदी किनारे का पुराना देवस्थान",
+    "episode": 1,
+    "episodeTitle": "जंगल से आई आवाज",
+    "kind": "fiction",
+    "review": "pending",
+    "year": 1998,
+    "series": "रक्तवन",
+    "productionNotes": "Original fictional Devgarh riverside proof, not an authentic historical monument or full episode. Dev.4a.2 opt-in terrain, river and architecture."
+  },
+  "config": {
+    "animationMode": "3d",
+    "subtitles": false,
+    "seed": 291,
+    "environment": {
+      "fog": true,
+      "shadows": true,
+      "textures": true
+    },
+    "watermark": {
+      "enabled": true,
+      "mode": "floating",
+      "text": "untoldstory1657"
+    }
+  },
+  "voice": "chatterbox:documentary",
+  "voices": {
+    "अर्जुन": "mithi:satvik",
+    "गौरी": "mithi:charvi",
+    "किशन": "mithi:satvik",
+    "रहस्यमयी आवाज": "mithi:charvi"
+  },
+  "scenes": [
+    {
+      "chapter": "देवगढ़ की नदी",
+      "location": "देवगढ़ की नदी",
+      "environment": "stylized_3d",
+      "lighting": "day",
+      "speech": [
+        {
+          "text": "गाँव से दूर नदी के किनारे एक पुराना देवस्थान था।"
+        }
+      ],
+      "stylized": {
+        "set": "devgarh-riverside",
+        "camera": "riverside-wide",
+        "cast": [],
+        "ambience": "wind",
+        "effects": [],
+        "tail": 0.6,
+        "motionProfile": "contact-v3",
+        "environmentKit": "devgarh-riverside-v4a2",
+        "graphicsProfile": "fast"
+      }
+    },
+    {
+      "chapter": "पुराना देवस्थान",
+      "location": "देवगढ़ की नदी",
+      "environment": "stylized_3d",
+      "lighting": "night",
+      "speech": [
+        {
+          "text": "रात में वहाँ का टूटा आँगन और जलते दीपक अकेले दिखाई देते थे।"
+        }
+      ],
+      "stylized": {
+        "set": "devgarh-riverside",
+        "camera": "shrine-bank",
+        "cast": [],
+        "ambience": "night",
+        "effects": [],
+        "tail": 0.6,
+        "motionProfile": "contact-v3",
+        "environmentKit": "devgarh-riverside-v4a2",
+        "graphicsProfile": "fast"
+      }
+    }
+  ]
+}

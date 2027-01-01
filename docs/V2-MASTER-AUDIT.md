@@ -82,3 +82,6 @@ No new functionality is claimed by this documentation-only checkpoint. Do not in
 
 ### Dev.4a implementation checkpoint
 Dev.3 actual CPU render and WhisperX jobs succeeded: [run 53153541659](https://github.com/punitsinghthakur/unified-ai-documentary-engine/actions/runs/53153541659); human Hindi review remains open. [Dev.4a environment kit proof and measured benchmark](V2-DEV4A-ENVIRONMENT.md) records the first opt-in village/texture/instancing/shadow profile/registry increment and tests. No new default effects or dependency. Remaining G01–G20 quality and CPU gates, Dev.4b, and Dev.5–8 roadmap remain intact. Subsequent GitHub render evidence must be verified before release.
+
+### Dev.4a.2 implementation checkpoint
+Dev.4a verified successful in [run 53157777122](https://github.com/punitsinghthakur/unified-ai-documentary-engine/actions/runs/53157777122) (128 Node tests, actual preview/full, WhisperX job). No default promotion given CPU benchmark. [Dev.4a.2 terrain, river, architecture and LOD](V2-DEV4A2-RIVERSIDE.md) records tested opt-in implementation and measured local graphics-only evidence, explicit Fast fallback and limitations. New narrated workflow evidence, isolated performance and full episode remain pending. No replacement of Dev.4b–8 requirements.

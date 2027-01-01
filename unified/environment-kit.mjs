@@ -25,5 +25,6 @@ export function resolveGraphics(st,override='original'){
  const profile=override==='original'?(st.graphicsProfile??'legacy'):override
  if(!Object.hasOwn(GRAPHICS_PROFILES,profile))throw Error('Unsupported graphics profile: '+profile)
  if(profile!=='legacy'&&!kit)throw Error('Graphics profile needs a compatible registered environment kit')
+ if(registry.environments[st.set]?.requiresKit&&(profile==='legacy'||!kit))throw Error('This set requires an explicit registered graphics profile; use fast as CPU fallback')
  return {profile,kit:profile==='legacy'?null:kit,settings:GRAPHICS_PROFILES[profile]}
 }

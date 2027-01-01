@@ -1,5 +1,5 @@
 {
-  "version": 5,
+  "version": 6,
   "license": "Original procedural models authored for this project; no external model downloads.",
   "environments": {
     "devgarh-house": {
@@ -26,6 +26,12 @@
       "kind": "exterior",
       "era": 1998,
       "description": "Forest ground, abandoned sandals and reversed tracks."
+    },
+    "devgarh-riverside": {
+      "kind": "exterior",
+      "era": 1998,
+      "description": "Original fictional riverbank, heightfield, small shrine and ruined stone wall outside Devgarh; requires opt-in recipe.",
+      "requiresKit": true
     }
   },
   "characters": {
@@ -94,7 +100,9 @@
     "trail",
     "close-door",
     "child",
-    "shadow"
+    "shadow",
+    "riverside-wide",
+    "shrine-bank"
   ],
   "props": [
     "wooden-door",
@@ -344,6 +352,27 @@
       "status": "original-registered",
       "seedSource": "config.seed",
       "description": "Versioned Devgarh village recipe, instanced roofs/path/props/vegetation, tiled PBR material maps."
+    },
+    "devgarh-riverside-v4a2": {
+      "set": "devgarh-riverside",
+      "revision": 1,
+      "kind": "procedural-environment",
+      "era": 1998,
+      "tags": [
+        "riverside",
+        "terrain",
+        "water",
+        "temple",
+        "ruins",
+        "rural-india",
+        "fiction"
+      ],
+      "generator": "unified/riverside-v4.mjs",
+      "license": "Original asset authored for this project",
+      "source": "Original seeded fictional environment; no external assets or historical site claim",
+      "status": "original-registered",
+      "seedSource": "config.seed",
+      "description": "Reusable heightfield, animated meandering river, modular stone shrine/ruin, chunked vegetation LOD. Flat central cast corridor."
     }
   }
 }

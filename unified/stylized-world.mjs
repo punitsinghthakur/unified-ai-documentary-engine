@@ -120,10 +120,11 @@ function buildHouse(scene){
 export function buildStylizedWorld(s,aspect,models={}){
  const scene=new T.Scene()
  const indoors=s.stylized.set==='devgarh-house',day=s.lighting==='day'
- const sky=day?'#a4b0a0':'#111e31'
+ const riverside=s.stylized.set==='devgarh-riverside'
+ const sky=riverside?(day?'#9db5c0':'#14253e'):(day?'#a4b0a0':'#111e31')
  scene.background=new T.Color(sky)
- if(s.config.environment.fog)scene.fog=new T.Fog(indoors?'#21272e':sky,indoors?10:8,indoors?20:25)
- const camera=new T.PerspectiveCamera(indoors?(aspect<1?51:43):48,aspect,.1,45)
+ if(s.config.environment.fog)scene.fog=new T.Fog(indoors?'#21272e':sky,indoors?10:riverside?(day?20:14):8,indoors?20:riverside?(day?48:38):25)
+ const camera=new T.PerspectiveCamera(indoors?(aspect<1?51:43):riverside?54:48,aspect,.1,riverside?65:45)
  const graphics=resolveGraphics(s.stylized)
  const house=indoors?buildHouse(scene):null
  const outside=indoors?null:buildExterior(scene,s.stylized.set,{graphics,seed:s.config.seed,textures:s.config.environment.textures,day})
@@ -145,6 +146,7 @@ export function buildStylizedWorld(s,aspect,models={}){
   const q=ease(p)
   camera.position.set(...shot.from.map((v,i)=>v+shot.move[i]*q))
   camera.lookAt(...shot.to)
+  outside?.update?.(t,camera)
   if(house){lamp.intensity=11+Math.sin(t*9)*.8+Math.sin(t*17)*.25;house.wick.scale.y=.137*(1+.10*Math.sin(t*12))}
   if(shadow){shadow.visible=p>.63;shadow.position.z=-1.95+.15*ease((p-.63)/.37)}
   if(outside?.shadow){outside.shadow.visible=!!s.stylized.shadow&&p>.50;outside.shadow.position.x=1.2+ease(p)*.85;outside.shadow.rotation.y=-.4}

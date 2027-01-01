@@ -12,11 +12,13 @@ import {chromium} from 'playwright-core'
 import {buildSync} from 'esbuild'
 import {parse} from '../unified/story.mjs'
 
-const proof='inbox/raktvan-v2-dev4a-poc.json',source=fs.readFileSync(proof,'utf8')
-const profiles=(process.env.BENCH_PROFILES||'legacy,balanced').split(',')
-if(profiles.some(p=>!['legacy','fast','balanced','cinematic'].includes(p)))throw Error('Invalid benchmark profile')
+const fixture=process.env.BENCH_STORY||'village'
+if(!['village','riverside'].includes(fixture))throw Error('Invalid benchmark fixture')
+const proof=fixture==='riverside'?'inbox/raktvan-v2-dev4a2-poc.json':'inbox/raktvan-v2-dev4a-poc.json',source=fs.readFileSync(proof,'utf8')
+const profiles=(process.env.BENCH_PROFILES||(fixture==='riverside'?'fast,balanced':'legacy,balanced')).split(',')
+if(profiles.some(p=>!['legacy','fast','balanced','cinematic'].includes(p)||(fixture==='riverside'&&p==='legacy')))throw Error('Invalid benchmark profile')
 const full=process.env.BENCH_FULL==='1',w=full?1080:540,h=full?1920:960,fps=full?24:12
-const frames=2*fps,root='out/dev4-benchmark'+(full?'-full':'')
+const frames=2*fps,root=(fixture==='riverside'?'out/dev4a2-benchmark':'out/dev4-benchmark')+(full?'-full':'')
 fs.mkdirSync(root,{recursive:true})
 const bundle=buildSync({entryPoints:['unified/frame.js'],bundle:true,write:false}).outputFiles[0].text
 const hash=x=>createHash('sha256').update(x).digest('hex')
@@ -74,7 +76,7 @@ for(const profile of profiles){
    // Excludes shadow-pass counts if renderer resets counters before main render;
    // render wall time includes full render, shadow pass and JPEG readback.
    scenes.push({index,lighting:s.lighting,initMs,frames,firstFrameMs:times[0],medianWarmFrameMs:median(times.slice(1)),
-    meanMainPassDrawCalls:avg('calls'),meanMainPassTriangles:avg('triangles'),graphics:first.kit,
+    meanMainPassDrawCalls:avg('calls'),meanMainPassTriangles:avg('triangles'),graphics:first.kit,lodRange:first.kit?.lod?{nearMin:Math.min(...stats.map(x=>x.kit.lod.near)),nearMax:Math.max(...stats.map(x=>x.kit.lod.near)),farMin:Math.min(...stats.map(x=>x.kit.lod.far)),farMax:Math.max(...stats.map(x=>x.kit.lod.far))}:null,
     resourceCounts:first.memory,backend:first.backend})
    timings.push(...times)
    await page.evaluate(()=>window.frame.dispose?.());await page.close()
@@ -90,6 +92,6 @@ for(const profile of profiles){
   totalMs:performance.now()-started,peakTreeRssKiB:peak,video,videoBytes:fs.statSync(video).size,sha256:hash(fs.readFileSync(video))})
  console.log(profile,JSON.stringify(results.at(-1)))
 }
-const baseline=results.find(x=>x.profile==='legacy')
-const report={source:proof,sourceSha256:hash(source),resolution:[w,h],fps,framesPerScene:frames,notes:'Silent matched-shot graphics-only proof. One run per profile; frame-time includes browser render/readback, not encode; process-tree RSS samples every 400ms sum shared pages. Main-pass calls/triangles, not all shadow passes. Hybrid quality comparison, not isolated feature benchmark or production default approval.',runtime:{node:process.version,os:os.release(),cpus:os.availableParallelism(),totalRAM:os.totalmem(),three:'0.160.1'},results:results.map(x=>({...x,relativeMedianFrameTime:baseline?x.medianFrameMs/baseline.medianFrameMs:null}))}
+const baseline=results.find(x=>x.profile===(fixture==='riverside'?'fast':'legacy'))
+const report={fixture,baselineProfile:baseline?.profile??null,source:proof,sourceSha256:hash(source),resolution:[w,h],fps,framesPerScene:frames,notes:'Silent matched-shot graphics-only proof. One run per profile; frame-time includes browser render/readback, not encode; process-tree RSS samples every 400ms sum shared pages. Main-pass calls/triangles, not all shadow passes. Hybrid quality comparison, not isolated feature benchmark or production default approval.',runtime:{node:process.version,os:os.release(),cpus:os.availableParallelism(),totalRAM:os.totalmem(),three:'0.160.1'},results:results.map(x=>({...x,relativeMedianFrameTime:baseline?x.medianFrameMs/baseline.medianFrameMs:null}))}
 fs.writeFileSync(path.join(root,'benchmark.json'),JSON.stringify(report,null,2))

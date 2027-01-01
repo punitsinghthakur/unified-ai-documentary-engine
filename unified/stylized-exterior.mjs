@@ -1,6 +1,7 @@
 import * as T from 'three'
 import {VILLAGE_HUTS,VILLAGE_LAMPS,villageTrees} from './village-layout.mjs'
 import {buildVillageV4} from './village-v4.mjs'
+import {buildRiversideV4} from './riverside-v4.mjs'
 const m=(color,extra={})=>new T.MeshStandardMaterial({color,roughness:.9,...extra})
 const B=(x,y,z)=>new T.BoxGeometry(x,y,z), C=(a,b,h,n=10)=>new T.CylinderGeometry(a,b,h,n), S=()=>new T.SphereGeometry(1,12,8)
 function mesh(p,g,mat,x,y,z,shadow=true){
@@ -48,7 +49,11 @@ export function makeSilhouette(scene,x,z,k=1){
  return root
 }
 export function buildExterior(scene,set,options={}){
- if(options.graphics?.kit)return buildVillageV4(scene,options)
+ if(options.graphics?.kit){
+  if(set==='devgarh-riverside')return buildRiversideV4(scene,options)
+  if(set==='devgarh-village')return buildVillageV4(scene,options)
+  throw Error('No builder for registered environment: '+set)
+ }
  ground(scene)
  const moving={};
  if(set==='devgarh-village'){
