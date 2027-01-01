@@ -1,0 +1,117 @@
+name: Hindi voice comparison
+on:
+  push:
+    branches:
+      - test/voice-comparison-20270101
+    paths:
+      - '.github/workflows/voice-comparison.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: voice-comparison-${{ github.ref }}
+  cancel-in-progress: true
+env:
+  SCRIPT_HI: 'इतिहास के पन्नों में कई ऐसी कहानियाँ छिपी हैं, जिन्हें दुनिया आज भी नहीं जानती। उस दिन, एक छोटी सी घटना ने सब कुछ बदल दिया। लेकिन आखिर ऐसा क्या हुआ था? आइए, इस अनसुनी कहानी को समझते हैं।'
+  OMP_NUM_THREADS: '4'
+  MKL_NUM_THREADS: '4'
+jobs:
+  indic-parler:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Verify model access
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+        run: |
+          mkdir -p samples
+          python -m pip install huggingface_hub
+          python - <<'PY'
+          from huggingface_hub import hf_hub_download
+          hf_hub_download('ai4bharat/indic-parler-tts','config.json')
+          PY
+      - name: Install model dependencies
+        run: |
+          pip install torch==2.5.1 --index-url https://download.pytorch.org/whl/cpu
+          pip install 'git+https://github.com/huggingface/parler-tts.git' soundfile
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - name: Generate actual named speakers
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+        run: |
+          python - <<'PY'
+          import os, torch, soundfile as sf, numpy as np
+          from parler_tts import ParlerTTSForConditionalGeneration
+          from transformers import AutoTokenizer
+          from pathlib import Path
+          import subprocess
+          torch.set_num_threads(4)
+          model_id='ai4bharat/indic-parler-tts'
+          model=ParlerTTSForConditionalGeneration.from_pretrained(model_id).eval()
+          tokenizer=AutoTokenizer.from_pretrained(model_id)
+          desc=AutoTokenizer.from_pretrained(model.config.text_encoder._name_or_path)
+          prompt=tokenizer(os.environ['SCRIPT_HI'],return_tensors='pt')
+          for voice in ('Rohit','Aman','Divya','Rani'):
+              gender='male' if voice in ('Rohit','Aman') else 'female'
+              style=f'{voice}, a Hindi {gender} narrator, speaks with a serious, expressive, suspenseful documentary tone, measured pace and natural pauses. Very clear studio audio with no background noise.'
+              d=desc(style,return_tensors='pt')
+              torch.manual_seed(42)
+              with torch.inference_mode():
+                  y=model.generate(input_ids=d.input_ids,attention_mask=d.attention_mask,prompt_input_ids=prompt.input_ids,prompt_attention_mask=prompt.attention_mask).cpu().numpy().squeeze()
+              if not np.isfinite(y).all() or np.max(np.abs(y)) < 0.005: raise ValueError('Invalid speech')
+              stem=Path('samples')/f'Indic-Parler-{voice}'
+              sf.write(str(stem)+'.wav',y,model.config.sampling_rate)
+              subprocess.run(['ffmpeg','-v','error','-y','-i',str(stem)+'.wav','-c:a','libmp3lame','-q:a','2',str(stem)+'.mp3'],check=True)
+              print(voice,len(y)/model.config.sampling_rate,flush=True)
+          PY
+      - name: Upload generated MP3s
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: indic-parler-mp3
+          path: samples/*.mp3
+          if-no-files-found: warn
+  chatterbox-hindi:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install official Hindi Space runtime
+        run: |
+          git clone https://huggingface.co/spaces/ResembleAI/Chatterbox-Multilingual-TTS-hi hindi-space
+          git -C hindi-space checkout 449843a
+          pip install torch==2.8.0 torchaudio==2.8.0 --index-url https://download.pytorch.org/whl/cpu
+          pip install numpy==1.26.0 resampy==0.4.3 librosa==0.10.0 s3tokenizer transformers==4.46.3 diffusers==0.29.0 omegaconf==2.3.0 resemble-perth==1.0.1 silero-vad==5.1.2 conformer==0.3.2 safetensors soundfile
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - name: Generate dedicated Hindi model audio
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+        run: |
+          mkdir -p samples
+          PYTHONPATH="$PWD/hindi-space/chatterbox/src" python - <<'PY'
+          import os, torch, soundfile as sf, numpy as np, subprocess
+          from chatterbox.tts import ChatterboxTTS, REPO_ID
+          assert REPO_ID == 'ResembleAI/Chatterbox-Multilingual-hi'
+          torch.set_num_threads(4)
+          model=ChatterboxTTS.from_pretrained('cpu')
+          torch.manual_seed(42)
+          with torch.inference_mode():
+              wav=model.generate(os.environ['SCRIPT_HI'],language_id='hi',exaggeration=0.65,cfg_weight=0.45,temperature=0.8)
+          y=wav.detach().cpu().numpy().squeeze()
+          if not np.isfinite(y).all() or np.max(np.abs(y)) < 0.005: raise ValueError('Invalid speech')
+          sf.write('samples/Chatterbox-Hindi.wav',y,model.sr)
+          subprocess.run(['ffmpeg','-v','error','-y','-i','samples/Chatterbox-Hindi.wav','-c:a','libmp3lame','-q:a','2','samples/Chatterbox-Hindi.mp3'],check=True)
+          print(REPO_ID,len(y)/model.sr,flush=True)
+          PY
+      - name: Upload generated MP3
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: chatterbox-hindi-mp3
+          path: samples/*.mp3
+          if-no-files-found: warn
