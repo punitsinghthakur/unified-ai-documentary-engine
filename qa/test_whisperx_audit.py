@@ -17,6 +17,8 @@ class AuditTest(unittest.TestCase):
         self.assertFalse(result["lines"][0]["review"])
         self.assertTrue(result["lines"][1]["review"])
         self.assertEqual(result["lines"][1]["speaker"],"narrator")
+        self.assertEqual(result["lines"][1]["possibleMissingWords"],["आओ"])
+        self.assertEqual(result["timingCoverage"],1.0)
 
     def test_packaged_silero_does_not_use_dynamic_hub_loader(self):
         class Vad:

@@ -1,16 +1,17 @@
 import * as T from 'three'
+import {loadStylizedModels} from './stylized-model.mjs'
 import {buildStylizedWorld} from './stylized-world.mjs'
 import {drawWatermark} from './watermark.mjs'
 import {wrapLines} from './portrait.mjs'
 
-export function makeStylizedFrame({s,w,h,fps}){
+export async function makeStylizedFrame({s,w,h,fps,models}){
  const output=document.createElement('canvas');output.width=w;output.height=h
  const c=output.getContext('2d')
  const renderer=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true})
  renderer.setSize(w,h,false);renderer.shadowMap.enabled=s.config.environment.shadows
  renderer.shadowMap.type=T.PCFSoftShadowMap;renderer.outputColorSpace=T.SRGBColorSpace
  renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.22
- const world=buildStylizedWorld(s,w/h)
+ const world=buildStylizedWorld(s,w/h,await loadStylizedModels(models))
  return i=>{
   const t=i/fps,p=i/Math.max(1,s.frames-1),line=s.lines.find(l=>l.start<=t&&t<l.end)
   world.update(t,p,line,s.envelope?.[i]??0)

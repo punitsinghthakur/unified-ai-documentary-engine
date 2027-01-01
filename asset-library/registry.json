@@ -1,5 +1,5 @@
 {
-  "version": 1,
+  "version": 2,
   "license": "Original procedural models authored for this project; no external model downloads.",
   "environments": {
     "devgarh-house": {
@@ -122,5 +122,23 @@
     "rustle",
     "impact",
     "creak"
-  ]
+  ],
+  "models": {
+    "arjun-blender-v1": {
+      "character": "arjun",
+      "format": "glb",
+      "generator": "tools/blender/build_character.py",
+      "license": "Original asset authored for this project",
+      "file": "arjun-blender-v1.glb",
+      "manifest": "arjun-blender-v1.json",
+      "animations": {
+        "idle": "Idle",
+        "walk": "Walk",
+        "warn": "Warn"
+      },
+      "speechMorph": "SpeechOpen",
+      "units": "meters",
+      "status": "generated-opt-in"
+    }
+  }
 }

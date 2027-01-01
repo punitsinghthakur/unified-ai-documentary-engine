@@ -36,16 +36,19 @@ export function balanceDialogue(entries){
  const refs=measured.filter(e=>isNarrator(e.line)&&e.before>0).map(e=>db(e.before)).sort((a,b)=>a-b);
  if(!refs.length)return entries;
  const mid=Math.floor(refs.length/2),targetDb=refs.length%2?refs[mid]:(refs[mid-1]+refs[mid])/2;
- const target=FULL*10**(targetDb/20);
+ 
  return measured.map(({line,data,windows,before})=>{
   const narrator=isNarrator(line);
+  const gainMultiplier=line.studioDialogueGain??1;
+  const desiredDb=targetDb+20*Math.log10(Math.max(gainMultiplier,.00001));
+  const target=FULL*10**(desiredDb/20);
   if(narrator||!before){
    line.audioLevel={role:narrator?'narrator':'dialogue',beforeDb:db(before),afterDb:db(before),targetDb,gainDb:0,matched:Math.abs(db(before)-targetDb)<=2};
    return {line,data};
   }
   // Solve for gain using the same limiter that will be used to write the PCM.
   // Cap gain at +30 dB; flag lines that cannot hit the target rather than over-amplify noise.
-  let lo=0,hi=10**(30/20);
+  let lo=0,hi=gainMultiplier===0?0:10**(30/20);
   for(let i=0;i<20;i++){
    const m=(lo+hi)/2;
    if(rms(data,windows,m,true)<target)lo=m;else hi=m;
@@ -53,7 +56,7 @@ export function balanceDialogue(entries){
   const gain=(hi+lo)/2,out=Buffer.alloc(data.length);
   for(let i=0;i<data.length;i+=2)out.writeInt16LE(Math.round(limit(data.readInt16LE(i)*gain)),i);
   const afterDb=db(rms(out,windows));
-  line.audioLevel={role:'dialogue',beforeDb:db(before),afterDb,targetDb,gainDb:20*Math.log10(gain),matched:Math.abs(afterDb-targetDb)<=2};
+  line.audioLevel={role:'dialogue',beforeDb:db(before),afterDb,targetDb:desiredDb,gainDb:20*Math.log10(Math.max(gain,.00001)),matched:gainMultiplier===0||Math.abs(afterDb-desiredDb)<=2};
   if(!line.audioLevel.matched)console.warn('Dialogue loudness outside 2 dB target:',line.speaker,line.audioLevel);
   return {line,data:out};
  });

@@ -12,8 +12,8 @@ import {drawLandscape} from '../src/landscape2d'
 import {drawCast} from './actors'
 import {drawWatermark} from './watermark.mjs'
 import {composePortrait,stageSize} from './portrait.mjs'
-window.init=async({s,w:outputWidth,h:outputHeight,fps,meta,bg})=>{
- if(s.stylized){window.frame=makeStylizedFrame({s,w:outputWidth,h:outputHeight,fps,meta});return}
+window.init=async({s,w:outputWidth,h:outputHeight,fps,meta,bg,models})=>{
+ if(s.stylized){window.frame=await makeStylizedFrame({s,w:outputWidth,h:outputHeight,fps,meta,models});return}
  const portrait=outputHeight>outputWidth
  const {w,h}=stageSize(outputWidth,outputHeight)
  const canvas=document.createElement('canvas')

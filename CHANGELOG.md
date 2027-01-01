@@ -20,3 +20,10 @@ Recovered the mine engine by three-way comparison. Integrated native cartoon fra
 - 90 scenes, 96 actual Mithi Satvik narration cues, 29 unique archived photos/postcards/primary documents (plus the existing 1938 portrait). Context dates and license labels distinguish originals from reconstructions. The uncertain Ischl print is not used in the full episode.
 - New sourced July 1932 election chart, honest date/context labels, and bounded opt-in CPU render workers (1 by default; up to 4).
 - Existing GitHub Actions full-quality batch targets only Episode 00, not subsequent episodes or main.
+
+## V2.0.0-dev.1 (2027-01-01, development candidate)
+- Base feature/whisperx-hindi-qa; selectively restored the already-tested balanced chronological 2D story and subtitles-off flag from Chatterbox/balanced dialogue branches. Preserve native full 3D and legacy paths.
+- Added registry v2 generated-model metadata and a headless Blender rigged Arjun asset proof (GLB, 11 joints, three clips, speech morph); optional Three.js loader and real animation mixer, verified provenance.
+- Added validated studio settings, narrator-only voice override, dialogue/Foley gain and PCM peak evidence; added word-edit QA details to existing WhisperX.
+- New V2 branch-only CPU workflow for short preview/full/procedural comparison and final-audio QA. These are pending integration/visual review until successful workflow output is obtained.
+- Cumulative upstream compatibility and implementation roadmap: docs/V2-MASTER-AUDIT.md. No paid APIs or GPU-only dependency activated. Main unchanged.

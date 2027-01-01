@@ -21,6 +21,30 @@ def edit_distance(a, b):
         row = next_row
     return row[-1]
 
+def token_edits(reference, recognized):
+    """Levenshtein backtrace for a single utterance, not a phonetic verdict."""
+    n, m = len(reference), len(recognized)
+    matrix = [[0] * (m+1) for _ in range(n+1)]
+    for i in range(n+1): matrix[i][0] = i
+    for j in range(m+1): matrix[0][j] = j
+    for i in range(1,n+1):
+        for j in range(1,m+1):
+            matrix[i][j] = min(matrix[i-1][j]+1, matrix[i][j-1]+1,
+                               matrix[i-1][j-1]+(reference[i-1]!=recognized[j-1]))
+    i,j=n,m
+    missing,added,substituted=[],[],[]
+    while i or j:
+        if i and j and matrix[i][j] == matrix[i-1][j-1]+(reference[i-1]!=recognized[j-1]):
+            if reference[i-1]!=recognized[j-1]:
+                substituted.append({"expected":reference[i-1],"recognized":recognized[j-1]})
+            i-=1; j-=1
+        elif i and matrix[i][j]==matrix[i-1][j]+1:
+            missing.append(reference[i-1]); i-=1
+        else:
+            added.append(recognized[j-1]); j-=1
+    return {"possibleMissingWords":missing[::-1],"possibleExtraWords":added[::-1],
+            "possibleSubstitutions":substituted[::-1]}
+
 def expected_lines(plan):
     result = []
     for scene in plan["scenes"]:
@@ -28,6 +52,7 @@ def expected_lines(plan):
         for line in scene["lines"]:
             result.append({"start": start + line["start"], "end": start + line["end"],
                            "speaker": line.get("speaker") or "narrator", "text": line["text"],
+                           "spokenText": line.get("spokenText",line["text"]),
                            "audioLevel": line.get("audioLevel")})
     if not result:
         raise ValueError("No expected script")
@@ -36,21 +61,22 @@ def expected_lines(plan):
 def report(plan, recognized_segments, aligned):
     expected = expected_lines(plan)
     actual = " ".join(x["text"] for x in recognized_segments)
-    reference = " ".join(x["text"] for x in expected)
+    reference = " ".join(x["spokenText"] for x in expected)
     a, b = words(reference), words(actual)
     all_words = aligned.get("word_segments", [])
-    timed = [w for w in all_words if all(isinstance(w.get(k), (int,float)) and math.isfinite(w[k]) for k in ("start","end"))]
+    timed = [w for w in all_words if all(isinstance(w.get(k), (int,float)) and math.isfinite(w[k]) for k in ("start","end")) and w["end"]>=w["start"] and isinstance(w.get("word"),str)]
     details = []
     for line in expected:
         heard = " ".join(w["word"] for w in timed if line["start"] <= (w["start"]+w["end"])/2 < line["end"])
-        ref_tokens = words(line["text"])
+        ref_tokens = words(line["spokenText"])
         score = edit_distance(ref_tokens, words(heard)) / max(1,len(ref_tokens))
-        details.append({**line,"recognized":heard,"wordErrorRate":round(score,3),"review":not heard or score>.30})
+        details.append({**line,"recognized":heard,"wordErrorRate":round(score,3),**token_edits(ref_tokens,words(heard)), "review":not heard or score>.30})
     return {"language":"hi","reference":reference,"transcript":actual,"wordErrorRate":round(edit_distance(a,b)/max(1,len(a)),3),
             "characterErrorRate":round(edit_distance(list("".join(a)),list("".join(b)))/max(1,len("".join(a))),3),
-            "timedWordCount":len(timed),"alignedWordCount":len(all_words),"lines":details,
+            "timedWordCount":len(timed),"alignedWordCount":len(all_words),
+            "timingCoverage":round(len(timed)/max(1,len(all_words)),3),"lines":details,
             "wordTimestamps":timed,
-            "notes":"ASR estimates only; punctuation ignored, numeric spellings and Hindi variants may raise WER. Speaker labels come from the render plan, not diarization. Flagged lines require listening; no captions are produced."}
+            "notes":"ASR estimates only; punctuation ignored, numeric spellings and Hindi variants may raise WER. Speaker labels come from the render plan, not diarization. Possible token errors and flagged lines require listening; no captions are produced."}
 
 def packaged_silero():
     """Use official wheel's bundled model, not torch.hub's live GitHub API.

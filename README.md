@@ -34,3 +34,6 @@ The standard renderer defaults to one worker for low-spec Windows PCs.
 For a machine with sufficient CPU/RAM, set `RENDER_WORKERS=2` (maximum 4).
 No paid service or background AI generation is required for this episode.
 See [full editorial and source notes](docs/history/ep00-full.md).
+
+### V2 Film Studio development branch
+See [V2 cumulative audit and roadmap](docs/V2-MASTER-AUDIT.md) and [CPU proof and configuration guide](docs/V2-STUDIO.md). The candidate extends the existing engine without changing main or requiring GPU/paid services. Blender-generated, registered rig models are opt-in; legacy scenes and procedural assets are preserved.

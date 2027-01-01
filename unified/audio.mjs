@@ -13,6 +13,7 @@ export function narrate(doc,fps){
  for(const s of doc.scenes)for(const l of s.lines){
   const [engine,voice]=l.voice.split(':')
   const text=Object.entries(s.pronunciation??{}).reduce((v,[k,w])=>v.replaceAll(k,w),l.text)
+  l.spokenText=text
   const key=hash(JSON.stringify([engine,voice,text,engine==='chatterbox'?'hi-449843a-v1':1]))
   l.file=cache+key+'.wav'
   if(!fs.existsSync(l.file))jobs.set(key,[engine,voice,text,l.file])
@@ -34,6 +35,7 @@ export function narrate(doc,fps){
   if(!(speed>=.65&&speed<=1.5))throw Error('Invalid speed')
   const data=ff('-i',l.file,'-af','atempo='+speed,'-ar','24000','-ac','1','-f','s16le','-')
   if(data.length<2400)throw Error('Empty audio')
+  if(s.studioAudio?.dialogueGain!==undefined)l.studioDialogueGain=s.studioAudio.dialogueGain
   prepared.push({line:l,data})
  }
  const clips=new Map(balanceDialogue(prepared).map(({line,data})=>[line,data]))

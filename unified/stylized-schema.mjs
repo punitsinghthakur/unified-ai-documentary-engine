@@ -18,6 +18,10 @@ export function validateStylizedScene(doc,s,mode,environment){
  const ids=new Set()
  const cast=st.cast.map(a=>{
   if(!a||!Object.hasOwn(registry.characters,a.id)||ids.has(a.id)||!pos(a.position)||!registry.animations.includes(a.action)||!finite(a.facing??0,-360,360))throw Error('Invalid stylized 3D actor')
+  if(a.model!==undefined){
+   const model=typeof a.model==='string'&&Object.hasOwn(registry.models??{},a.model)?registry.models[a.model]:null
+   if(!model||model.character!==a.id||!Object.hasOwn(model.animations,a.action))throw Error('Invalid registered 3D model, character or animation')
+  }
   if(a.action==='walk'&&!pos(a.to))throw Error('Walk requires destination')
   if(a.to!==undefined&&a.action!=='walk')throw Error('Only walk accepts destination')
   ids.add(a.id)

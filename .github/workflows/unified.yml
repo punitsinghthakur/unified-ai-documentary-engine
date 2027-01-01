@@ -1,7 +1,7 @@
 name: Unified CPU studio
 on:
   push:
-    branches-ignore: ['feature/chatterbox-hindi-integration']
+    branches-ignore: ['feature/chatterbox-hindi-integration', 'feature/unified-ai-film-studio-v2']
     paths: ['historical/*.json', 'render-batch.txt', 'inbox/*.txt', 'inbox/*.json', 'unified/**', 'tests/**', '.github/workflows/unified.yml']
   workflow_dispatch:
     inputs:
@@ -156,18 +156,6 @@ jobs:
             if grep -q '"archive"' "$story"; then python unified/archive.py; fi
             if [[ "$TASK" == render && "$VOICE_OVERRIDE" != original ]]; then
               [[ "$VOICE_OVERRIDE" =~ ^chatterbox:(documentary|neutral|suspense)$ && "$story" == *.json ]]
-              python - "$story" "$VOICE_OVERRIDE" <<'PY'
-          import json, sys
-          from pathlib import Path
-          p = Path(sys.argv[1])
-          d = json.loads(p.read_text(encoding='utf-8-sig'))
-          d['voice'] = sys.argv[2]
-          for scene in d.get('scenes', []):
-              if 'voice' in scene: scene['voice'] = sys.argv[2]
-              for line in scene.get('speech', []):
-                  if isinstance(line, dict) and 'voice' in line: line['voice'] = sys.argv[2]
-          p.write_text(json.dumps(d, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
-          PY
             fi
             [[ "$SCREEN_RATIO" == 9:16 || "$SCREEN_RATIO" == 16:9 ]]
             node unified/render.mjs "$story" "$QUALITY" "$SCREEN_RATIO"

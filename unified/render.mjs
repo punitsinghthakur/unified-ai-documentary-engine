@@ -1,3 +1,5 @@
+import {productionOptions,applyProductionOptions} from './studio-options.mjs'
+import {readRegisteredModels} from './model-assets.mjs'
 import {horrorImage} from './horror-assets.mjs'
 import {borders,approvedPlate,archivePhoto} from './history.mjs'
 import fs from 'node:fs'
@@ -9,17 +11,27 @@ import {createInterface} from 'node:readline'
 import {once} from 'node:events'
 import {parse,hash} from './story.mjs'
 import {ff,run,cache,narrate} from './audio.mjs'
-import {applyManualChatterboxSpeed,shouldRetimePilot} from './voice-profile.mjs'
+import {applyManualChatterboxSpeed,applyNarratorOverride,shouldRetimePilot} from './voice-profile.mjs'
 import {watermarkOverride} from './watermark.mjs'
 import {renderFormat,stageSize} from './portrait.mjs'
 
 const [file,quality='preview',ratio='16:9']=process.argv.slice(2)
-const {w,h,fps,portrait}=renderFormat(quality,ratio)
+const options=productionOptions(process.env,ratio)
+const preset=renderFormat(quality,ratio),portrait=preset.portrait
+const [w,h]=options.resolution==='preset'?[preset.w,preset.h]:options.resolution.split('x').map(Number)
+const fps=options.fps??preset.fps
 const raw=fs.readFileSync(file,'utf8').replace(/^\uFEFF/,'')
 const json=!file.endsWith('.txt')
 const python=process.env.PYTHON||'python'
 const rigged=json&&JSON.parse(raw).scenes?.some(s=>s.background?.startsWith('bg_')&&s.speech)
 const doc=rigged?parseRig():parse(raw,json)
+applyProductionOptions(doc,options)
+applyNarratorOverride(doc,process.env.VOICE_OVERRIDE||'original')
+const modelPayloads=doc.scenes.map(s=>{
+ const {models,metadata}=readRegisteredModels(s)
+ if(Object.keys(metadata).length)s.modelAssets=metadata
+ return models
+})
 const naturalChatterbox=applyManualChatterboxSpeed(doc,process.env.VOICE_OVERRIDE||'original')
 for(const s of doc.scenes)s.config.watermark=watermarkOverride(s.config.watermark,{mode:process.env.WATERMARK_MODE||'original',name:process.env.WATERMARK_NAME||''})
 function parseRig(){
@@ -28,7 +40,7 @@ function parseRig(){
   chapter:plan.title,speech:rig.speech.map(l=>({...l,speaker:l.character??l.speaker}))}))
  return parse(JSON.stringify(plan))
 }
-const dest='out/'+path.parse(file).name+(portrait?'-portrait':'')
+const dest='out/'+path.parse(file).name+(portrait?'-portrait':'')+options.suffix
 fs.mkdirSync(cache,{recursive:true})
 fs.writeFileSync(dest+'.plan.json',JSON.stringify(doc,null,2))
 if(doc.requests.length){
@@ -84,7 +96,7 @@ async function renderScene(s,index){
    if(hash(photo)!=='8c37e9b8db5d2499216e131ffac6034123d68a26d224ce60a144be2ef86c2ed0')throw Error('Archive photograph mismatch')
    bg='data:image/jpeg;base64,'+photo.toString('base64')
   }
-  const input={s,w,h,fps,meta:doc.meta,bg}
+  const input={s,w,h,fps,meta:doc.meta,bg,models:modelPayloads[index]}
   const clip=cache+hash(JSON.stringify([bundle,input]))+'.mp4'
   clips[index]="file '"+path.basename(clip)+"'"
   if(fs.existsSync(clip))return
@@ -130,5 +142,8 @@ ff('-xerror','-i',mp4,'-f','null','-')
 const streams=JSON.parse(run('ffprobe',['-v','error','-show_entries','stream=codec_type,duration,width,height,nb_frames','-of','json',mp4])).streams
 if(!['audio','video'].every(type=>streams.some(st=>st.codec_type===type&&Math.abs(Number(st.duration)-audio.length/48000)<1/fps)))throw Error('A/V duration mismatch')
 if(!streams.some(st=>st.codec_type==='video'&&st.width===w&&st.height===h))throw Error('Video dimensions mismatch')
-console.log(mp4,streams)
-fs.writeFileSync(dest+'.qa.json',JSON.stringify({streams,fps,ratio,sha256:hash(fs.readFileSync(mp4)),decoded:true},null,2))
+let peak=0,fullScaleSamples=0
+for(let i=0;i<audio.length;i+=2){const sample=Math.abs(audio.readInt16LE(i));peak=Math.max(peak,sample);if(sample>=32767)fullScaleSamples++}
+const pcmQA={peakDbFS:20*Math.log10(Math.max(1,peak)/32768),fullScaleSamples,clipReview:fullScaleSamples>0}
+console.log(mp4,streams,pcmQA)
+fs.writeFileSync(dest+'.qa.json',JSON.stringify({streams,fps,ratio,sha256:hash(fs.readFileSync(mp4)),decoded:true,pcmQA,options,modelAssets:doc.scenes.flatMap(s=>Object.values(s.modelAssets??{})).filter((m,i,a)=>a.findIndex(x=>x.id===m.id)===i)},null,2))

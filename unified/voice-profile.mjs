@@ -14,3 +14,11 @@ export function applyManualChatterboxSpeed(doc,override='original'){
 export function shouldRetimePilot(seconds,natural){
  return !natural&&(seconds<60||seconds>90)
 }
+
+// V2 runtime narrator override. Preserve authored secondary speakers and their distinct voices.
+export function applyNarratorOverride(doc,override='original'){
+ if(override==='original')return
+ if(!/^chatterbox:(documentary|neutral|suspense)$/.test(override))throw Error('Invalid narrator override')
+ for(const s of doc.scenes)for(const l of s.lines)
+  if(!l.speaker||/^(narrator|narration|वाचक|कथावाचक|सूत्रधार)$/iu.test(l.speaker.trim()))l.voice=override
+}

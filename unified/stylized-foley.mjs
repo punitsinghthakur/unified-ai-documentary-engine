@@ -29,7 +29,7 @@ export function mixStylizedFoley(pcm,s){
   const cricket=osc(3100,t)*Math.max(0,osc(3.3,t))**11*.025;
   let effect=(st.ambience==='room'?wind*.14:st.ambience==='wind'?wind*.85:st.ambience==='night'||st.ambience==='forest'?wind*.55+cricket:0)*.09*fade;
   for(const e of events)effect+=sound(e.type,t-e.start,i)*(e.volume??.8)*.23;
-  const delta=Math.round(MAX*effect*duck);
+  const delta=Math.round(MAX*effect*duck*(s.studioAudio?.sfxGain??1));
   // Mix only within available headroom; speech itself is never compressed or lowered.
   out.writeInt16LE(Math.max(-32768,Math.min(32767,voice+delta)),i*2);
  }
