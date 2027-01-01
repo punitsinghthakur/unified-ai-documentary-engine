@@ -1,6 +1,6 @@
 # Episode 00 source and editorial register
 
-The immutable editorial input is scripts/hitler-ep00-narration-hi.txt. Only chapter 01 is in the rendering queue. expanded-hi.txt is a working text for later reading, with the supplied paragraphs in order. The dates in a shot are art direction unless the narration dates an event. Illustrative scenes are neither location records nor archival evidence. No news clipping, interior, voice or civilian is offered as a witness account.
+The immutable editorial input is scripts/hitler-ep00-narration-hi.txt. A user-requested opening question precedes Chapter 01. The 1938 still is documented in [portrait credits](../../historical/portrait.md). expanded-hi.txt is a working text for later reading, with the supplied paragraphs in order. The dates in a shot are art direction unless the narration dates an event. Illustrative scenes are neither location records nor archival evidence. No news clipping, interior, voice or civilian is offered as a witness account.
 
 ## 01 • विनाश की तस्वीर
 
@@ -35,4 +35,4 @@ Cross-check the [Reichstag Fire Decree](https://encyclopedia.ushmm.org/content/e
 
 ## 08 • आने वाली कहानी
 
-The closing questions are future research topics, not claims about causes or motives. [Bundesarchiv catalogue](https://www.bild.bundesarchiv.de/dba/en/search/?query=118958496) documents Subhas Chandra Bose in Berlin. No archival photographs were downloaded or licensed for use. A future discussion needs Indian and German records and independent editorial review.
+The closing questions are future research topics, not claims about causes or motives. [Bundesarchiv catalogue](https://www.bild.bundesarchiv.de/dba/en/search/?query=118958496) documents Subhas Chandra Bose in Berlin. No Bose photograph is included. A future discussion needs Indian and German records and independent editorial review.

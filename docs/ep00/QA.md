@@ -1,5 +1,11 @@
 # Episode 00 pilot review — release pending
 
+## Updated opening
+
+[GitHub render 6705516](https://github.com/punitsinghthakur/unified-ai-documentary-engine/actions/runs/53082138195) adds a 3.292 s original archive still (see historical/portrait.md) before Chapter 01. Checked the first frame, file hash, full decode and 19 captions against the requested question and original text. 16 scenes, 1670 frames at 24 fps, 69.583 s, 0.333 ms stream difference. TinyASR WER 8.75%. It transcribed the opening as “एडॉल्फ हिटलर कौन था ये व्यक्ति था”. Check the ending by ear. See evidence/opening.
+
+## Earlier pilot without archive still
+
 All runs below are new for this feature. No inherited test counts are included.
 
 * [Background workshop](https://github.com/punitsinghthakur/unified-ai-documentary-engine/actions/runs/53010926649) generated three CPU OpenVINO drafts. Checksums verified. No draft approved or used. The street looks too intact for 1945 destruction. Approval ticket flow awaits a human decision and end-to-end validation.

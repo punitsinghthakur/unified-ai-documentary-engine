@@ -6,6 +6,12 @@
     "device": "CPU"
   },
   "sets": {
+    "portrait1938": {
+      "props": [
+        "portrait.jpg"
+      ],
+      "from": 1938
+    },
     "street": {
       "props": [
         "streetlamp",
@@ -160,6 +166,6 @@
       "run": 53010926649
     }
   ],
-  "includedArtwork": "Procedural and schematic. No archival imagery. No AI background approved.",
+  "includedArtwork": "Opening still credited in historical/portrait.md. Remaining scenes procedural and schematic. No AI background approved.",
   "sourceSHA256": "6acb992c1df706377179863966797cb920f47b0a688812619e1d5db10206d52d"
 }
