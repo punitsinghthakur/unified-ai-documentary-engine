@@ -80,3 +80,7 @@ In Unified CPU studio, use `voice: chatterbox:documentary` (first sample line) o
 ## Subtitle output (opt-in)
 
 Unified videos now default to `config.json` → `subtitles: false`: no burned-in narration captions or SRT file is delivered. Narration, the watermark, and authored scene titles are unchanged. Set `config.subtitles: true` in a story to enable captions and its SRT. Audio QA reads measured narration times from the scene plan, so caption-free videos still receive sync checks.
+
+## Stylized 3D cinematic pilot (development branch)
+
+`inbox/raktvan-3d-pilot.json` uses the new `stylized_3d` environment with strict `animationMode: 3d`. The original asset registry (`asset-library/registry.json`) defines procedural character appearances, a Devgarh house set, reusable camera shots and movement presets. No third-party models or paid API required. Each scene selects a set, camera and cast IDs with X/Z positions, facing and action; walk also has `to`. Unknown assets fail validation. Native 9:16 render uses Three.js meshes, lighting, shadows, and timed joint movements; speaking mouth motion is envelope-based, not phoneme-accurate lip-sync. The branch push triggers the preview pilot in Unified CPU studio. To run locally: `npm run unified -- inbox/raktvan-3d-pilot.json preview 9:16` (set up Mithi or Chatterbox as appropriate). No claim of full-series quality or exact reference style; this is an initial original 3D pilot for review.

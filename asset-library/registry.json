@@ -1,0 +1,64 @@
+{
+  "version": 1,
+  "license": "Original procedural models authored for this project; no external model downloads.",
+  "environments": {
+    "devgarh-house": {
+      "kind": "interior",
+      "era": 1998,
+      "description": "Mud-plastered Devgarh home, tiled wooden door, lamp, woven floor mat and dinner props."
+    }
+  },
+  "characters": {
+    "arjun": {
+      "name": "अर्जुन",
+      "heightScale": 1,
+      "skin": "#a96e46",
+      "clothes": "#bca47f",
+      "pants": "#766747",
+      "hair": "#22201e",
+      "style": "short",
+      "age": "adult"
+    },
+    "gauri": {
+      "name": "गौरी",
+      "heightScale": 0.93,
+      "skin": "#ad754b",
+      "clothes": "#345e48",
+      "pants": "#284836",
+      "hair": "#231d1b",
+      "style": "bun",
+      "age": "adult"
+    },
+    "kishan": {
+      "name": "किशन",
+      "heightScale": 0.68,
+      "skin": "#c18c59",
+      "clothes": "#b48847",
+      "pants": "#776343",
+      "hair": "#252321",
+      "style": "short",
+      "age": "child"
+    }
+  },
+  "animations": [
+    "idle",
+    "sit",
+    "walk",
+    "reach",
+    "warn",
+    "look"
+  ],
+  "cameras": [
+    "dinner",
+    "door",
+    "warning",
+    "reaction"
+  ],
+  "props": [
+    "wooden-door",
+    "oil-lamp",
+    "woven-mat",
+    "dinner-plates",
+    "clay-pot"
+  ]
+}

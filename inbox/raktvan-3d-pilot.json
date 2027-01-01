@@ -1,0 +1,149 @@
+{
+  "meta": {
+    "title": "रक्तवन — 3D पायलट",
+    "kind": "fiction",
+    "review": "pending",
+    "productionNotes": "Original stylized 3D pilot; target 15–20 seconds; not a full episode."
+  },
+  "config": {
+    "animationMode": "3d",
+    "subtitles": false,
+    "watermark": {
+      "enabled": true,
+      "mode": "floating"
+    }
+  },
+  "voice": "mithi:satvik",
+  "voices": {
+    "गौरी": "mithi:charvi",
+    "किशन": "mithi:satvik"
+  },
+  "scenes": [
+    {
+      "chapter": "रात का खाना",
+      "environment": "stylized_3d",
+      "lighting": "night",
+      "stylized": {
+        "set": "devgarh-house",
+        "camera": "dinner",
+        "cast": [
+          {
+            "id": "arjun",
+            "position": [
+              -0.88,
+              0.28
+            ],
+            "facing": 18,
+            "action": "sit"
+          },
+          {
+            "id": "gauri",
+            "position": [
+              0.88,
+              0.28
+            ],
+            "facing": -18,
+            "action": "sit"
+          },
+          {
+            "id": "kishan",
+            "position": [
+              0,
+              -0.55
+            ],
+            "facing": 0,
+            "action": "sit"
+          }
+        ]
+      },
+      "text": "रात को अर्जुन अपने परिवार के साथ खाना खा रहा था। तभी दरवाज़े पर दस्तक हुई।"
+    },
+    {
+      "chapter": "दरवाज़ा",
+      "environment": "stylized_3d",
+      "lighting": "night",
+      "stylized": {
+        "set": "devgarh-house",
+        "camera": "door",
+        "cast": [
+          {
+            "id": "arjun",
+            "position": [
+              -0.88,
+              0.28
+            ],
+            "to": [
+              -0.4,
+              -1.8
+            ],
+            "facing": 0,
+            "action": "walk"
+          },
+          {
+            "id": "gauri",
+            "position": [
+              0.72,
+              -0.35
+            ],
+            "facing": -35,
+            "action": "idle"
+          },
+          {
+            "id": "kishan",
+            "position": [
+              0.9,
+              0.32
+            ],
+            "facing": -30,
+            "action": "idle"
+          }
+        ]
+      },
+      "text": "बाहर से आवाज़ आई। अर्जुन बेटा, दरवाज़ा खोल।"
+    },
+    {
+      "chapter": "गौरी की चेतावनी",
+      "environment": "stylized_3d",
+      "lighting": "night",
+      "stylized": {
+        "set": "devgarh-house",
+        "camera": "warning",
+        "cast": [
+          {
+            "id": "arjun",
+            "position": [
+              -0.4,
+              -1.8
+            ],
+            "facing": 40,
+            "action": "reach"
+          },
+          {
+            "id": "gauri",
+            "position": [
+              0.5,
+              -1.1
+            ],
+            "facing": -35,
+            "action": "warn"
+          },
+          {
+            "id": "kishan",
+            "position": [
+              0.85,
+              0.1
+            ],
+            "facing": -15,
+            "action": "look"
+          }
+        ]
+      },
+      "speech": [
+        {
+          "speaker": "गौरी",
+          "text": "रुको अर्जुन! तुम्हारी माँ को मरे हुए पाँच साल हो चुके हैं।"
+        }
+      ]
+    }
+  ]
+}

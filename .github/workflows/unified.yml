@@ -47,12 +47,12 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 150
     env:
-      TASK: ${{ inputs.task || 'changed' }}
-      STORY: ${{ inputs.story }}
+      TASK: ${{ inputs.task || (github.ref_name == 'feature/stylized-3d-cinematic-engine' && 'render') || 'changed' }}
+      STORY: ${{ inputs.story || (github.ref_name == 'feature/stylized-3d-cinematic-engine' && 'inbox/raktvan-3d-pilot.json') || '' }}
       QUALITY: ${{ inputs.quality || 'preview' }}
-      SCREEN_RATIO: ${{ inputs.screen_ratio || '16:9' }}
+      SCREEN_RATIO: ${{ inputs.screen_ratio || (github.ref_name == 'feature/stylized-3d-cinematic-engine' && '9:16') || '16:9' }}
       REQUEST: ${{ inputs.request }}
-      VOICE_OVERRIDE: ${{ inputs.voice || 'original' }}
+      VOICE_OVERRIDE: ${{ inputs.voice || (github.ref_name == 'feature/stylized-3d-cinematic-engine' && 'chatterbox:suspense') || 'original' }}
       WATERMARK_MODE: ${{ inputs.watermark || 'original' }}
       WATERMARK_NAME: ${{ inputs.watermark_name || '' }}
       SHA: ${{ inputs.sha256 }}

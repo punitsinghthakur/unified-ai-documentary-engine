@@ -1,3 +1,4 @@
+import {makeStylizedFrame} from './stylized-frame.mjs'
 import {drawHorrorFrame} from './horror-frame.mjs'
 import {buildPeriod} from './history3d'
 import {periodLayer} from './history2d'
@@ -12,6 +13,7 @@ import {drawCast} from './actors'
 import {drawWatermark} from './watermark.mjs'
 import {composePortrait,stageSize} from './portrait.mjs'
 window.init=async({s,w:outputWidth,h:outputHeight,fps,meta,bg})=>{
+ if(s.stylized){window.frame=makeStylizedFrame({s,w:outputWidth,h:outputHeight,fps,meta});return}
  const portrait=outputHeight>outputWidth
  const {w,h}=stageSize(outputWidth,outputHeight)
  const canvas=document.createElement('canvas')

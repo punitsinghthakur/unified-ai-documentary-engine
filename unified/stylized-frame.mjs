@@ -1,0 +1,32 @@
+import * as T from 'three'
+import {buildStylizedWorld} from './stylized-world.mjs'
+import {drawWatermark} from './watermark.mjs'
+import {wrapLines} from './portrait.mjs'
+
+export function makeStylizedFrame({s,w,h,fps}){
+ const output=document.createElement('canvas');output.width=w;output.height=h
+ const c=output.getContext('2d')
+ const renderer=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true})
+ renderer.setSize(w,h,false);renderer.shadowMap.enabled=s.config.environment.shadows
+ renderer.shadowMap.type=T.PCFSoftShadowMap;renderer.outputColorSpace=T.SRGBColorSpace
+ renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.22
+ const world=buildStylizedWorld(s,w/h)
+ return i=>{
+  const t=i/fps,p=i/Math.max(1,s.frames-1),line=s.lines.find(l=>l.start<=t&&t<l.end)
+  world.update(t,p,line,s.envelope?.[i]??0)
+  renderer.render(world.scene,world.camera)
+  if(!renderer.info.render.calls)throw Error('Stylized 3D scene rendered no meshes')
+  c.drawImage(renderer.domElement,0,0,w,h)
+  if(s.config.subtitles&&line){
+   const size=w*(h>w?.043:.032),maxWidth=w*.80
+   c.save();c.font='600 '+size+'px "Noto Sans Devanagari", sans-serif'
+   c.textAlign='center';c.textBaseline='middle'
+   const rows=wrapLines(line.text,maxWidth,v=>c.measureText(v).width)
+   const step=size*1.35,y=h*.83-(rows.length*step)/2
+   c.fillStyle='#101010ce';c.fillRect(w*.08,y-size*.25,w*.84,rows.length*step+size*.5)
+   c.fillStyle='#fff';rows.forEach((r,j)=>c.fillText(r,w/2,y+(j+.5)*step,maxWidth));c.restore()
+  }
+  drawWatermark(output,s.config.watermark,(s.startSeconds??0)+t)
+  return output.toDataURL('image/jpeg',.935).split(',')[1]
+ }
+}
