@@ -1,4 +1,5 @@
 {
+ "portrait1938":{"props":["portrait.jpg"],"from":1938},
  "street":{"props":["streetlamp","tenements","cobbles"],"from":1889},
  "government":{"props":["pediment","columns","steps"],"from":1889},
  "chamber":{"props":["benches","lectern","gallery"],"from":1889},

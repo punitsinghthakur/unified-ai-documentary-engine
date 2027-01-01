@@ -1,3 +1,2 @@
 full
 inbox/hitler-ep00-introduction.json
-examples/historical-3d-check.json

@@ -31,7 +31,8 @@ window.init=async({s,w,h,fps,meta,bg})=>{
   if(layer){
    img=new Image();img.src='data:image/jpeg;base64,'+layer;await img.decode()
   }
-  if(img)c.drawImage(img,0,0,w,h)
+  const still=s.history?.set==='portrait1938'
+  if(img&&!still)c.drawImage(img,0,0,w,h)
   if(world){
    world.update(t,p,0);renderer.render(world.scene,world.camera)
    if(!renderer.info.render.calls)throw Error('Empty WebGL scene')
@@ -43,7 +44,7 @@ window.init=async({s,w,h,fps,meta,bg})=>{
    else drawLandscape(c,w,h,s,cfg,t,p,0)
   }
   c.scale(w/1280,h/720)
-  if(s.history){c.save();periodLayer(c,s,t,p,img);c.restore()}
+  if(!still&&s.history){c.save();periodLayer(c,s,t,p,img);c.restore()}
   const line=s.lines.find(l=>l.start<=t&&t<l.end)
   drawCast(c,s,t,p,line,s.mouth?.[i])
   if(s.map){
@@ -57,7 +58,14 @@ window.init=async({s,w,h,fps,meta,bg})=>{
   c.fillStyle=shade;c.fillRect(0,0,1280,720)
   if(s.chapter||meta?.title||s.location){c.fillStyle='#f1b667';c.fillRect(47,38,5,60)}
   label(s.chapter||meta?.title||s.location||'',78,35,'#fff3d8')
-  if(meta?.kind==='documentary')label(s.history?(img?'AI पुनर्निर्माण  •  मूल फ़ुटेज नहीं':'दृश्य पुनर्निर्माण  •  मूल फ़ुटेज नहीं'):'सांकेतिक पुनर्निर्माण  •  समीक्षा प्रति',73,23,'#ffffff',854)
+  if(still){
+   c.drawImage(img,100,120,330,500)
+   label('एडॉल्फ हिटलर',304,64,'#f3ede3',512)
+   label('कौन था यह व्यक्ति?',384,44,'#d6dee5',512)
+   label('Bundesarchiv Bild 183-H1216-0500-002',525,23,'#c3ced7',512)
+   label('Heinrich Hoffmann  ·  CC BY-SA 3.0 DE',560,23,'#c3ced7',512)
+   label('creativecommons.org/licenses/by-sa/3.0/de/',594,20,'#c3ced7',512)
+  }else if(meta?.kind==='documentary')label(s.history?(img?'AI पुनर्निर्माण  •  मूल फ़ुटेज नहीं':'दृश्य पुनर्निर्माण  •  मूल फ़ुटेज नहीं'):'सांकेतिक पुनर्निर्माण  •  समीक्षा प्रति',73,23,'#ffffff',854)
   if(s.environment==='highlands'&&s.mode==='hybrid'){
    c.fillStyle='#ffffff66';c.fillRect(64,581,1152,3)
    c.fillStyle='#f1b667';c.fillRect(64,580,1152*p,5)

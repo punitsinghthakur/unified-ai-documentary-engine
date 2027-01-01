@@ -66,6 +66,11 @@ try{
    }
    if(!bg)throw Error('Background needs approval')
   }
+  if(s.history?.set==='portrait1938'){
+   const photo=fs.readFileSync('historical/portrait.jpg')
+   if(hash(photo)!=='8c37e9b8db5d2499216e131ffac6034123d68a26d224ce60a144be2ef86c2ed0')throw Error('Archive photograph mismatch')
+   bg='data:image/jpeg;base64,'+photo.toString('base64')
+  }
   const input={s,w,h,fps,meta:doc.meta,bg}
   const clip=cache+hash(JSON.stringify([bundle,input]))+'.mp4'
   clips.push("file '"+path.basename(clip)+"'")

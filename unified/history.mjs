@@ -11,6 +11,7 @@ export function historicalScene(doc,s,mode){
  if(!h||!Object.hasOwn(sets,h.set))throw Error('Unknown historical set')
  if(!Number.isInteger(h.year)||h.year<sets[h.set].from||h.year>1945)throw Error('Year outside set range')
  if(doc.meta?.kind!=='documentary'||!Number.isInteger(h.source)||!doc.meta.sources[h.source])throw Error('Missing historical source')
+ if(h.set==='portrait1938'&&(h.year!==1938||h.plate||s.background||doc.meta.sources[h.source].url!=='https://commons.wikimedia.org/wiki/File:Bundesarchiv_Bild_183-H1216-0500-002,_Adolf_Hitler.jpg'))throw Error('Invalid archive still')
  if(h.set==='atlas'&&!Object.hasOwn(maps,h.year))throw Error('No border snapshot for year')
  const spatial=['government','chamber','memory','street','ruins']
  if(mode!=='2d'&&!spatial.includes(h.set))throw Error('This historical plate requires 2d')

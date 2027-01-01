@@ -27,6 +27,10 @@
       {
         "title": "USHMM • Early years",
         "url": "https://encyclopedia.ushmm.org/content/en/article/adolf-hitler-early-years-1889-1921"
+      },
+      {
+        "title": "Bundesarchiv Bild 183-H1216-0500-002 • Heinrich Hoffmann, 1938",
+        "url": "https://commons.wikimedia.org/wiki/File:Bundesarchiv_Bild_183-H1216-0500-002,_Adolf_Hitler.jpg"
       }
     ]
   },
@@ -36,6 +40,25 @@
     "quality": "low"
   },
   "scenes": [
+    {
+      "environment": "historical",
+      "history": {
+        "set": "portrait1938",
+        "year": 1938,
+        "source": 6
+      },
+      "chapter": "अभिलेखीय तस्वीर  /  1938",
+      "speed": 0.84,
+      "animationMode": "2d",
+      "speech": [
+        {
+          "text": "एडॉल्फ हिटलर।"
+        },
+        {
+          "text": "कौन था यह व्यक्ति?"
+        }
+      ]
+    },
     {
       "environment": "historical",
       "history": {

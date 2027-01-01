@@ -6,12 +6,14 @@ import {buildSync} from 'esbuild'
 const file='inbox/hitler-ep00-introduction.json'
 const raw=fs.readFileSync(file,'utf8')
 const pilot=JSON.parse(raw)
-const change=(s,animationMode='2d')=>parse(JSON.stringify({...pilot,scenes:[{...pilot.scenes[0],animationMode,history:s}]}))
+const change=(s,animationMode='2d')=>parse(JSON.stringify({...pilot,scenes:[{...pilot.scenes[1],animationMode,history:s}]}))
 test('official Chapter 01 complete, no added or missing narration',()=>{
  const original=fs.readFileSync('scripts/hitler-ep00-narration-hi.txt','utf8').split('Chapter 02')[0].split('\n').slice(1).join(' ').trim().replace(/\s+/g,' ')
  const plan=parse(raw)
- assert.equal(plan.scenes.flatMap(s=>s.lines.map(l=>l.text)).join(' '),original)
- assert.equal(plan.scenes.length,15)
+ assert.deepEqual(plan.scenes[0].lines.map(l=>l.text),['एडॉल्फ हिटलर।','कौन था यह व्यक्ति?'])
+ assert.throws(()=>change({set:'portrait1938',year:1945,source:6}))
+ assert.equal(plan.scenes.slice(1).flatMap(s=>s.lines.map(l=>l.text)).join(' '),original)
+ assert.equal(plan.scenes.length,16)
  assert.ok(plan.scenes.every(s=>s.history&&s.lines.every(l=>l.voice==='mithi:satvik')))
 })
 test('reject unsupported borders, missing source, invalid ages and anachronisms',()=>{
