@@ -1,4 +1,5 @@
 import {resolveGraphics} from './environment-kit.mjs'
+import {resolveAtmosphere} from './atmosphere-config.mjs'
 // Backwards-compatible production switches. Defaults in the existing renderer stay unchanged.
 export function productionOptions(env=process.env,ratio='16:9'){
  const choice=(key,choices,fallback)=>{
@@ -14,6 +15,7 @@ export function productionOptions(env=process.env,ratio='16:9'){
  const subtitle=choice('STUDIO_SUBTITLES',['original','on','off'],'original')
  const mode=choice('STUDIO_MODE',['original','2d','3d','hybrid'],'original')
  const assetBackend=choice('STUDIO_ASSET_BACKEND',['registered','procedural'],'registered')
+ const atmosphereMode=choice('STUDIO_ATMOSPHERE',['original','off'],'original')
  const graphics=choice('STUDIO_GRAPHICS',['original','legacy','fast','balanced','cinematic'],'original')
  const renderer=choice('STUDIO_RENDERER',['auto','threejs','canvas'],'auto')
  const fps=env.STUDIO_FPS?Number(env.STUDIO_FPS):undefined
@@ -23,7 +25,7 @@ export function productionOptions(env=process.env,ratio='16:9'){
  if(resolution!=='preset'&&!presets.includes(resolution))throw Error('Invalid STUDIO_RESOLUTION for ratio')
  const suffix=env.STUDIO_OUTPUT_SUFFIX||''
  if(!/^(?:|-[a-z0-9_-]{1,30})$/.test(suffix))throw Error('Invalid output suffix')
- return {subtitle,mode,renderer,assetBackend,graphics,fps,resolution,suffix,dialogueGain:gain('STUDIO_DIALOGUE_GAIN',.5),sfxGain:gain('STUDIO_SFX_GAIN')}
+ return {subtitle,mode,renderer,assetBackend,graphics,atmosphereMode,fps,resolution,suffix,dialogueGain:gain('STUDIO_DIALOGUE_GAIN',.5),sfxGain:gain('STUDIO_SFX_GAIN')}
 }
 export function applyProductionOptions(doc,options){
  for(const s of doc.scenes){
@@ -41,6 +43,10 @@ export function applyProductionOptions(doc,options){
    const graphics=resolveGraphics(s.stylized)
    if(graphics.kit)s.environmentAsset={...graphics.kit,seed:s.config.seed,graphicsProfile:graphics.profile,graphicsSettings:graphics.settings}
    else delete s.environmentAsset
+   if(options.atmosphereMode==='off'&&s.stylized.atmosphere)s.stylized.atmosphere={...s.stylized.atmosphere,features:[]}
+   const atmosphere=resolveAtmosphere(s.stylized,graphics)
+   if(atmosphere)s.atmosphereAsset={...atmosphere,seed:s.config.seed,graphicsProfile:graphics.profile}
+   else delete s.atmosphereAsset
   }
   if(options.subtitle!=='original')s.config.subtitles=options.subtitle==='on'
   s.studioAudio={dialogueGain:options.dialogueGain,sfxGain:options.sfxGain}

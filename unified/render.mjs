@@ -15,6 +15,7 @@ import {applyManualChatterboxSpeed,applyNarratorOverride,shouldRetimePilot} from
 import {watermarkOverride} from './watermark.mjs'
 import {renderFormat,stageSize} from './portrait.mjs'
 
+const runStarted=performance.now()
 const [file,quality='preview',ratio='16:9']=process.argv.slice(2)
 const options=productionOptions(process.env,ratio)
 const preset=renderFormat(quality,ratio),portrait=preset.portrait
@@ -48,6 +49,7 @@ if(doc.requests.length){
  for(const request of doc.requests)fs.writeFileSync('out/requests/'+hash(JSON.stringify(request))+'.json',JSON.stringify(request,null,2))
  if(!fs.existsSync('approved'))throw Error('Review out/requests and approve backgrounds before rendering')
 }
+const narrationStarted=performance.now()
 let {audio,srt}=narrate(doc,fps)
 if(path.basename(file)==='hitler-ep00-introduction.json'){
  const seconds=audio.length/48000
@@ -60,6 +62,7 @@ if(path.basename(file)==='hitler-ep00-introduction.json'){
   else throw Error('Pilot outside review duration. Revise pauses without cutting words.')
  }
 }
+const narrationMs=performance.now()-narrationStarted
 let elapsed=0
 for(const s of doc.scenes){
  s.startSeconds=elapsed
@@ -76,8 +79,10 @@ const bundle=hash(js)
 const workers=Number(process.env.RENDER_WORKERS||1)
 if(!Number.isInteger(workers)||workers<1||workers>4)throw Error('RENDER_WORKERS must be 1–4; default 1 for low-spec hardware')
 const browser=await chromium.launch({executablePath:process.env.CHROME||'/usr/bin/chromium',args:['--enable-unsafe-swiftshader','--use-angle=swiftshader']})
-const clips=new Array(doc.scenes.length)
+const clips=new Array(doc.scenes.length),sceneTimings=new Array(doc.scenes.length)
+const graphicsStarted=performance.now()
 async function renderScene(s,index){
+  const started=performance.now()
   let bg=s.horror?horrorImage(s):s.history?.plate?approvedPlate(s.history.plate):undefined
   if(s.history?.archive){const a=archivePhoto(s.history.archive);bg=a.bg;s.archiveMeta=a.meta}
   if(s.history?.set==='atlas')s.regions=borders(s.history.year)
@@ -99,7 +104,7 @@ async function renderScene(s,index){
   const input={s,w,h,fps,meta:doc.meta,bg,models:modelPayloads[index]}
   const clip=cache+hash(JSON.stringify([bundle,input]))+'.mp4'
   clips[index]="file '"+path.basename(clip)+"'"
-  if(fs.existsSync(clip))return
+  if(fs.existsSync(clip)){sceneTimings[index]={index,frames:s.frames,cached:true,elapsedMs:performance.now()-started};return}
   const page=await browser.newPage()
   await page.addScriptTag({content:js})
   await page.evaluate(input=>window.init(input),input)
@@ -121,6 +126,7 @@ async function renderScene(s,index){
   }finally{if(rig&&rig.exitCode===null)rig.kill();enc.stdin.end();await page.close()}
   if((await closed)[0])throw Error('Encoding failed')
   fs.renameSync(clip+'.tmp.mp4',clip)
+  sceneTimings[index]={index,frames:s.frames,cached:false,elapsedMs:performance.now()-started}
   console.log('scene '+(index+1)+'/'+doc.scenes.length,s.environment,s.mode,s.frames)
 }
 let next=0,failure
@@ -134,6 +140,7 @@ try{
  }))
  if(failure)throw failure
 }finally{await browser.close()}
+const graphicsMs=performance.now()-graphicsStarted,encodeStarted=performance.now()
 const list=cache+hash(JSON.stringify(clips))+'.txt'
 fs.writeFileSync(list,clips.join('\n'))
 const mp4=dest+'.mp4'
@@ -144,6 +151,8 @@ if(!['audio','video'].every(type=>streams.some(st=>st.codec_type===type&&Math.ab
 if(!streams.some(st=>st.codec_type==='video'&&st.width===w&&st.height===h))throw Error('Video dimensions mismatch')
 let peak=0,fullScaleSamples=0
 for(let i=0;i<audio.length;i+=2){const sample=Math.abs(audio.readInt16LE(i));peak=Math.max(peak,sample);if(sample>=32767)fullScaleSamples++}
+const timing={scope:'renderer process only; workflow setup and WhisperX excluded',durationSeconds:audio.length/48000,workers,narrationMs,graphicsMs,encodeAndVerifyMs:performance.now()-encodeStarted,totalMs:performance.now()-runStarted,renderedFrames:sceneTimings.filter(x=>!x.cached).reduce((n,x)=>n+x.frames,0),cachedFrames:sceneTimings.filter(x=>x.cached).reduce((n,x)=>n+x.frames,0),scenes:sceneTimings}
+console.log('productionTiming',JSON.stringify(timing))
 const pcmQA={peakDbFS:20*Math.log10(Math.max(1,peak)/32768),fullScaleSamples,clipReview:fullScaleSamples>0}
 console.log(mp4,streams,pcmQA)
-fs.writeFileSync(dest+'.qa.json',JSON.stringify({streams,fps,ratio,sha256:hash(fs.readFileSync(mp4)),decoded:true,pcmQA,options,environmentAssets:doc.scenes.flatMap(s=>s.environmentAsset?[s.environmentAsset]:[]).filter((a,i,all)=>all.findIndex(b=>b.id===a.id&&b.seed===a.seed&&b.graphicsProfile===a.graphicsProfile)===i),modelAssets:doc.scenes.flatMap(s=>Object.values(s.modelAssets??{})).filter((m,i,a)=>a.findIndex(x=>x.id===m.id)===i)},null,2))
+fs.writeFileSync(dest+'.qa.json',JSON.stringify({streams,fps,ratio,sha256:hash(fs.readFileSync(mp4)),decoded:true,pcmQA,timing,options,environmentAssets:doc.scenes.flatMap(s=>s.environmentAsset?[s.environmentAsset]:[]).filter((a,i,all)=>all.findIndex(b=>b.id===a.id&&b.seed===a.seed&&b.graphicsProfile===a.graphicsProfile)===i),atmosphereAssets:doc.scenes.flatMap((s,index)=>s.atmosphereAsset?[{scene:index,...s.atmosphereAsset}]:[]),modelAssets:doc.scenes.flatMap(s=>Object.values(s.modelAssets??{})).filter((m,i,a)=>a.findIndex(x=>x.id===m.id)===i)},null,2))

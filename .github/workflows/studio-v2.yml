@@ -6,7 +6,7 @@ on:
     inputs:
       story:
         description: Authored inbox JSON path
-        default: inbox/raktvan-v2-dev4a2-poc.json
+        default: inbox/raktvan-v2-dev4b1-poc.json
       quality:
         type: choice
         options: [both, preview, full]
@@ -27,6 +27,11 @@ on:
         description: Opt-in V4 graphics; original preserves authored setting; new riverside needs fast/balanced/cinematic
         type: choice
         options: [original, legacy, fast, balanced, cinematic]
+        default: original
+      atmosphere_mode:
+        description: Preserve authored atmosphere or turn visual effects off; audio unchanged
+        type: choice
+        options: [original, off]
         default: original
       resolution:
         description: preset or ratio-compatible WxH; applies to both outputs
@@ -64,11 +69,12 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 120
     env:
-      STORY: ${{ inputs.story || 'inbox/raktvan-v2-dev4a2-poc.json' }}
+      STORY: ${{ inputs.story || 'inbox/raktvan-v2-dev4b1-poc.json' }}
       QUALITY: ${{ inputs.quality || 'both' }}
       RATIO: ${{ inputs.ratio || '9:16' }}
       STUDIO_MODE: ${{ inputs.mode || 'original' }}
       STUDIO_GRAPHICS: ${{ inputs.graphics_profile || 'original' }}
+      STUDIO_ATMOSPHERE: ${{ inputs.atmosphere_mode || 'original' }}
       STUDIO_RENDERER: ${{ inputs.renderer || 'auto' }}
       STUDIO_RESOLUTION: ${{ inputs.resolution || 'preset' }}
       REQUESTED_FPS: ${{ inputs.fps || 'preset' }}
@@ -132,7 +138,7 @@ jobs:
             test -s "out/assets/$id-blender-v3.glb"
             test -s "out/assets/$id-blender-v3.json"
           done
-          STUDIO_REQUIRE_MODEL=1 node --test tests/studio-v2.test.mjs tests/family-rig.test.mjs tests/contact-rig.test.mjs tests/environment-kit.test.mjs tests/riverside-v4.test.mjs
+          STUDIO_REQUIRE_MODEL=1 node --test tests/studio-v2.test.mjs tests/family-rig.test.mjs tests/contact-rig.test.mjs tests/environment-kit.test.mjs tests/riverside-v4.test.mjs tests/atmosphere-v4.test.mjs
       - name: Legacy regression gates and WhisperX unit tests
         run: |
           python unified/setup.py legacy
@@ -151,6 +157,12 @@ jobs:
         run: |
           BENCH_STORY=riverside BENCH_PROFILES=fast,balanced node tools/benchmark-v4.mjs
           cat out/dev4a2-benchmark/benchmark.json >> "$GITHUB_STEP_SUMMARY"
+      - name: V4 optional weather feature CPU A/B benchmark
+        if: env.STORY == 'inbox/raktvan-v2-dev4b1-poc.json'
+        run: |
+          BENCH_STORY=weather BENCH_PROFILES=fast node tools/benchmark-v4.mjs
+          BENCH_STORY=weather BENCH_PROFILES=fast BENCH_VARIANTS=off,combined BENCH_FULL=1 node tools/benchmark-v4.mjs
+          cat out/dev4b1-benchmark/benchmark.json out/dev4b1-benchmark-full/benchmark.json >> "$GITHUB_STEP_SUMMARY"
       - name: Install existing local speech runtime for character voices
         run: |
           python -m pip install --index-url https://download.pytorch.org/whl/cpu torch==2.8.0
@@ -190,6 +202,8 @@ jobs:
               else
                 STUDIO_GRAPHICS=fast STUDIO_OUTPUT_SUFFIX=-fast-preview node unified/render.mjs "$STORY" preview "$RATIO"
               fi
+            elif [[ "$STORY" == inbox/raktvan-v2-dev4b1-poc.json && "$STUDIO_ATMOSPHERE" == original ]]; then
+              STUDIO_ATMOSPHERE=off STUDIO_OUTPUT_SUFFIX=-dry-preview node unified/render.mjs "$STORY" preview "$RATIO"
             elif [[ "$STORY" == inbox/raktvan-v2-dev3-poc.json ]]; then
               STUDIO_OUTPUT_SUFFIX=-dev2-preview node unified/render.mjs inbox/raktvan-v2-dev2-poc.json preview "$RATIO"
             elif [[ "$STORY" == inbox/raktvan-v2-dev2-poc.json ]]; then
@@ -225,6 +239,12 @@ jobs:
             out/dev4a2-benchmark/*.mp4
             out/dev4a2-benchmark/*.jpg
             out/dev4a2-benchmark/benchmark.json
+            out/dev4b1-benchmark/*.mp4
+            out/dev4b1-benchmark/*.jpg
+            out/dev4b1-benchmark/benchmark.json
+            out/dev4b1-benchmark-full/*.mp4
+            out/dev4b1-benchmark-full/*.jpg
+            out/dev4b1-benchmark-full/benchmark.json
           if-no-files-found: warn
   whisperx:
     needs: render
@@ -258,7 +278,7 @@ jobs:
           if (( ! ${#videos[@]} )); then videos=(source/*-preview.mp4); fi
           (( ${#videos[@]} > 0 ))
           for video in "${videos[@]}"; do
-            [[ "$video" != *-procedural-preview.mp4 && "$video" != *-dev1-preview.mp4 && "$video" != *-dev2-preview.mp4 && "$video" != *-legacy-preview.mp4 && "$video" != *-balanced-preview.mp4 && "$video" != *-fast-preview.mp4 ]] || continue
+            [[ "$video" != *-procedural-preview.mp4 && "$video" != *-dev1-preview.mp4 && "$video" != *-dev2-preview.mp4 && "$video" != *-legacy-preview.mp4 && "$video" != *-balanced-preview.mp4 && "$video" != *-fast-preview.mp4 && "$video" != *-dry-preview.mp4 ]] || continue
             stem="$(basename "$video" .mp4)"
             python qa/whisperx_audit.py --video "$video" --plan "source/$stem.plan.json" --out "audit/$stem-whisperx.json"
           done

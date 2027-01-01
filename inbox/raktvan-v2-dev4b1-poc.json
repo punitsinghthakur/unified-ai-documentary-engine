@@ -1,0 +1,86 @@
+{
+  "meta": {
+    "title": "रक्तवन V2 — बारिश के बाद देवस्थान",
+    "episode": 1,
+    "episodeTitle": "जंगल से आई आवाज",
+    "kind": "fiction",
+    "review": "pending",
+    "year": 1998,
+    "series": "रक्तवन",
+    "productionNotes": "Original fictional matched Dev.4b.1 atmosphere proof; opt-in weather and wetness, not full episode."
+  },
+  "config": {
+    "animationMode": "3d",
+    "subtitles": false,
+    "seed": 291,
+    "environment": {
+      "fog": true,
+      "shadows": true,
+      "textures": true
+    },
+    "watermark": {
+      "enabled": true,
+      "mode": "floating",
+      "text": "untoldstory1657"
+    }
+  },
+  "voice": "chatterbox:documentary",
+  "voices": {
+    "अर्जुन": "mithi:satvik",
+    "गौरी": "mithi:charvi",
+    "किशन": "mithi:satvik",
+    "रहस्यमयी आवाज": "mithi:charvi"
+  },
+  "scenes": [
+    {
+      "chapter": "देवगढ़ की नदी",
+      "location": "देवगढ़ की नदी",
+      "environment": "stylized_3d",
+      "lighting": "day",
+      "speech": [
+        {
+          "text": "गाँव से दूर पुराने देवस्थान पर बारिश होने लगी।"
+        }
+      ],
+      "stylized": {
+        "set": "devgarh-riverside",
+        "camera": "riverside-wide",
+        "cast": [],
+        "ambience": "rain",
+        "effects": [],
+        "tail": 0.6,
+        "motionProfile": "contact-v3",
+        "environmentKit": "devgarh-riverside-v4a2",
+        "graphicsProfile": "fast",
+        "atmosphere": {
+          "preset": "monsoon-v4b"
+        }
+      }
+    },
+    {
+      "chapter": "पुराना देवस्थान",
+      "location": "देवगढ़ की नदी",
+      "environment": "stylized_3d",
+      "lighting": "night",
+      "speech": [
+        {
+          "text": "बारिश थमी, मगर गीले पत्थरों के बीच दीपक जल रहे थे।"
+        }
+      ],
+      "stylized": {
+        "set": "devgarh-riverside",
+        "camera": "shrine-bank",
+        "cast": [],
+        "ambience": "night",
+        "effects": [],
+        "tail": 0.6,
+        "motionProfile": "contact-v3",
+        "environmentKit": "devgarh-riverside-v4a2",
+        "graphicsProfile": "fast",
+        "atmosphere": {
+          "preset": "after-rain-v4b"
+        }
+      }
+    }
+  ]
+}

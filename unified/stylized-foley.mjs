@@ -27,9 +27,11 @@ export function mixStylizedFoley(pcm,s){
   const duck=1/(1+23*smooth),fade=Math.min(1,t/.10,(seconds-t)/.12);
   const wind=(noise(i)*.23+osc(38,t)*.08)*(0.5+.5*osc(.42,t));
   const cricket=osc(3100,t)*Math.max(0,osc(3.3,t))**11*.025;
-  let effect=(st.ambience==='room'?wind*.14:st.ambience==='wind'?wind*.85:st.ambience==='night'||st.ambience==='forest'?wind*.55+cricket:0)*.09*fade;
+  let effect=(st.ambience==='room'?wind*.14:st.ambience==='wind'?wind*.85:st.ambience==='rain'?(noise(i)*.28+noise(Math.floor(i/12))*.13)*.8:st.ambience==='night'||st.ambience==='forest'?wind*.55+cricket:0)*.09*fade;
   for(const e of events)effect+=sound(e.type,t-e.start,i)*(e.volume??.8)*.23;
-  const delta=Math.round(MAX*effect*duck*(s.studioAudio?.sfxGain??1));
+  let delta=Math.round(MAX*effect*duck*(s.studioAudio?.sfxGain??1));
+  // Rain is additive only within existing speech headroom; do not force peaks.
+  if(st.ambience==='rain')delta=delta>0?Math.min(delta,Math.max(0,32760-voice)):Math.max(delta,Math.min(0,-32760-voice));
   // Mix only within available headroom; speech itself is never compressed or lowered.
   out.writeInt16LE(Math.max(-32768,Math.min(32767,voice+delta)),i*2);
  }

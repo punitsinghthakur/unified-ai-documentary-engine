@@ -1,5 +1,5 @@
 {
-  "version": 6,
+  "version": 7,
   "license": "Original procedural models authored for this project; no external model downloads.",
   "environments": {
     "devgarh-house": {
@@ -121,7 +121,8 @@
     "wind",
     "night",
     "room",
-    "forest"
+    "forest",
+    "rain"
   ],
   "effects": [
     "axe",
@@ -373,6 +374,43 @@
       "status": "original-registered",
       "seedSource": "config.seed",
       "description": "Reusable heightfield, animated meandering river, modular stone shrine/ruin, chunked vegetation LOD. Flat central cast corridor."
+    }
+  },
+  "atmospherePresets": {
+    "monsoon-v4b": {
+      "revision": 1,
+      "sets": [
+        "devgarh-riverside",
+        "devgarh-village"
+      ],
+      "features": [
+        "lighting",
+        "wetness",
+        "rain"
+      ],
+      "wetness": [
+        0.15,
+        0.9
+      ],
+      "license": "Original asset authored for this project",
+      "source": "Procedural world-space mask, fixed rain pool and existing lights; no downloaded assets"
+    },
+    "after-rain-v4b": {
+      "revision": 1,
+      "sets": [
+        "devgarh-riverside"
+      ],
+      "features": [
+        "lighting",
+        "wetness",
+        "lamp"
+      ],
+      "wetness": [
+        0.9,
+        0.6
+      ],
+      "license": "Original asset authored for this project",
+      "source": "Procedural smoke/embers from existing shrine lamps, fixed fog and weather-dependent material mask; no downloaded assets"
     }
   }
 }

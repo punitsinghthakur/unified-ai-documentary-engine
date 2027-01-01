@@ -33,7 +33,7 @@ export async function makeStylizedFrame({s,w,h,fps,models}){
   drawWatermark(output,s.config.watermark,(s.startSeconds??0)+t)
   return output.toDataURL('image/jpeg',.935).split(',')[1]
  }
- frame.stats=()=>({render:{...renderer.info.render},memory:{...renderer.info.memory},kit:world.graphicsStats??null,
+ frame.stats=()=>({render:{...renderer.info.render},memory:{...renderer.info.memory},kit:world.graphicsStats??null,atmosphere:world.atmosphereStats??null,
   backend:(()=>{const gl=renderer.getContext(),debug=gl.getExtension('WEBGL_debug_renderer_info');return debug?gl.getParameter(debug.UNMASKED_RENDERER_WEBGL):gl.getParameter(gl.RENDERER)})()})
  frame.dispose=()=>{world.dispose();renderer.dispose()}
  return frame

@@ -1,5 +1,6 @@
 import registry from '../asset-library/registry.json' with {type:'json'}
 import {resolveGraphics} from './environment-kit.mjs'
+import {resolveAtmosphere} from './atmosphere-config.mjs'
 const finite=(x,min,max)=>typeof x==='number'&&Number.isFinite(x)&&x>=min&&x<=max
 const pos=p=>Array.isArray(p)&&p.length===2&&p.every(x=>finite(x,-2.6,2.6))
 export function validateStylizedScene(doc,s,mode,environment){
@@ -12,7 +13,7 @@ export function validateStylizedScene(doc,s,mode,environment){
  if(!st||!Object.hasOwn(registry.environments,st.set)||!registry.cameras.includes(st.camera)||!Array.isArray(st.cast)||st.cast.length>6)throw Error('Invalid stylized 3D set, camera or cast')
  const allowedCameras={'devgarh-house':['dinner','door','warning','reaction','close-door','child','shadow'],'devgarh-village':['village','village-lamps'],'raktvan-banyan':['banyan','stone'],'raktvan-forest':['forest'],'raktvan-trail':['trail'],'devgarh-riverside':['riverside-wide','shrine-bank']}
  if(!allowedCameras[st.set].includes(st.camera))throw Error('Camera does not match stylized set')
- resolveGraphics(st)
+ resolveAtmosphere(st,resolveGraphics(st))
  if(st.ambience!==undefined&&!registry.ambience.includes(st.ambience))throw Error('Invalid stylized ambience')
  if(st.tail!==undefined&&!finite(st.tail,0,4))throw Error('Invalid stylized tail')
  if(st.shadow!==undefined&&typeof st.shadow!=='boolean')throw Error('Invalid stylized shadow')

@@ -85,3 +85,6 @@ Dev.3 actual CPU render and WhisperX jobs succeeded: [run 53153541659](https://g
 
 ### Dev.4a.2 implementation checkpoint
 Dev.4a verified successful in [run 53157777122](https://github.com/punitsinghthakur/unified-ai-documentary-engine/actions/runs/53157777122) (128 Node tests, actual preview/full, WhisperX job). No default promotion given CPU benchmark. [Dev.4a.2 terrain, river, architecture and LOD](V2-DEV4A2-RIVERSIDE.md) records tested opt-in implementation and measured local graphics-only evidence, explicit Fast fallback and limitations. New narrated workflow evidence, isolated performance and full episode remain pending. No replacement of Dev.4b–8 requirements.
+
+### Dev.4b.1 implementation checkpoint
+Dev.4a.2 actual CPU workflow 53162081835 succeeded (132 tests, 9.25s narrated preview/full and WhisperX execution; WER .435, CER .119 require human review). [Dev.4b.1 atmosphere proof](V2-DEV4B1-ATMOSPHERE.md) records tested opt-in rain, wetness, fog/lighting and lamp smoke/embers, isolated local preview and full-resolution combined A/B, timing instrumentation and pending narrated CI. Mandatory 3–5 minute 60–90 minute end-to-end CPU production acceptance target appended to [roadmap](V2-ROADMAP-EXTENSION.md). HDRI/IBL, other atmospheric effects, director/creature and Dev.5–8 remain open.

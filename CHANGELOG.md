@@ -64,3 +64,8 @@ Recovered the mine engine by three-way comparison. Integrated native cartoon fra
 - Verified Dev.4a GitHub render and WhisperX workflow 53157777122. Balanced village profile exceeded CPU promotion budget; original defaults retained.
 - Added registered shrine/ruin terrain kit, animated indexed river, spatial InstancedMesh and distance-based canopy LOD; shared V4 resource management and existing village layout. Explicit profiles only, no new dependencies.
 - Added matched local software-rendered Fast/Balanced clips, tests and CI artifact path. Fast authored in new short proof; previous stories and existing pipeline preserved. New narrated preview/full and QA pending CI; see docs/V2-DEV4A2-RIVERSIDE.md.
+
+### V2.0.0-dev.4b.1 — atmospheric CPU proof
+- Verified Dev.4a.2 CI 53162081835 (132 Node tests, narrated preview/full and QA execution); pronunciation review stays open.
+- Registry revision 7: explicit monsoon/after-rain presets, fixed-capacity rain and lamp particles, fog/direct-light controls, world-space wetness masks and rain Foley. Reuse existing environment resources and audio; visual-only off switch, no mandatory dependency or changed old scene defaults.
+- Measured local matched Fast preview feature groups plus full-resolution off/combined; 30 focused tests passed. New proof, timing manifest and CI artifacts. No speedup/production quality claims from single short runs. Added 3–5 minute 60–90 minute CPU turnaround acceptance to roadmap; actual new narrated CI pending.

@@ -1,5 +1,7 @@
 import * as T from 'three'
 import {resolveGraphics} from './environment-kit.mjs'
+import {resolveAtmosphere} from './atmosphere-config.mjs'
+import {buildAtmosphere} from './atmosphere-v4.mjs'
 import {buildImportedActor} from './stylized-model.mjs'
 import {buildExterior,makeSilhouette} from './stylized-exterior.mjs'
 import {contactMotion} from './contact-motion.mjs'
@@ -129,7 +131,7 @@ export function buildStylizedWorld(s,aspect,models={}){
  const house=indoors?buildHouse(scene):null
  const outside=indoors?null:buildExterior(scene,s.stylized.set,{graphics,seed:s.config.seed,textures:s.config.environment.textures,day})
  const shadow=indoors&&s.stylized.shadow?makeSilhouette(scene,-.90,-1.95,1.18):null
- scene.add(new T.HemisphereLight(day?'#e5efdd':'#b5c9e6',indoors?'#70513c':'#3b4433',indoors?1.25:day?1.60:.70))
+ const hemi=new T.HemisphereLight(day?'#e5efdd':'#b5c9e6',indoors?'#70513c':'#3b4433',indoors?1.25:day?1.60:.70);scene.add(hemi)
  const key=new T.DirectionalLight(day?'#fff1cf':indoors?'#ffdfae':'#8bacde',indoors?1.85:day?2.45:1.30);key.position.set(2.4,5,4);key.castShadow=true
  key.shadow.mapSize.set(1024,1024);key.shadow.camera.left=-5;key.shadow.camera.right=5;key.shadow.camera.top=5;key.shadow.camera.bottom=-5;key.shadow.normalBias=.025;scene.add(key)
  if(graphics.kit){
@@ -140,6 +142,7 @@ export function buildStylizedWorld(s,aspect,models={}){
  }
  const cool=new T.DirectionalLight('#8babef',.65);cool.position.set(-4,2,-1);scene.add(cool)
  const lamp=new T.PointLight('#ffbc65',11,8,2);lamp.position.set(1.92,1.65,-2.47);if(indoors)scene.add(lamp)
+ const atmosphere=buildAtmosphere(scene,outside,{spec:resolveAtmosphere(s.stylized,graphics),graphics,seed:s.config.seed,day,fog:s.config.environment.fog,hemi,key,cool})
  const cast=s.stylized.cast.map(a=>({a,model:a.model?buildImportedActor(scene,a,models[a.model]):buildPerson(scene,a.look)}))
  const shot=cameraShots[s.stylized.camera]
  function update(t,p,line,volume=0,viseme){
@@ -147,6 +150,7 @@ export function buildStylizedWorld(s,aspect,models={}){
   camera.position.set(...shot.from.map((v,i)=>v+shot.move[i]*q))
   camera.lookAt(...shot.to)
   outside?.update?.(t,camera)
+  atmosphere?.update((s.startSeconds??0)+t,p)
   if(house){lamp.intensity=11+Math.sin(t*9)*.8+Math.sin(t*17)*.25;house.wick.scale.y=.137*(1+.10*Math.sin(t*12))}
   if(shadow){shadow.visible=p>.63;shadow.position.z=-1.95+.15*ease((p-.63)/.37)}
   if(outside?.shadow){outside.shadow.visible=!!s.stylized.shadow&&p>.50;outside.shadow.position.x=1.2+ease(p)*.85;outside.shadow.rotation.y=-.4}
@@ -186,5 +190,5 @@ export function buildStylizedWorld(s,aspect,models={}){
   }
  }
  update(0,0)
- return {scene,camera,update,cast,graphicsStats:outside?.stats,dispose(){outside?.dispose?.()}}
+ return {scene,camera,update,cast,graphicsStats:outside?.stats,atmosphereStats:atmosphere?.stats,dispose(){atmosphere?.dispose();outside?.dispose?.()}}
 }
