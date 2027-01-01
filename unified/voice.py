@@ -14,6 +14,9 @@ def engine(name):
     if name == 'kokoro':
         from kokoro_onnx import Kokoro
         return Kokoro('models/kokoro/kokoro-v1.0.onnx','models/kokoro/voices-v1.0.bin')
+    if name == 'chatterbox':
+        from chatterbox_voice import HindiVoice
+        return HindiVoice()
     if name == 'indic':
         sys.path.insert(0, str(Path('scripts/hindi').resolve()))
         from indic_voice import IndicVoice, DEFAULT_MODEL_DIR
