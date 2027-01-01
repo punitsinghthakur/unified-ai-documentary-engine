@@ -61,3 +61,17 @@ Official references: [Blender headless CLI](https://docs.blender.org/manual/en/l
 | 8 complete production automation | Planned | Full-length 2D/3D Raktvan re-renders, asset reuse report, peak/QA thresholds/human review, CI cache benchmarking; review before merge |
 
 No paid services/API or mandatory GPU were added. The V2 candidate is not release-ready. Keep `main` unchanged until all chosen gates pass and human review is recorded.
+
+## Cumulative roadmap extension — 2027-01-01 (Dev.4–Dev.8)
+
+The additional cinematic graphics, AI director, audio direction, asset-library and workflow configuration requirements are incorporated in [V2-ROADMAP-EXTENSION.md](V2-ROADMAP-EXTENSION.md). It is an additive planning checkpoint, not replacement of the original technical audit, repository compatibility matrix or completed work. The extension contains the evidence-qualified Dev.1–Dev.3 baseline, per-requirement classification/IDs, expanded dependencies and acceptance gates, CPU budget and license rules, and the required Dev.8 evidence/benchmark matrix. Dev.1 and Dev.2 short CPU workflows succeeded; Dev.3 is the active candidate with its own actual local evidence and ongoing workflow at inspection. Full-episode V2 verification and Hindi listening review remain open.
+
+| Remaining version | Additions to existing phase, not a reset |
+|---|---|
+| Dev.4 | PBR maps, terrain/water/weather/atmosphere approximations, graphic profiles, director tracking/lighting/reveals, creature/rig continuity, versioned asset resolver; benchmark from day one. |
+| Dev.5 | HyperFrames CPU editorial POC, 2.5D/square, compatible transitions, audio direction/leveling/ducking, voice controls. |
+| Dev.6 | Manim CPU documentary sequences, cross-renderer ratio/timing and provenance verification. |
+| Dev.7 | Opt-in ComfyUI/Wan workers, licensed weights, cache/reuse and fallback; GPU only when suitable/authorized. |
+| Dev.8 | Full episode renders, aligned Hindi/audio QA, gated motion-blur experiment, complete matrix, workflow evidence, measured performance and optimization. |
+
+No new functionality is claimed by this documentation-only checkpoint. Do not interrupt, wait on, or duplicate the active render. Resume implementation after Dev.3 verification; preserve CPU default, existing assets and stories, backward compatibility, and main branch. Heavy physically accurate effects remain optional/post-Dev.8 if CPU budgets fail.

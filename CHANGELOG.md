@@ -43,3 +43,8 @@ Recovered the mine engine by three-way comparison. Integrated native cartoon fra
 - Distance-based alternating world-space foot contact and analytic two-bone IK on actual skinned legs, pelvis lowering, level sandals and staged pivot foot placements. Deterministic gaze/nods, explicit scene focus and line-triggered gentle arm reach to another actor (comfort cue).
 - Reuse offline Hindi phonetic mouth-shape rules plus the measured pre-Foley speech envelope and spokenText; separate open/spread/round influences, silence and bilabial closure. Not a phoneme forced aligner.
 - New matched short comparison source and 12-scene full-length variant; workflow builds/verifies V1/V2/V3 assets and renders Dev.3 preview/full resolution and Dev.2 preview on shared utterances. No new production dependency, cloud GPU or paid API.
+
+### V2.0.0-dev.3 — additive Dev.4–Dev.8 planning checkpoint (2027-01-01)
+- Preserve the original master audit, branch, completed Dev.1/Dev.2 and active Dev.3 work. Extend the existing roadmap with cinematic PBR/terrain/water/atmosphere, director/continuity, audio direction, searchable versioned assets, independent graphics profiles, 2.5D and 1:1.
+- Add docs/V2-ROADMAP-EXTENSION.md: current evidence and feature-by-feature classification, dependency-ordered acceptance gates, ten reference technology decisions supplementing the original 13-tool matrix, CPU benchmarks, commercial provenance checks, and mandatory final Dev.8 evidence report.
+- Documentation only; all added functionality remains planned/partial/optional unless tested. No rendering, workflow, dependency, story, asset, or main-branch change; no extra CI requested for the planning update.
