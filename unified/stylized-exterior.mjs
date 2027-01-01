@@ -1,4 +1,6 @@
 import * as T from 'three'
+import {VILLAGE_HUTS,VILLAGE_LAMPS,villageTrees} from './village-layout.mjs'
+import {buildVillageV4} from './village-v4.mjs'
 const m=(color,extra={})=>new T.MeshStandardMaterial({color,roughness:.9,...extra})
 const B=(x,y,z)=>new T.BoxGeometry(x,y,z), C=(a,b,h,n=10)=>new T.CylinderGeometry(a,b,h,n), S=()=>new T.SphereGeometry(1,12,8)
 function mesh(p,g,mat,x,y,z,shadow=true){
@@ -33,10 +35,7 @@ function hut(p,x,z,k=1){
 function ground(p){
  mesh(p,B(30,.16,32),grass,0,-.09,-3,false);
  mesh(p,B(2.6,.025,28),dirt,0,.005,-3,false);
- for(let i=0;i<18;i++){
-  const x=(i%2?1:-1)*(2.8+((i*17)%6)*.59),z=-13+Math.floor(i/2)*2.55;
-  tree(p,x,z,.84+((i*7)%5)*.095)
- }
+ for(const {x,z,k} of villageTrees())tree(p,x,z,k)
 }
 export function makeSilhouette(scene,x,z,k=1){
  const root=new T.Group();root.position.set(x,0,z);root.scale.setScalar(k);scene.add(root)
@@ -48,12 +47,13 @@ export function makeSilhouette(scene,x,z,k=1){
  }
  return root
 }
-export function buildExterior(scene,set){
+export function buildExterior(scene,set,options={}){
+ if(options.graphics?.kit)return buildVillageV4(scene,options)
  ground(scene)
  const moving={};
  if(set==='devgarh-village'){
-  for(const [x,z,k] of [[-3.35,2,1],[3.4,.4,.96],[-3.3,-3.35,.88],[3.4,-5,.95],[-3.1,-8,.84]])hut(scene,x,z,k);
-  for(const [x,z] of [[-1.4,1.7],[1.4,-2.5],[-1.4,-6]]){mesh(scene,C(.055,.10,1.15),wood,x,.58,z);ell(scene,lamp,x,1.26,z,.075,.13,.075,false)}
+  for(const [x,z,k] of VILLAGE_HUTS)hut(scene,x,z,k);
+  for(const [x,z] of VILLAGE_LAMPS){mesh(scene,C(.055,.10,1.15),wood,x,.58,z);ell(scene,lamp,x,1.26,z,.075,.13,.075,false)}
  }else if(set==='raktvan-banyan'){
   mesh(scene,B(5,.025,5),dirt,0,.023,-.4,false);
   mesh(scene,C(.57,.84,.43,14),bark,0,.21,-.7);

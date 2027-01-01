@@ -1,0 +1,95 @@
+// Render the exact same authored camera paths in legacy and V4 kit modes.
+// This short silent visual benchmark deliberately skips TTS; main workflow
+// separately renders the same authored story with narration at preview/full.
+import fs from 'node:fs'
+import os from 'node:os'
+import path from 'node:path'
+import {spawn,execFileSync} from 'node:child_process'
+import {once} from 'node:events'
+import {performance} from 'node:perf_hooks'
+import {createHash} from 'node:crypto'
+import {chromium} from 'playwright-core'
+import {buildSync} from 'esbuild'
+import {parse} from '../unified/story.mjs'
+
+const proof='inbox/raktvan-v2-dev4a-poc.json',source=fs.readFileSync(proof,'utf8')
+const profiles=(process.env.BENCH_PROFILES||'legacy,balanced').split(',')
+if(profiles.some(p=>!['legacy','fast','balanced','cinematic'].includes(p)))throw Error('Invalid benchmark profile')
+const full=process.env.BENCH_FULL==='1',w=full?1080:540,h=full?1920:960,fps=full?24:12
+const frames=2*fps,root='out/dev4-benchmark'+(full?'-full':'')
+fs.mkdirSync(root,{recursive:true})
+const bundle=buildSync({entryPoints:['unified/frame.js'],bundle:true,write:false}).outputFiles[0].text
+const hash=x=>createHash('sha256').update(x).digest('hex')
+const median=xs=>{const a=[...xs].sort((x,y)=>x-y);return (a[Math.floor((a.length-1)/2)]+a[Math.ceil((a.length-1)/2)])/2}
+const rss=()=>{
+ // Sum RSS for this Node process tree, including Chromium & FFmpeg children.
+ // Shared pages can be counted twice; samples are approximate, not cgroup peaks.
+ const all=[]
+ try{for(const p of fs.readdirSync('/proc').filter(s=>/^\d+$/.test(s)))try{
+  const status=fs.readFileSync('/proc/'+p+'/status','utf8')
+  all.push({pid:Number(p),ppid:Number(status.match(/^PPid:\s+(\d+)/m)?.[1]),kb:Number(status.match(/^VmRSS:\s+(\d+)/m)?.[1]??0)})
+ }catch{}}catch{return null}
+ const ids=new Set([process.pid]);let change=true
+ while(change){const n=ids.size;for(const p of all)if(ids.has(p.ppid))ids.add(p.pid);change=ids.size!==n}
+ return all.filter(p=>ids.has(p.pid)).reduce((n,p)=>n+p.kb,0)
+}
+const results=[]
+for(const profile of profiles){
+ const doc=parse(source)
+ const started=performance.now(),timings=[],scenes=[]
+ let peak=rss()
+ const sampler=setInterval(()=>{const x=rss();if(x!==null)peak=Math.max(peak??0,x)},400)
+ let browser,enc,closed
+ const video=path.join(root,profile+'.mp4')
+ try{
+  browser=await chromium.launch({executablePath:process.env.CHROME||'/usr/bin/chromium',args:['--no-sandbox','--enable-unsafe-swiftshader','--use-angle=swiftshader']})
+  enc=spawn('ffmpeg',['-v','error','-y','-f','image2pipe','-framerate',String(fps),'-vcodec','mjpeg','-i','-','-c:v','libx264','-threads','2','-preset','veryfast','-pix_fmt','yuv420p','-movflags','+faststart',video],{stdio:['pipe','inherit','inherit']})
+  closed=once(enc,'close')
+  for(const [index,s] of doc.scenes.entries()){
+   s.stylized.graphicsProfile=profile;s.frames=frames;s.startSeconds=index*frames/fps
+   // No line timings in this geometry-only benchmark; actual TTS is unchanged.
+   s.lines=[]
+   const page=await browser.newPage(),errors=[]
+   page.on('pageerror',e=>errors.push(e.message))
+   page.on('console',m=>{if(m.type()==='error')errors.push(m.text())})
+   let start=performance.now()
+   await page.addScriptTag({content:bundle})
+   await page.evaluate(input=>window.init(input),{s,w,h,fps,meta:doc.meta,models:{}})
+   const initMs=performance.now()-start,times=[],stats=[]
+   for(let i=0;i<frames;i++){
+    start=performance.now()
+    const jpeg=await page.evaluate(i=>window.frame(i),i)
+    times.push(performance.now()-start)
+    const st=await page.evaluate(()=>window.graphicsStats())
+    if(!st.render.calls||!st.render.triangles)throw Error('Empty frame detected')
+    stats.push(st)
+    if(i===Math.floor(frames/2))fs.writeFileSync(path.join(root,profile+'-'+index+'.jpg'),Buffer.from(jpeg,'base64'))
+    if(!enc.stdin.write(Buffer.from(jpeg,'base64')))await once(enc.stdin,'drain')
+   }
+   if(errors.length)throw Error('Browser render errors: '+errors.join('; '))
+   if(profile!=='legacy'&&!stats[0].kit)throw Error('V4 kit did not activate')
+   if(profile==='legacy'&&stats[0].kit)throw Error('Legacy unexpectedly uses V4 kit')
+   const first=stats[0],avg=key=>Math.round(stats.reduce((n,s)=>n+s.render[key],0)/frames)
+   if(!/swiftshader|software/i.test(first.backend))throw Error('Expected actual software renderer: '+first.backend)
+   // Excludes shadow-pass counts if renderer resets counters before main render;
+   // render wall time includes full render, shadow pass and JPEG readback.
+   scenes.push({index,lighting:s.lighting,initMs,frames,firstFrameMs:times[0],medianWarmFrameMs:median(times.slice(1)),
+    meanMainPassDrawCalls:avg('calls'),meanMainPassTriangles:avg('triangles'),graphics:first.kit,
+    resourceCounts:first.memory,backend:first.backend})
+   timings.push(...times)
+   await page.evaluate(()=>window.frame.dispose?.());await page.close()
+  }
+  enc.stdin.end()
+  if((await closed)[0]!==0)throw Error('FFmpeg benchmark failed')
+ }finally{clearInterval(sampler);if(enc?.exitCode===null)enc.kill();await browser?.close()}
+ const probe=JSON.parse(execFileSync('ffprobe',['-v','error','-show_entries','stream=codec_type,width,height,nb_frames,duration','-of','json',video],{encoding:'utf8'}))
+ const v=probe.streams.find(s=>s.codec_type==='video')
+ if(!v||v.width!==w||v.height!==h||Number(v.nb_frames)!==frames*doc.scenes.length||probe.streams.length!==1)throw Error('Benchmark video shape mismatch')
+ execFileSync('ffmpeg',['-v','error','-xerror','-i',video,'-f','null','-'])
+ results.push({profile,scenes,probe,frameCount:frames*doc.scenes.length,medianFrameMs:median(timings),
+  totalMs:performance.now()-started,peakTreeRssKiB:peak,video,videoBytes:fs.statSync(video).size,sha256:hash(fs.readFileSync(video))})
+ console.log(profile,JSON.stringify(results.at(-1)))
+}
+const baseline=results.find(x=>x.profile==='legacy')
+const report={source:proof,sourceSha256:hash(source),resolution:[w,h],fps,framesPerScene:frames,notes:'Silent matched-shot graphics-only proof. One run per profile; frame-time includes browser render/readback, not encode; process-tree RSS samples every 400ms sum shared pages. Main-pass calls/triangles, not all shadow passes. Hybrid quality comparison, not isolated feature benchmark or production default approval.',runtime:{node:process.version,os:os.release(),cpus:os.availableParallelism(),totalRAM:os.totalmem(),three:'0.160.1'},results:results.map(x=>({...x,relativeMedianFrameTime:baseline?x.medianFrameMs/baseline.medianFrameMs:null}))}
+fs.writeFileSync(path.join(root,'benchmark.json'),JSON.stringify(report,null,2))

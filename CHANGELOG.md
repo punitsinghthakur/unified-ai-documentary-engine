@@ -53,3 +53,9 @@ Recovered the mine engine by three-way comparison. Integrated native cartoon fra
 - Add G11–G20 to the existing Dev.4–Dev.8 extension (48 IDs total): reusable procedural architecture, displacement, existing InstancedMesh reuse, HDRI/IBL, optimized and baked shadows, wetness, CPU particles, lightweight fire/smoke/lighting, optional simulation/raymarching, LOD and resource optimization.
 - Audit existing world/terrain/instancing/weather and stylized sets; add per-feature software-render A/B benchmarks and combined-profile default eligibility, historical provenance and license restrictions, fallbacks and final evidence requirements. Preserve all prior requirements and version gates.
 - Documentation only; no runtime integration, benchmark, render, dependency or workflow changes. No extra CI requested; main unchanged.
+
+## V2.0.0-dev.4a — environment kit checkpoint (development candidate)
+- Dev.3 CPU and WhisperX jobs succeeded on run 53153541659; pronunciation approval still pending. Preserve prior rig/audio/scene pathways.
+- Add opt-in original Devgarh village recipe (registry v5), shared canonical layout, searchable/versioned original asset ID, procedural colour/normal/roughness textures, batched repeated geometry, detailed houses and warm lamp lighting. Fast/Balanced/Cinematic settings independent of preview/full; legacy defaults preserved, Ultra rejected.
+- Add matched day/night local SwiftShader benchmark and short narrated production proof story plus same-story legacy comparison workflow. All four local 4s silent graphics videos decoded and verified; real full production and new CI still pending. See docs/V2-DEV4A-ENVIRONMENT.md for measured render timings, 25 focused passing tests and existing missing Kokoro fixture.
+- No new dependencies, model downloads, paid APIs or mandatory GPU. This is the first Dev.4a slice, not the complete Dev.4 feature set.

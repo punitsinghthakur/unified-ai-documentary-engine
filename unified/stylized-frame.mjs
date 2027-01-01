@@ -12,7 +12,7 @@ export async function makeStylizedFrame({s,w,h,fps,models}){
  renderer.shadowMap.type=T.PCFSoftShadowMap;renderer.outputColorSpace=T.SRGBColorSpace
  renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.22
  const world=buildStylizedWorld(s,w/h,await loadStylizedModels(models))
- return i=>{
+ const frame=i=>{
   const t=i/fps,p=i/Math.max(1,s.frames-1),line=s.lines.find(l=>l.start<=t&&t<l.end)
   world.update(t,p,line,s.envelope?.[i]??0,s.familyVisemes?.[i])
   renderer.render(world.scene,world.camera)
@@ -33,4 +33,8 @@ export async function makeStylizedFrame({s,w,h,fps,models}){
   drawWatermark(output,s.config.watermark,(s.startSeconds??0)+t)
   return output.toDataURL('image/jpeg',.935).split(',')[1]
  }
+ frame.stats=()=>({render:{...renderer.info.render},memory:{...renderer.info.memory},kit:world.graphicsStats??null,
+  backend:(()=>{const gl=renderer.getContext(),debug=gl.getExtension('WEBGL_debug_renderer_info');return debug?gl.getParameter(debug.UNMASKED_RENDERER_WEBGL):gl.getParameter(gl.RENDERER)})()})
+ frame.dispose=()=>{world.dispose();renderer.dispose()}
+ return frame
 }

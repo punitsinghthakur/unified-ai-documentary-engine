@@ -1,5 +1,5 @@
 {
-  "version": 4,
+  "version": 5,
   "license": "Original procedural models authored for this project; no external model downloads.",
   "environments": {
     "devgarh-house": {
@@ -322,6 +322,28 @@
       "rigVersion": 3,
       "units": "meters",
       "status": "generated-opt-in"
+    }
+  },
+  "environmentKits": {
+    "devgarh-village-v4a": {
+      "set": "devgarh-village",
+      "revision": 1,
+      "kind": "procedural-environment",
+      "era": 1998,
+      "tags": [
+        "village",
+        "houses",
+        "forest",
+        "rural-india",
+        "fiction"
+      ],
+      "generator": "unified/village-v4.mjs",
+      "layout": "unified/village-layout.mjs",
+      "license": "Original asset authored for this project",
+      "source": "Original Devgarh architecture and deterministic procedural maps; no downloaded assets",
+      "status": "original-registered",
+      "seedSource": "config.seed",
+      "description": "Versioned Devgarh village recipe, instanced roofs/path/props/vegetation, tiled PBR material maps."
     }
   }
 }

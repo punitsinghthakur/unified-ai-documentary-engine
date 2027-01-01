@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {resolveGraphics} from './environment-kit.mjs'
 import {buildImportedActor} from './stylized-model.mjs'
 import {buildExterior,makeSilhouette} from './stylized-exterior.mjs'
 import {contactMotion} from './contact-motion.mjs'
@@ -123,12 +124,19 @@ export function buildStylizedWorld(s,aspect,models={}){
  scene.background=new T.Color(sky)
  if(s.config.environment.fog)scene.fog=new T.Fog(indoors?'#21272e':sky,indoors?10:8,indoors?20:25)
  const camera=new T.PerspectiveCamera(indoors?(aspect<1?51:43):48,aspect,.1,45)
+ const graphics=resolveGraphics(s.stylized)
  const house=indoors?buildHouse(scene):null
- const outside=indoors?null:buildExterior(scene,s.stylized.set)
+ const outside=indoors?null:buildExterior(scene,s.stylized.set,{graphics,seed:s.config.seed,textures:s.config.environment.textures,day})
  const shadow=indoors&&s.stylized.shadow?makeSilhouette(scene,-.90,-1.95,1.18):null
  scene.add(new T.HemisphereLight(day?'#e5efdd':'#b5c9e6',indoors?'#70513c':'#3b4433',indoors?1.25:day?1.60:.70))
  const key=new T.DirectionalLight(day?'#fff1cf':indoors?'#ffdfae':'#8bacde',indoors?1.85:day?2.45:1.30);key.position.set(2.4,5,4);key.castShadow=true
  key.shadow.mapSize.set(1024,1024);key.shadow.camera.left=-5;key.shadow.camera.right=5;key.shadow.camera.top=5;key.shadow.camera.bottom=-5;key.shadow.normalBias=.025;scene.add(key)
+ if(graphics.kit){
+  key.castShadow=graphics.settings.shadows
+  key.shadow.mapSize.set(graphics.settings.shadowSize,graphics.settings.shadowSize)
+  key.shadow.camera.left=-9;key.shadow.camera.right=9;key.shadow.camera.top=9;key.shadow.camera.bottom=-9
+  key.shadow.camera.far=35;key.shadow.camera.updateProjectionMatrix()
+ }
  const cool=new T.DirectionalLight('#8babef',.65);cool.position.set(-4,2,-1);scene.add(cool)
  const lamp=new T.PointLight('#ffbc65',11,8,2);lamp.position.set(1.92,1.65,-2.47);if(indoors)scene.add(lamp)
  const cast=s.stylized.cast.map(a=>({a,model:a.model?buildImportedActor(scene,a,models[a.model]):buildPerson(scene,a.look)}))
@@ -176,5 +184,5 @@ export function buildStylizedWorld(s,aspect,models={}){
   }
  }
  update(0,0)
- return {scene,camera,update,cast}
+ return {scene,camera,update,cast,graphicsStats:outside?.stats,dispose(){outside?.dispose?.()}}
 }

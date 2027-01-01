@@ -1,0 +1,80 @@
+{
+  "meta": {
+    "title": "रक्तवन V2 — Devgarh environment proof",
+    "episode": 1,
+    "episodeTitle": "जंगल से आई आवाज",
+    "kind": "fiction",
+    "review": "pending",
+    "year": 1998,
+    "series": "रक्तवन",
+    "productionNotes": "Short original Dev.4a village day/night graphics proof; not full episode. Matched legacy comparison uses same story, cameras and speech."
+  },
+  "config": {
+    "animationMode": "3d",
+    "subtitles": false,
+    "seed": 291,
+    "environment": {
+      "fog": true,
+      "shadows": true,
+      "textures": true
+    },
+    "watermark": {
+      "enabled": true,
+      "mode": "floating",
+      "text": "untoldstory1657"
+    }
+  },
+  "voice": "chatterbox:documentary",
+  "voices": {
+    "अर्जुन": "mithi:satvik",
+    "गौरी": "mithi:charvi",
+    "किशन": "mithi:satvik",
+    "रहस्यमयी आवाज": "mithi:charvi"
+  },
+  "scenes": [
+    {
+      "chapter": "देवगढ़ • 1998",
+      "location": "देवगढ़",
+      "environment": "stylized_3d",
+      "lighting": "day",
+      "speech": [
+        {
+          "text": "घने जंगलों के बीच देवगढ़ का छोटा सा गाँव था।"
+        }
+      ],
+      "stylized": {
+        "set": "devgarh-village",
+        "camera": "village",
+        "cast": [],
+        "ambience": "wind",
+        "effects": [],
+        "tail": 0.6,
+        "motionProfile": "contact-v3",
+        "environmentKit": "devgarh-village-v4a",
+        "graphicsProfile": "balanced"
+      }
+    },
+    {
+      "chapter": "अमावस्या की चेतावनी",
+      "location": "देवगढ़",
+      "environment": "stylized_3d",
+      "lighting": "night",
+      "speech": [
+        {
+          "text": "रात होते ही हर दरवाज़े पर दीपक जल जाता था।"
+        }
+      ],
+      "stylized": {
+        "set": "devgarh-village",
+        "camera": "village-lamps",
+        "cast": [],
+        "ambience": "night",
+        "effects": [],
+        "tail": 0.6,
+        "motionProfile": "contact-v3",
+        "environmentKit": "devgarh-village-v4a",
+        "graphicsProfile": "balanced"
+      }
+    }
+  ]
+}

@@ -6,7 +6,7 @@ on:
     inputs:
       story:
         description: Authored inbox JSON path
-        default: inbox/raktvan-v2-dev3-poc.json
+        default: inbox/raktvan-v2-dev4a-poc.json
       quality:
         type: choice
         options: [both, preview, full]
@@ -23,6 +23,11 @@ on:
         type: choice
         options: [auto, threejs, canvas]
         default: auto
+      graphics_profile:
+        description: Opt-in V4 graphics; original preserves authored setting
+        type: choice
+        options: [original, legacy, fast, balanced, cinematic]
+        default: original
       resolution:
         description: preset or ratio-compatible WxH; applies to both outputs
         default: preset
@@ -59,10 +64,11 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 120
     env:
-      STORY: ${{ inputs.story || 'inbox/raktvan-v2-dev3-poc.json' }}
+      STORY: ${{ inputs.story || 'inbox/raktvan-v2-dev4a-poc.json' }}
       QUALITY: ${{ inputs.quality || 'both' }}
       RATIO: ${{ inputs.ratio || '9:16' }}
       STUDIO_MODE: ${{ inputs.mode || 'original' }}
+      STUDIO_GRAPHICS: ${{ inputs.graphics_profile || 'original' }}
       STUDIO_RENDERER: ${{ inputs.renderer || 'auto' }}
       STUDIO_RESOLUTION: ${{ inputs.resolution || 'preset' }}
       REQUESTED_FPS: ${{ inputs.fps || 'preset' }}
@@ -126,7 +132,7 @@ jobs:
             test -s "out/assets/$id-blender-v3.glb"
             test -s "out/assets/$id-blender-v3.json"
           done
-          STUDIO_REQUIRE_MODEL=1 node --test tests/studio-v2.test.mjs tests/family-rig.test.mjs tests/contact-rig.test.mjs
+          STUDIO_REQUIRE_MODEL=1 node --test tests/studio-v2.test.mjs tests/family-rig.test.mjs tests/contact-rig.test.mjs tests/environment-kit.test.mjs
       - name: Legacy regression gates and WhisperX unit tests
         run: |
           python unified/setup.py legacy
@@ -135,6 +141,11 @@ jobs:
           python -m unittest discover -s tests
           python -m unittest discover -s qa -p 'test_*.py'
           python tests/workflow.py
+      - name: V4 matched CPU graphics benchmark
+        if: env.STORY == 'inbox/raktvan-v2-dev4a-poc.json'
+        run: |
+          BENCH_PROFILES=legacy,fast,balanced,cinematic node tools/benchmark-v4.mjs
+          cat out/dev4-benchmark/benchmark.json >> "$GITHUB_STEP_SUMMARY"
       - name: Install existing local speech runtime for character voices
         run: |
           python -m pip install --index-url https://download.pytorch.org/whl/cpu torch==2.8.0
@@ -166,7 +177,9 @@ jobs:
           if grep -q '"archive"' "$STORY"; then python unified/archive.py; fi
           if [[ "$QUALITY" == both || "$QUALITY" == preview ]]; then
             STUDIO_OUTPUT_SUFFIX=-preview node unified/render.mjs "$STORY" preview "$RATIO"
-            if [[ "$STORY" == inbox/raktvan-v2-dev3-poc.json ]]; then
+            if [[ "$STORY" == inbox/raktvan-v2-dev4a-poc.json && "$STUDIO_GRAPHICS" != legacy ]]; then
+              STUDIO_GRAPHICS=legacy STUDIO_OUTPUT_SUFFIX=-legacy-preview node unified/render.mjs "$STORY" preview "$RATIO"
+            elif [[ "$STORY" == inbox/raktvan-v2-dev3-poc.json ]]; then
               STUDIO_OUTPUT_SUFFIX=-dev2-preview node unified/render.mjs inbox/raktvan-v2-dev2-poc.json preview "$RATIO"
             elif [[ "$STORY" == inbox/raktvan-v2-dev2-poc.json ]]; then
               STUDIO_OUTPUT_SUFFIX=-dev1-preview node unified/render.mjs inbox/raktvan-v2-poc.json preview "$RATIO"
@@ -195,6 +208,9 @@ jobs:
             out/sync.json
             out/assets/*.glb
             out/assets/*.json
+            out/dev4-benchmark/*.mp4
+            out/dev4-benchmark/*.jpg
+            out/dev4-benchmark/benchmark.json
           if-no-files-found: warn
   whisperx:
     needs: render
@@ -228,7 +244,7 @@ jobs:
           if (( ! ${#videos[@]} )); then videos=(source/*-preview.mp4); fi
           (( ${#videos[@]} > 0 ))
           for video in "${videos[@]}"; do
-            [[ "$video" != *-procedural-preview.mp4 && "$video" != *-dev1-preview.mp4 && "$video" != *-dev2-preview.mp4 ]] || continue
+            [[ "$video" != *-procedural-preview.mp4 && "$video" != *-dev1-preview.mp4 && "$video" != *-dev2-preview.mp4 && "$video" != *-legacy-preview.mp4 ]] || continue
             stem="$(basename "$video" .mp4)"
             python qa/whisperx_audit.py --video "$video" --plan "source/$stem.plan.json" --out "audit/$stem-whisperx.json"
           done

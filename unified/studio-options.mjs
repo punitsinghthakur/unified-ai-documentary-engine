@@ -1,3 +1,4 @@
+import {resolveGraphics} from './environment-kit.mjs'
 // Backwards-compatible production switches. Defaults in the existing renderer stay unchanged.
 export function productionOptions(env=process.env,ratio='16:9'){
  const choice=(key,choices,fallback)=>{
@@ -13,6 +14,7 @@ export function productionOptions(env=process.env,ratio='16:9'){
  const subtitle=choice('STUDIO_SUBTITLES',['original','on','off'],'original')
  const mode=choice('STUDIO_MODE',['original','2d','3d','hybrid'],'original')
  const assetBackend=choice('STUDIO_ASSET_BACKEND',['registered','procedural'],'registered')
+ const graphics=choice('STUDIO_GRAPHICS',['original','legacy','fast','balanced','cinematic'],'original')
  const renderer=choice('STUDIO_RENDERER',['auto','threejs','canvas'],'auto')
  const fps=env.STUDIO_FPS?Number(env.STUDIO_FPS):undefined
  if(fps!==undefined&&![12,24,30].includes(fps))throw Error('Invalid STUDIO_FPS (12/24/30)')
@@ -21,7 +23,7 @@ export function productionOptions(env=process.env,ratio='16:9'){
  if(resolution!=='preset'&&!presets.includes(resolution))throw Error('Invalid STUDIO_RESOLUTION for ratio')
  const suffix=env.STUDIO_OUTPUT_SUFFIX||''
  if(!/^(?:|-[a-z0-9_-]{1,30})$/.test(suffix))throw Error('Invalid output suffix')
- return {subtitle,mode,renderer,assetBackend,fps,resolution,suffix,dialogueGain:gain('STUDIO_DIALOGUE_GAIN',.5),sfxGain:gain('STUDIO_SFX_GAIN')}
+ return {subtitle,mode,renderer,assetBackend,graphics,fps,resolution,suffix,dialogueGain:gain('STUDIO_DIALOGUE_GAIN',.5),sfxGain:gain('STUDIO_SFX_GAIN')}
 }
 export function applyProductionOptions(doc,options){
  for(const s of doc.scenes){
@@ -31,6 +33,15 @@ export function applyProductionOptions(doc,options){
   if(options.renderer==='canvas'&&s.mode!=='2d'||options.renderer==='threejs'&&s.mode==='2d')
    throw Error('Selected renderer conflicts with authored scene: '+s.mode)
   if(options.assetBackend==='procedural')for(const a of s.stylized?.cast??[])delete a.model
+  if(options.graphics&&options.graphics!=='original'){
+   if(!s.stylized){if(options.graphics!=='legacy')throw Error('Graphics profile requires a stylized kit scene')}
+   else {resolveGraphics(s.stylized,options.graphics);s.stylized.graphicsProfile=options.graphics}
+  }
+  if(s.stylized){
+   const graphics=resolveGraphics(s.stylized)
+   if(graphics.kit)s.environmentAsset={...graphics.kit,seed:s.config.seed,graphicsProfile:graphics.profile,graphicsSettings:graphics.settings}
+   else delete s.environmentAsset
+  }
   if(options.subtitle!=='original')s.config.subtitles=options.subtitle==='on'
   s.studioAudio={dialogueGain:options.dialogueGain,sfxGain:options.sfxGain}
  }
