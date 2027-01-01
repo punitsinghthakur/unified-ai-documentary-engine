@@ -6,7 +6,7 @@ on:
     inputs:
       story:
         description: Authored inbox JSON path
-        default: inbox/raktvan-v2-dev4b3-poc.json
+        default: inbox/raktvan-v2-dev4b4-poc.json
       quality:
         type: choice
         options: [both, preview, full]
@@ -49,6 +49,16 @@ on:
         type: choice
         options: ['on', 'off']
         default: 'on'
+      render_workers:
+        description: Auto uses matched CPU proof only; otherwise single worker
+        type: choice
+        options: ['auto', '1', '2']
+        default: 'auto'
+      qa_diagnostics:
+        description: Bounded independent flagged-line ASR and speech-only QA stem
+        type: choice
+        options: ['on', 'off']
+        default: 'on'
       subtitles:
         type: choice
         options: ['off', 'on', original]
@@ -74,7 +84,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 120
     env:
-      STORY: ${{ inputs.story || 'inbox/raktvan-v2-dev4b3-poc.json' }}
+      STORY: ${{ inputs.story || 'inbox/raktvan-v2-dev4b4-poc.json' }}
       QUALITY: ${{ inputs.quality || 'both' }}
       RATIO: ${{ inputs.ratio || '9:16' }}
       STUDIO_MODE: ${{ inputs.mode || 'original' }}
@@ -92,6 +102,8 @@ jobs:
       HF_HUB_DISABLE_TELEMETRY: '1'
       OMP_NUM_THREADS: 2
       CHATTERBOX_THREADS: 2
+      RENDER_WORKER_MODE: ${{ inputs.render_workers || 'auto' }}
+      STUDIO_QA_STEM: ${{ inputs.qa_diagnostics != 'off' && '1' || '0' }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -144,7 +156,7 @@ jobs:
             test -s "out/assets/$id-blender-v3.glb"
             test -s "out/assets/$id-blender-v3.json"
           done
-          STUDIO_REQUIRE_MODEL=1 node --test tests/studio-v2.test.mjs tests/family-rig.test.mjs tests/contact-rig.test.mjs tests/environment-kit.test.mjs tests/riverside-v4.test.mjs tests/atmosphere-v4.test.mjs tests/air-effects-v4.test.mjs tests/ibl-budget-v4.test.mjs tests/voice-cache.test.mjs
+          STUDIO_REQUIRE_MODEL=1 node --test tests/studio-v2.test.mjs tests/family-rig.test.mjs tests/contact-rig.test.mjs tests/environment-kit.test.mjs tests/riverside-v4.test.mjs tests/atmosphere-v4.test.mjs tests/air-effects-v4.test.mjs tests/ibl-budget-v4.test.mjs tests/voice-cache.test.mjs tests/scene-workers.test.mjs
       - name: Legacy regression gates and WhisperX unit tests
         run: |
           python unified/setup.py legacy
@@ -181,6 +193,25 @@ jobs:
         run: |
           BENCH_STORY=budget BENCH_FULL=1 BENCH_PROFILES=fast node tools/benchmark-v4.mjs
           cat out/dev4b3-benchmark-full/benchmark.json >> "$GITHUB_STEP_SUMMARY"
+      - name: V4 matched single and dual CPU worker proof
+        if: env.STORY == 'inbox/raktvan-v2-dev4b4-poc.json'
+        run: |
+          node tools/benchmark-scene-workers.mjs
+          cat out/dev4b4-workers/benchmark.json >> "$GITHUB_STEP_SUMMARY"
+      - name: Select measured worker budget
+        run: |
+          workers=1
+          case "$RENDER_WORKER_MODE" in
+            1|2) workers="$RENDER_WORKER_MODE" ;;
+            auto)
+              if [[ "$STORY" == inbox/raktvan-v2-dev4b4-poc.json && "$RATIO" == 9:16 && "$REQUESTED_FPS" == preset && "$STUDIO_RESOLUTION" == preset && "$STUDIO_GRAPHICS" == original && "$STUDIO_ATMOSPHERE" == original && "$STUDIO_MODE" == original && "$STUDIO_RENDERER" == auto && -s out/dev4b4-workers/benchmark.json ]]; then
+                workers=$(node -p "require('./out/dev4b4-workers/benchmark.json').decision.workers")
+              fi ;;
+            *) exit 1 ;;
+          esac
+          [[ "$workers" =~ ^[12]$ ]]
+          echo "RENDER_WORKERS=$workers" >> "$GITHUB_ENV"
+          echo "Selected workers: $workers"
       - name: Install existing local speech runtime for character voices
         run: |
           python -m pip install --index-url https://download.pytorch.org/whl/cpu torch==2.8.0
@@ -218,6 +249,11 @@ jobs:
         with:
           path: out/voice-cache
           key: v2-raw-speech-v1-${{ runner.os }}-${{ steps.speech.outputs.revision }}-${{ steps.speech.outputs.signature }}
+      - name: Cold Chatterbox 2 versus 4 thread experiment
+        if: env.STORY == 'inbox/raktvan-v2-dev4b4-poc.json'
+        run: |
+          "$CHATTERBOX_PYTHON" tools/benchmark-chatterbox.py
+          cat out/dev4b4-tts/benchmark.json >> "$GITHUB_STEP_SUMMARY"
       - name: Render selected story and compare preserved previous rig
         run: |
           [[ "$STORY" =~ ^(inbox|examples|stories)/[a-zA-Z0-9_-]+\.json$ && ! -L "$STORY" ]]
@@ -226,8 +262,20 @@ jobs:
           if grep -q '"bg_' "$STORY" && [[ ! -d .refs/cartoon ]]; then python unified/setup.py cartoon; fi
           if grep -q '"historical"' "$STORY"; then python unified/setup.py maps; fi
           if grep -q '"archive"' "$STORY"; then python unified/archive.py; fi
+          render_selected() {
+            local quality="$1"
+            if ! STUDIO_OUTPUT_SUFFIX="-$quality" node unified/render.mjs "$STORY" "$quality" "$RATIO"; then
+              if [[ "$RENDER_WORKER_MODE" == auto && "$RENDER_WORKERS" == 2 ]]; then
+                echo "Dual-worker render failed; retry once with single worker and completed scene cache"
+                export RENDER_WORKERS=1
+                STUDIO_OUTPUT_SUFFIX="-$quality" node unified/render.mjs "$STORY" "$quality" "$RATIO"
+              else
+                return 1
+              fi
+            fi
+          }
           if [[ "$QUALITY" == both || "$QUALITY" == preview ]]; then
-            STUDIO_OUTPUT_SUFFIX=-preview node unified/render.mjs "$STORY" preview "$RATIO"
+            render_selected preview
             if [[ "$STORY" == inbox/raktvan-v2-dev4a-poc.json && "$STUDIO_GRAPHICS" != legacy ]]; then
               STUDIO_GRAPHICS=legacy STUDIO_OUTPUT_SUFFIX=-legacy-preview node unified/render.mjs "$STORY" preview "$RATIO"
             elif [[ "$STORY" == inbox/raktvan-v2-dev4a2-poc.json ]]; then
@@ -247,7 +295,7 @@ jobs:
             fi
           fi
           if [[ "$QUALITY" == both || "$QUALITY" == full ]]; then
-            STUDIO_OUTPUT_SUFFIX=-full node unified/render.mjs "$STORY" full "$RATIO"
+            render_selected full
           fi
           python docs/check_media.py > out/sync.json
           for video in out/*.mp4; do
@@ -264,6 +312,7 @@ jobs:
             out/*.plan.json
             out/*.qa.json
             out/*.srt
+            out/*.speech.wav
             out/sync.json
             out/assets/*.glb
             out/assets/*.json
@@ -291,6 +340,10 @@ jobs:
             out/dev4b3-benchmark-full/*.mp4
             out/dev4b3-benchmark-full/*.jpg
             out/dev4b3-benchmark-full/benchmark.json
+            out/dev4b4-workers/benchmark.json
+            out/dev4b4-workers/workers-*/comparison.mp4
+            out/dev4b4-tts/*.json
+            out/dev4b4-tts/*.wav
           if-no-files-found: warn
   whisperx:
     needs: render
@@ -326,7 +379,11 @@ jobs:
           for video in "${videos[@]}"; do
             [[ "$video" != *-procedural-preview.mp4 && "$video" != *-dev1-preview.mp4 && "$video" != *-dev2-preview.mp4 && "$video" != *-legacy-preview.mp4 && "$video" != *-balanced-preview.mp4 && "$video" != *-fast-preview.mp4 && "$video" != *-dry-preview.mp4 ]] || continue
             stem="$(basename "$video" .mp4)"
-            python qa/whisperx_audit.py --video "$video" --plan "source/$stem.plan.json" --out "audit/$stem-whisperx.json"
+            extra=()
+            if [[ -s "source/$stem.speech.wav" ]]; then
+              extra=(--speech-stem "source/$stem.speech.wav" --diagnose-lines 12)
+            fi
+            python qa/whisperx_audit.py --video "$video" --plan "source/$stem.plan.json" --out "audit/$stem-whisperx.json" "${extra[@]}"
           done
       - uses: actions/upload-artifact@v4
         if: always()

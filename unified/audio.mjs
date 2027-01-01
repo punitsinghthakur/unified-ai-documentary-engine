@@ -8,6 +8,17 @@ import {prepareVoiceJobs} from './voice-cache.mjs'
 export const run=(cmd,args)=>execFileSync(cmd,args,{maxBuffer:32000000})
 export const ff=(...args)=>run('ffmpeg',['-loglevel','error','-y',...args])
 export const cache='out/cache/'
+// Canonical PCM speech-only stem: same balanced speech, duration and sample
+// clock as final mix, before Foley. Only exported by explicit QA request.
+export function speechWav(pcm){
+ if(pcm.length%2)throw Error('Misaligned mono PCM')
+ const h=Buffer.alloc(44)
+ h.write('RIFF');h.writeUInt32LE(pcm.length+36,4);h.write('WAVEfmt ',8)
+ h.writeUInt32LE(16,16);h.writeUInt16LE(1,20);h.writeUInt16LE(1,22)
+ h.writeUInt32LE(24000,24);h.writeUInt32LE(48000,28)
+ h.writeUInt16LE(2,32);h.writeUInt16LE(16,34);h.write('data',36);h.writeUInt32LE(pcm.length,40)
+ return Buffer.concat([h,pcm])
+}
 export function narrate(doc,fps){
  const {jobs,stats:voiceCache}=prepareVoiceJobs(doc,process.env.STUDIO_VOICE_CACHE_REV||'')
  console.log('voiceCache',JSON.stringify(voiceCache))
@@ -32,7 +43,7 @@ export function narrate(doc,fps){
   prepared.push({line:l,data})
  }
  const clips=new Map(balanceDialogue(prepared).map(({line,data})=>[line,data]))
- const rate=24000,pcm=[],subs=[]
+ const rate=24000,pcm=[],subs=[],dry=process.env.STUDIO_QA_STEM==='1'?[]:null
  let offset=0
  for(const s of doc.scenes){
   let at=.16
@@ -60,8 +71,9 @@ export function narrate(doc,fps){
    if(s.familyVisemes.length!==s.frames)throw Error('Family viseme frame count mismatch')
   }
   if(s.actors.length)s.mouth=JSON.parse(execFileSync(process.env.PYTHON||'python',['unified/visemes.py'],{input:JSON.stringify([s,fps])}))
+  if(dry)dry.push(buf)
   pcm.push(mixStylizedFoley(buf,s));offset+=s.frames/fps
  }
  const stamp=t=>new Date(Math.round(t*1000)).toISOString().slice(11,23).replace('.',',')
- return {voiceCache,audio:Buffer.concat(pcm),srt:subs.map((l,i)=>[i+1,stamp(l.start)+' --> '+stamp(l.end),l.text,''].join('\n')).join('\n')}
+ return {voiceCache,audio:Buffer.concat(pcm),drySpeech:dry?Buffer.concat(dry):null,srt:subs.map((l,i)=>[i+1,stamp(l.start)+' --> '+stamp(l.end),l.text,''].join('\n')).join('\n')}
 }

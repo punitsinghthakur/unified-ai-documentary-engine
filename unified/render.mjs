@@ -6,14 +6,13 @@ import fs from 'node:fs'
 import path from 'node:path'
 import {chromium} from 'playwright-core'
 import {buildSync} from 'esbuild'
-import {spawn} from 'node:child_process'
-import {createInterface} from 'node:readline'
-import {once} from 'node:events'
+import {renderSceneClip} from './scene-clip.mjs'
+import {workerCount,runSceneQueue,monitorRss} from './scene-workers.mjs'
 import {parse,hash} from './story.mjs'
-import {ff,run,cache,narrate} from './audio.mjs'
+import {ff,run,cache,narrate,speechWav} from './audio.mjs'
 import {applyManualChatterboxSpeed,applyNarratorOverride,shouldRetimePilot} from './voice-profile.mjs'
 import {watermarkOverride} from './watermark.mjs'
-import {renderFormat,stageSize} from './portrait.mjs'
+import {renderFormat} from './portrait.mjs'
 
 const runStarted=performance.now()
 const [file,quality='preview',ratio='16:9']=process.argv.slice(2)
@@ -50,13 +49,13 @@ if(doc.requests.length){
  if(!fs.existsSync('approved'))throw Error('Review out/requests and approve backgrounds before rendering')
 }
 const narrationStarted=performance.now()
-let {audio,srt,voiceCache}=narrate(doc,fps)
+let {audio,srt,voiceCache,drySpeech}=narrate(doc,fps)
 const voiceCachePasses=[voiceCache]
 if(path.basename(file)==='hitler-ep00-introduction.json'){
  const seconds=audio.length/48000
  if(shouldRetimePilot(seconds,naturalChatterbox)){
   for(const s of doc.scenes)s.speed=Math.max(.81,Math.min(1.12,s.speed*seconds/76))
-  ;({audio,srt,voiceCache}=narrate(doc,fps))
+  ;({audio,srt,voiceCache,drySpeech}=narrate(doc,fps))
   voiceCachePasses.push(voiceCache)
  }
  if(audio.length<60*48000||audio.length>90*48000){
@@ -74,12 +73,16 @@ for(const s of doc.scenes){
 }
 fs.writeFileSync(dest+'.plan.json',JSON.stringify(doc,null,2))
 fs.writeFileSync(dest+'.pcm',audio)
+if(drySpeech){
+ if(drySpeech.length!==audio.length)throw Error('Speech-only stem duration mismatch')
+ fs.writeFileSync(dest+'.speech.wav',speechWav(drySpeech))
+}else fs.rmSync(dest+'.speech.wav',{force:true})
 if(srt.trim())fs.writeFileSync(dest+'.srt',srt)
 else fs.rmSync(dest+'.srt',{force:true})
 const js=buildSync({entryPoints:['unified/frame.js'],bundle:true,write:false}).outputFiles[0].text
 const bundle=hash(js)
-const workers=Number(process.env.RENDER_WORKERS||1)
-if(!Number.isInteger(workers)||workers<1||workers>4)throw Error('RENDER_WORKERS must be 1–4; default 1 for low-spec hardware')
+const workers=workerCount(process.env.RENDER_WORKERS||'1')
+const memoryMonitor=monitorRss()
 const browser=await chromium.launch({executablePath:process.env.CHROME||'/usr/bin/chromium',args:['--enable-unsafe-swiftshader','--use-angle=swiftshader']})
 const clips=new Array(doc.scenes.length),sceneTimings=new Array(doc.scenes.length)
 const graphicsStarted=performance.now()
@@ -107,43 +110,14 @@ async function renderScene(s,index){
   const clip=cache+hash(JSON.stringify([bundle,input]))+'.mp4'
   clips[index]="file '"+path.basename(clip)+"'"
   if(fs.existsSync(clip)){sceneTimings[index]={index,frames:s.frames,cached:true,elapsedMs:performance.now()-started};return}
-  const page=await browser.newPage()
-  await page.addScriptTag({content:js})
-  await page.evaluate(input=>window.init(input),input)
-  const enc=spawn('ffmpeg',['-v','error','-y','-f','image2pipe','-framerate',String(fps),'-vcodec','mjpeg','-i','-','-c:v','libx264','-threads','2','-preset','veryfast','-pix_fmt','yuv420p',clip+'.tmp.mp4'],{stdio:['pipe','inherit','inherit']})
-  const closed=once(enc,'close')
-  const rig=s.rig?spawn(python,['unified/cartoon.py','frames'],{stdio:['pipe','pipe','inherit']}):null
-  const finished=rig&&once(rig,'close')
-  const frames=rig&&createInterface({input:rig.stdout})[Symbol.asyncIterator]()
-  const stage=stageSize(w,h)
-  let effectiveGraphics
-  if(rig)rig.stdin.end(JSON.stringify([s,stage.w,stage.h,fps]))
-  try{
-   for(let i=0;i<s.frames;i++){
-    const layer=frames?(await frames.next()).value:null
-    if(rig&&!layer)throw Error('Missing cartoon frame')
-    const jpeg=await page.evaluate(([i,layer])=>window.frame(i,layer),[i,layer])
-    if(!enc.stdin.write(Buffer.from(jpeg,'base64')))await once(enc.stdin,'drain')
-   }
-   if(finished&&(await finished)[0])throw Error('Cartoon worker failed')
-   if(s.stylized)effectiveGraphics=await page.evaluate(()=>window.graphicsStats?.())
-  }finally{if(rig&&rig.exitCode===null)rig.kill();enc.stdin.end();await page.close()}
-  if((await closed)[0])throw Error('Encoding failed')
-  fs.renameSync(clip+'.tmp.mp4',clip)
+  const effectiveGraphics=await renderSceneClip({browser,js,input,clip,python,index})
   sceneTimings[index]={index,frames:s.frames,cached:false,elapsedMs:performance.now()-started,effectiveGraphics}
   console.log('scene '+(index+1)+'/'+doc.scenes.length,s.environment,s.mode,s.frames)
 }
-let next=0,failure
+let graphicsPeakTreeRssKiB
 try{
- await Promise.all(Array.from({length:Math.min(workers,doc.scenes.length)},async()=>{
-  while(!failure){
-   const index=next++
-   if(index>=doc.scenes.length)return
-   try{await renderScene(doc.scenes[index],index)}catch(e){failure=e;return}
-  }
- }))
- if(failure)throw failure
-}finally{await browser.close()}
+ await runSceneQueue(doc.scenes.length,workers,index=>renderScene(doc.scenes[index],index))
+}finally{await browser.close();graphicsPeakTreeRssKiB=memoryMonitor.stop()}
 const graphicsMs=performance.now()-graphicsStarted,encodeStarted=performance.now()
 const list=cache+hash(JSON.stringify(clips))+'.txt'
 fs.writeFileSync(list,clips.join('\n'))
@@ -155,7 +129,7 @@ if(!['audio','video'].every(type=>streams.some(st=>st.codec_type===type&&Math.ab
 if(!streams.some(st=>st.codec_type==='video'&&st.width===w&&st.height===h))throw Error('Video dimensions mismatch')
 let peak=0,fullScaleSamples=0
 for(let i=0;i<audio.length;i+=2){const sample=Math.abs(audio.readInt16LE(i));peak=Math.max(peak,sample);if(sample>=32767)fullScaleSamples++}
-const timing={scope:'renderer process only; workflow setup and WhisperX excluded',durationSeconds:audio.length/48000,workers,voiceCachePasses,narrationMs,graphicsMs,encodeAndVerifyMs:performance.now()-encodeStarted,totalMs:performance.now()-runStarted,renderedFrames:sceneTimings.filter(x=>!x.cached).reduce((n,x)=>n+x.frames,0),cachedFrames:sceneTimings.filter(x=>x.cached).reduce((n,x)=>n+x.frames,0),scenes:sceneTimings}
+const timing={scope:'renderer process only; workflow setup and WhisperX excluded',durationSeconds:audio.length/48000,workers,voiceCachePasses,narrationMs,graphicsMs,graphicsPeakTreeRssKiB,encodeAndVerifyMs:performance.now()-encodeStarted,totalMs:performance.now()-runStarted,renderedFrames:sceneTimings.filter(x=>!x.cached).reduce((n,x)=>n+x.frames,0),cachedFrames:sceneTimings.filter(x=>x.cached).reduce((n,x)=>n+x.frames,0),scenes:sceneTimings}
 console.log('productionTiming',JSON.stringify(timing))
 const pcmQA={peakDbFS:20*Math.log10(Math.max(1,peak)/32768),fullScaleSamples,clipReview:fullScaleSamples>0}
 console.log(mp4,streams,pcmQA)

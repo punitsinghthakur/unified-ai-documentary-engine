@@ -42,3 +42,28 @@ class AuditTest(unittest.TestCase):
             self.assertIs(vad.get_speech_timestamps, timestamps)
             self.assertEqual(vad.chunk_size, 30)
             load.assert_called_once_with(onnx=False)
+
+    def test_independent_line_diagnostics_prioritizes_missing_and_preserves_global(self):
+        import numpy as np
+        from whisperx_audit import line_diagnostics
+        plan={"scenes":[{"startSeconds":0,"lines":[{"start":0,"end":1,"text":"गौरी रुको","voice":"mithi:charvi"},{"start":1,"end":2,"text":"अर्जुन आओ","voice":"chatterbox:documentary"}]}]}
+        global_result={"lines":[{"review":True,"recognized":"गौरी","wordErrorRate":.5},{"review":True,"recognized":"","wordErrorRate":1.0}]}
+        decoder=Mock()
+        decoder.transcribe.side_effect=[([SimpleNamespace(text="अर्जुन आओ")],None),([SimpleNamespace(text="अर्जुन आओ")],None)]
+        audio=np.full(32000,.1,dtype=np.float32)
+        result=line_diagnostics(plan,global_result,audio,audio,decoder,1)
+        self.assertEqual(result["checkedCount"],1)
+        self.assertEqual(result["uncheckedIndices"],[0])
+        self.assertEqual(result["lines"][0]["index"],1)
+        self.assertEqual(result["lines"][0]["hint"],"global-context-or-vad-review")
+        self.assertTrue(result["lines"][0]["requiresListening"])
+        self.assertEqual(global_result["lines"][1]["wordErrorRate"],1.0)
+        self.assertFalse(decoder.transcribe.call_args.kwargs["vad_filter"])
+        self.assertFalse(decoder.transcribe.call_args.kwargs["condition_on_previous_text"])
+        self.assertEqual(len(decoder.transcribe.call_args.args[0]),22400)
+
+    def test_independent_diagnostics_reject_misaligned_stem(self):
+        import numpy as np
+        from whisperx_audit import line_diagnostics
+        with self.assertRaisesRegex(ValueError,"duration mismatch"):
+            line_diagnostics({}, {}, np.zeros(32000),np.zeros(16000),Mock(),1)

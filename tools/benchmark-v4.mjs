@@ -14,6 +14,7 @@ import {readRegisteredModels} from '../unified/model-assets.mjs'
 import {parse} from '../unified/story.mjs'
 import {resolveAtmosphere} from '../unified/atmosphere-config.mjs'
 import {resolveGraphics} from '../unified/environment-kit.mjs'
+import {processTreeRssKiB as rss} from '../unified/scene-workers.mjs'
 
 const fixture=process.env.BENCH_STORY||'village'
 if(!['village','riverside','weather','air','budget'].includes(fixture))throw Error('Invalid benchmark fixture')
@@ -32,18 +33,6 @@ fs.mkdirSync(root,{recursive:true})
 const bundle=buildSync({entryPoints:['unified/frame.js'],bundle:true,write:false}).outputFiles[0].text
 const hash=x=>createHash('sha256').update(x).digest('hex')
 const median=xs=>{const a=[...xs].sort((x,y)=>x-y);return (a[Math.floor((a.length-1)/2)]+a[Math.ceil((a.length-1)/2)])/2}
-const rss=()=>{
- // Sum RSS for this Node process tree, including Chromium & FFmpeg children.
- // Shared pages can be counted twice; samples are approximate, not cgroup peaks.
- const all=[]
- try{for(const p of fs.readdirSync('/proc').filter(s=>/^\d+$/.test(s)))try{
-  const status=fs.readFileSync('/proc/'+p+'/status','utf8')
-  all.push({pid:Number(p),ppid:Number(status.match(/^PPid:\s+(\d+)/m)?.[1]),kb:Number(status.match(/^VmRSS:\s+(\d+)/m)?.[1]??0)})
- }catch{}}catch{return null}
- const ids=new Set([process.pid]);let change=true
- while(change){const n=ids.size;for(const p of all)if(ids.has(p.ppid))ids.add(p.pid);change=ids.size!==n}
- return all.filter(p=>ids.has(p.pid)).reduce((n,p)=>n+p.kb,0)
-}
 const results=[]
 for(const profile of profiles)for(const variant of variants){
  const label=variant==='original'?profile:profile+'-'+variant

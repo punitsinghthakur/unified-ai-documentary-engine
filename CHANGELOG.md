@@ -80,3 +80,9 @@ Recovered the mine engine by three-way comparison. Integrated native cartoon fra
 - Matched silent Full HD SwiftShader local 24-frame proof: 780.3ms full vs 447.3ms scoped median; all three variants decode. New 4B.3 narrated story differs only in IBL scope and metadata.
 - Optional exact persistent raw WAV cache between workflow runs; atomic validated voice publications, unchanged engines/profiles/pacing/balancing, cache counts in timing QA. Actual reuse across runs still needs CI evidence; cached takes still require WhisperX and listening review.
 - Added five tests and Full HD A/B benchmark CI with previous compatibility paths preserved. 146/147 local Node tests (old missing model fixture), 40/40 focused; see docs/V2-DEV4B3-PERFORMANCE.md. No paid API, GPU dependency or main modification.
+
+## V2.0.0-dev.4b.4 — bounded CPU concurrency and Hindi QA (development checkpoint)
+- Dev.4B.3 run 53174073134 verified success: 147/147 tests, 33.17s Full HD, graphics 413.85s (previous 955.39s).
+- Shared production scene-clip/scheduler, sampled child process RSS, explicit worker input and guarded auto recommendation. Local 48-frame Full HD matched test: 29.24s serial vs 24.32s dual, all decoded pixels identical.
+- Speech-only WAV and independent VAD-free ASR for bounded flagged lines; keep original global metrics and actual voice/quality. Cold 2/4 thread Chatterbox experiment pending CI; no automatic voice change. Exact story speech cache identity preserved.
+- 4 Node and 2 QA tests added, old paths preserved. CI proof pending; no main change. See docs/V2-DEV4B4-CPU-QA.md.
