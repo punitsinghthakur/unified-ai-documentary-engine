@@ -1,0 +1,62 @@
+name: WhisperX Hindi audio QA
+on:
+  push:
+    branches: ['feature/whisperx-hindi-qa']
+    paths: ['qa/**', '.github/workflows/whisperx-audit.yml']
+  workflow_dispatch:
+    inputs:
+      source_run:
+        description: Successful Unified CPU studio run ID
+        required: true
+        default: '53128712093'
+      video_stem:
+        description: Artifact MP4 and plan filename without extension
+        required: true
+        default: 'raktvan-ep01-portrait'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      SOURCE_RUN: ${{ inputs.source_run || '53128712093' }}
+      STEM: ${{ inputs.video_stem || 'raktvan-ep01-portrait' }}
+      OMP_NUM_THREADS: 4
+      HF_HUB_DISABLE_TELEMETRY: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Validate input and review logic
+        run: |
+          [[ "$SOURCE_RUN" =~ ^[0-9]+$ && "$STEM" =~ ^[A-Za-z0-9_-]+$ ]]
+          python -m unittest discover -s qa -p 'test_*.py'
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ env.SOURCE_RUN }}
+          name: studio
+          path: source
+      - name: Install pinned CPU audio analysis tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+          python -m pip install --no-cache-dir torch==2.8.0 torchaudio==2.8.0 torchvision==0.23.0 --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install --no-cache-dir whisperx==3.8.6
+      - name: Audit actual Hindi soundtrack against render plan
+        run: |
+          video="source/$STEM.mp4"
+          plan="source/$STEM.plan.json"
+          test -s "$video" && test -s "$plan"
+          python qa/whisperx_audit.py --video "$video" --plan "$plan" --out audit/whisperx-hindi.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: whisperx-hindi-qa
+          path: audit/
+          if-no-files-found: warn

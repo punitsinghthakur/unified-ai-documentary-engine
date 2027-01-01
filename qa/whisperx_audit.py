@@ -1,0 +1,81 @@
+"""Optional CPU-only WhisperX QA for a finished Unified Engine video.
+No subtitles are created, no private audio is sent to remote inference, no diarization.
+"""
+import argparse
+import json
+import math
+import re
+import unicodedata
+from pathlib import Path
+
+def words(text):
+    text = unicodedata.normalize("NFKC", text).casefold()
+    return "".join(c if unicodedata.category(c)[0] in "LMN" else " " for c in text).split()
+
+def edit_distance(a, b):
+    row = list(range(len(b) + 1))
+    for i, x in enumerate(a, 1):
+        next_row = [i]
+        for j, y in enumerate(b, 1):
+            next_row.append(min(next_row[-1] + 1, row[j] + 1, row[j-1] + (x != y)))
+        row = next_row
+    return row[-1]
+
+def expected_lines(plan):
+    result = []
+    for scene in plan["scenes"]:
+        start = scene["startSeconds"]
+        for line in scene["lines"]:
+            result.append({"start": start + line["start"], "end": start + line["end"],
+                           "speaker": line.get("speaker") or "narrator", "text": line["text"],
+                           "audioLevel": line.get("audioLevel")})
+    if not result:
+        raise ValueError("No expected script")
+    return result
+
+def report(plan, recognized_segments, aligned):
+    expected = expected_lines(plan)
+    actual = " ".join(x["text"] for x in recognized_segments)
+    reference = " ".join(x["text"] for x in expected)
+    a, b = words(reference), words(actual)
+    all_words = aligned.get("word_segments", [])
+    timed = [w for w in all_words if all(isinstance(w.get(k), (int,float)) and math.isfinite(w[k]) for k in ("start","end"))]
+    details = []
+    for line in expected:
+        heard = " ".join(w["word"] for w in timed if line["start"] <= (w["start"]+w["end"])/2 < line["end"])
+        ref_tokens = words(line["text"])
+        score = edit_distance(ref_tokens, words(heard)) / max(1,len(ref_tokens))
+        details.append({**line,"recognized":heard,"wordErrorRate":round(score,3),"review":not heard or score>.30})
+    return {"language":"hi","reference":reference,"transcript":actual,"wordErrorRate":round(edit_distance(a,b)/max(1,len(a)),3),
+            "characterErrorRate":round(edit_distance(list("".join(a)),list("".join(b)))/max(1,len("".join(a))),3),
+            "timedWordCount":len(timed),"alignedWordCount":len(all_words),"lines":details,
+            "wordTimestamps":timed,
+            "notes":"ASR estimates only; punctuation ignored, numeric spellings and Hindi variants may raise WER. Speaker labels come from the render plan, not diarization. Flagged lines require listening; no captions are produced."}
+
+def main():
+    p = argparse.ArgumentParser()
+    p.add_argument("--video",type=Path,required=True)
+    p.add_argument("--plan",type=Path,required=True)
+    p.add_argument("--out",type=Path,required=True)
+    args = p.parse_args()
+    if not args.video.is_file() or not args.plan.is_file(): raise SystemExit("Missing video or matching plan")
+    plan=json.loads(args.plan.read_text(encoding="utf-8"))
+    import torch
+    import whisperx
+    torch.set_num_threads(4)
+    audio=whisperx.load_audio(str(args.video))
+    asr=whisperx.load_model("small","cpu",compute_type="int8",language="hi",vad_method="silero",threads=4)
+    result=asr.transcribe(audio,batch_size=4)
+    del asr
+    import gc
+    gc.collect()
+    align_model,metadata=whisperx.load_align_model(language_code="hi",device="cpu")
+    aligned=whisperx.align(result["segments"],align_model,metadata,audio,"cpu",return_char_alignments=False)
+    output=report(plan,result["segments"],aligned)
+    args.out.parent.mkdir(parents=True,exist_ok=True)
+    args.out.write_text(json.dumps(output,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+    print("Hindi audio review:",json.dumps({k:output[k] for k in ("wordErrorRate","characterErrorRate","timedWordCount","alignedWordCount")}))
+    print("Lines for listening:",sum(l["review"] for l in output["lines"]),"of",len(output["lines"]))
+
+if __name__=="__main__":
+    main()
