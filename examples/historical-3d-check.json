@@ -1,0 +1,6 @@
+{
+  "meta":{"kind":"documentary","title":"3D परीक्षण","review":"pending","sources":[{"title":"USHMM • Government","url":"https://encyclopedia.ushmm.org/content/en/article/the-enabling-act"}]},
+  "config":{"animationMode":"3d","quality":"low"},
+  "voice":"mithi:satvik",
+  "scenes":[{"environment":"historical","history":{"set":"chamber","year":1933,"source":0},"chapter":"संसद / सांकेतिक कक्ष","text":"आखिर कौन था यह व्यक्ति?"}]
+}

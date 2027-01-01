@@ -1,7 +1,7 @@
 name: Unified CPU studio
 on:
   push:
-    paths: ['render-batch.txt', 'inbox/*.txt', 'inbox/*.json', 'unified/**', 'tests/**', '.github/workflows/unified.yml']
+    paths: ['historical/*.json', 'render-batch.txt', 'inbox/*.txt', 'inbox/*.json', 'unified/**', 'tests/**', '.github/workflows/unified.yml']
   workflow_dispatch:
     inputs:
       task:
@@ -9,7 +9,7 @@ on:
         options: [render, compare, draft, approve, regression]
         default: render
       story:
-        default: inbox/kargil.json
+        default: inbox/hitler-ep00-introduction.json
       quality:
         type: choice
         options: [preview, full]
@@ -51,7 +51,7 @@ jobs:
       - uses: actions/cache@v4
         with:
           path: models
-          key: models-${{ runner.os }}-${{ env.TASK }}-${{ hashFiles('unified/checksums.json') }}
+          key: models-${{ runner.os }}-${{ env.TASK }}-${{ hashFiles('unified/checksums.json', 'historical/archive.json') }}
       - name: Regression gates
         run: |
           npm ci --no-audit
@@ -111,6 +111,8 @@ jobs:
           for story in "${files[@]}"; do
             [[ "$story" =~ ^(inbox|examples|stories)/[A-Za-z0-9_-]+\.(txt|json)$ && ! -L "$story" ]]
             if grep -q "\"bg_" "$story" && [[ ! -d .refs/cartoon ]]; then python unified/setup.py cartoon; fi
+            if grep -q '"historical"' "$story"; then python unified/setup.py maps; fi
+            if grep -q '"archive"' "$story"; then python unified/archive.py; fi
             node unified/render.mjs "$story" "$QUALITY"
             test -s "out/$(basename "${story%.*}").mp4"
           done

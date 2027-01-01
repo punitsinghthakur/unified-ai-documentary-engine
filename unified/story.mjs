@@ -1,3 +1,4 @@
+import {historicalScene} from './history.mjs'
 import {configFor,modeFor} from '../scripts/config.mjs'
 import {createHash} from 'node:crypto'
 export const hash=data=>createHash('sha256').update(data).digest('hex')
@@ -13,8 +14,11 @@ export function parse(raw,json=true){
  if(doc.voiceMode&&!Object.hasOwn(legacy,doc.voiceMode))throw Error('Use legacy npm run render for this voice mode')
  const cast=new Map(),requests=new Map()
  const scenes=doc.scenes.map(s=>{
+  if(Object.hasOwn(s,'archiveMeta'))throw Error('archiveMeta is renderer-owned; use history.archive')
   const mode=modeFor(doc,s),environment=s.environment??(s.location==='mountain_valley'?'mountain_valley':'highlands')
-  if(!['highlands','mountain_valley','industrial_city','coal_mine'].includes(environment))throw Error('Unsupported environment')
+  if(!['highlands','mountain_valley','industrial_city','coal_mine','historical'].includes(environment))throw Error('Unsupported environment')
+  if(environment==='historical')s=historicalScene(doc,s,mode)
+  else if(s.history)throw Error('Historical set needs historical environment')
   if(environment==='coal_mine'&&mode!=='2d')throw Error('Mine requires 2d')
   if(mode==='3d'&&(s.actors?.length||s.background||s.map||s.prop))throw Error('2D elements in strict 3d')
   const lines=(s.speech??s.narration?.lines??[s.text??s.caption]).map(entry=>{

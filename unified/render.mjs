@@ -1,3 +1,4 @@
+import {borders,approvedPlate,archivePhoto} from './history.mjs'
 import fs from 'node:fs'
 import path from 'node:path'
 import {chromium} from 'playwright-core'
@@ -29,16 +30,35 @@ if(doc.requests.length){
  for(const request of doc.requests)fs.writeFileSync('out/requests/'+hash(JSON.stringify(request))+'.json',JSON.stringify(request,null,2))
  if(!fs.existsSync('approved'))throw Error('Review out/requests and approve backgrounds before rendering')
 }
-const {audio,srt}=narrate(doc,fps)
+let {audio,srt}=narrate(doc,fps)
+if(path.basename(file)==='hitler-ep00-introduction.json'){
+ const seconds=audio.length/48000
+ if(seconds<60||seconds>90){
+  for(const s of doc.scenes)s.speed=Math.max(.81,Math.min(1.12,s.speed*seconds/76))
+  ;({audio,srt}=narrate(doc,fps))
+ }
+ if(audio.length<60*48000||audio.length>90*48000)throw Error('Pilot outside review duration. Revise pauses without cutting words.')
+}
+let elapsed=0
+for(const s of doc.scenes){
+ s.startSeconds=elapsed
+ elapsed+=s.frames/fps
+ if(s.history?.plate)s.history.plateUsed=!!approvedPlate(s.history.plate)
+ if(s.history?.archive)s.archiveMeta=archivePhoto(s.history.archive).meta
+}
+fs.writeFileSync(dest+'.plan.json',JSON.stringify(doc,null,2))
 fs.writeFileSync(dest+'.pcm',audio)
 fs.writeFileSync(dest+'.srt',srt)
 const js=buildSync({entryPoints:['unified/frame.js'],bundle:true,write:false}).outputFiles[0].text
 const bundle=hash(js)
+const workers=Number(process.env.RENDER_WORKERS||1)
+if(!Number.isInteger(workers)||workers<1||workers>4)throw Error('RENDER_WORKERS must be 1–4; default 1 for low-spec hardware')
 const browser=await chromium.launch({executablePath:process.env.CHROME||'/usr/bin/chromium',args:['--enable-unsafe-swiftshader','--use-angle=swiftshader']})
-const clips=[]
-try{
- for(const s of doc.scenes){
-  let bg
+const clips=new Array(doc.scenes.length)
+async function renderScene(s,index){
+  let bg=s.history?.plate?approvedPlate(s.history.plate):undefined
+  if(s.history?.archive){const a=archivePhoto(s.history.archive);bg=a.bg;s.archiveMeta=a.meta}
+  if(s.history?.set==='atlas')s.regions=borders(s.history.year)
   if(s.background){
    for(const f of fs.readdirSync('approved').filter(x=>/^[a-f0-9]{64}\.json$/.test(x))){
     const info=JSON.parse(fs.readFileSync('approved/'+f))
@@ -49,10 +69,15 @@ try{
    }
    if(!bg)throw Error('Background needs approval')
   }
+  if(s.history?.set==='portrait1938'){
+   const photo=fs.readFileSync('historical/portrait.jpg')
+   if(hash(photo)!=='8c37e9b8db5d2499216e131ffac6034123d68a26d224ce60a144be2ef86c2ed0')throw Error('Archive photograph mismatch')
+   bg='data:image/jpeg;base64,'+photo.toString('base64')
+  }
   const input={s,w,h,fps,meta:doc.meta,bg}
   const clip=cache+hash(JSON.stringify([bundle,input]))+'.mp4'
-  clips.push("file '"+path.basename(clip)+"'")
-  if(fs.existsSync(clip))continue
+  clips[index]="file '"+path.basename(clip)+"'"
+  if(fs.existsSync(clip))return
   const page=await browser.newPage()
   await page.addScriptTag({content:js})
   await page.evaluate(input=>window.init(input),input)
@@ -73,8 +98,18 @@ try{
   }finally{if(rig&&rig.exitCode===null)rig.kill();enc.stdin.end();await page.close()}
   if((await closed)[0])throw Error('Encoding failed')
   fs.renameSync(clip+'.tmp.mp4',clip)
-  console.log(s.environment,s.mode,s.frames)
- }
+  console.log('scene '+(index+1)+'/'+doc.scenes.length,s.environment,s.mode,s.frames)
+}
+let next=0,failure
+try{
+ await Promise.all(Array.from({length:Math.min(workers,doc.scenes.length)},async()=>{
+  while(!failure){
+   const index=next++
+   if(index>=doc.scenes.length)return
+   try{await renderScene(doc.scenes[index],index)}catch(e){failure=e;return}
+  }
+ }))
+ if(failure)throw failure
 }finally{await browser.close()}
 const list=cache+hash(JSON.stringify(clips))+'.txt'
 fs.writeFileSync(list,clips.join('\n'))

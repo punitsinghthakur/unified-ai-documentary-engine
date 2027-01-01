@@ -1,0 +1,1410 @@
+{
+  "meta": {
+    "title": "हिटलर — आतंक का इतिहास | Episode 00",
+    "kind": "documentary",
+    "review": "pilot-approved; full-episode review pending",
+    "sources": [
+      {
+        "title": "UNHCR • The State of the World’s Refugees, chapter 1",
+        "url": "https://www.unhcr.org/sites/default/files/legacy-pdf/3ebf9ba80.pdf"
+      },
+      {
+        "title": "USHMM • Children",
+        "url": "https://encyclopedia.ushmm.org/content/en/article/hidden-children-hardships"
+      },
+      {
+        "title": "USHMM • War",
+        "url": "https://encyclopedia.ushmm.org/content/en/article/world-war-ii-in-europe"
+      },
+      {
+        "title": "USHMM • Hitler",
+        "url": "https://encyclopedia.ushmm.org/content/en/article/adolf-hitler"
+      },
+      {
+        "title": "USHMM • Holocaust",
+        "url": "https://encyclopedia.ushmm.org/content/en/article/introduction-to-the-holocaust"
+      },
+      {
+        "title": "USHMM • Early years",
+        "url": "https://encyclopedia.ushmm.org/content/en/article/adolf-hitler-early-years-1889-1921"
+      },
+      {
+        "title": "Bundesarchiv Bild 183-H1216-0500-002 • Heinrich Hoffmann, 1938",
+        "url": "https://commons.wikimedia.org/wiki/File:Bundesarchiv_Bild_183-H1216-0500-002,_Adolf_Hitler.jpg"
+      },
+      {
+        "title": "USHMM • Hitler Comes to Power",
+        "url": "https://encyclopedia.ushmm.org/content/en/article/hitler-comes-to-power"
+      },
+      {
+        "title": "USHMM • Nazi Terror Begins",
+        "url": "https://encyclopedia.ushmm.org/content/en/article/nazi-terror-begins"
+      },
+      {
+        "title": "USHMM • International Military Tribunal at Nuremberg",
+        "url": "https://encyclopedia.ushmm.org/content/en/article/international-military-tribunal-at-nuremberg"
+      },
+      {
+        "title": "USHMM • Defeat of Nazi Germany, 1942–1945",
+        "url": "https://encyclopedia.ushmm.org/content/en/map/defeat-of-nazi-germany-1942-1945"
+      }
+    ]
+  },
+  "voice": "mithi:satvik",
+  "config": {
+    "animationMode": "hybrid",
+    "quality": "low"
+  },
+  "scenes": [
+    {
+      "environment": "historical",
+      "history": {
+        "set": "portrait1938",
+        "year": 1938,
+        "source": 6
+      },
+      "chapter": "अभिलेखीय तस्वीर  /  1938",
+      "speed": 0.84,
+      "animationMode": "2d",
+      "speech": [
+        {
+          "text": "एडॉल्फ हिटलर।"
+        },
+        {
+          "text": "कौन था यह व्यक्ति?"
+        }
+      ]
+    },
+    {
+      "environment": "historical",
+      "history": {
+        "set": "ruins",
+        "year": 1945,
+        "source": 0,
+        "archive": "berlin-street-1945"
+      },
+      "chapter": "विनाश की तस्वीर",
+      "text": "साल उन्नीस सौ पैंतालीस।",
+      "speed": 0.88,
+      "animationMode": "2d",
+      "camera": "push",
+      "weather": "clear"
+    },
+    {
+      "environment": "historical",
+      "history": {
+        "set": "ruins",
+        "year": 1945,
+        "source": 0,
+        "archive": "berlin-arcade-1945"
+      },
+      "chapter": "युद्ध के बाद का यूरोप",
+      "text": "यूरोप के कई शहर मलबे में बदल चुके थे।",
+      "speed": 0.88,
+      "animationMode": "2d",
+      "camera": "pan",
+      "weather": "clear"
+    },
+    {
+      "environment": "historical",
+      "history": {
+        "set": "street",
+        "year": 1930,
+        "source": 0,
+        "archive": "berlin-station-1930"
+      },
+      "chapter": "युद्ध से पहले",
+      "text": "जिन सड़कों पर कभी जिंदगी दौड़ती थी,",
+      "speed": 0.88,
+      "animationMode": "2d",
+      "camera": "push",
+      "weather": "clear"
+    },
+    {
+      "environment": "historical",
+      "history": {
+        "set": "ruins",
+        "year": 1945,
+        "source": 0,
+        "archive": "berlin-street-1945"
+      },
+      "chapter": "युद्ध के बाद की सड़कें",
+      "text": "वहां अब तबाही के निशान दिखाई दे रहे थे।",
+      "speed": 0.88,
+      "animationMode": "2d",
+      "camera": "push",
+      "weather": "clear"
+    },
+    {
+      "environment": "historical",
+      "history": {
+        "set": "ruins",
+        "year": 1945,
+        "source": 0,
+        "archive": "weimar-refugees-1945"
+      },
+      "chapter": "विस्थापन",
+      "text": "लाखों परिवार अपने घरों से बेघर हो चुके थे।",
+      "speed": 0.88,
+      "animationMode": "2d",
+      "camera": "pan",
+      "weather": "clear"
+    },
+    {
+      "environment": "historical",
+      "history": {
+        "set": "memory",
+        "year": 1945,
+        "source": 1
+      },
+      "chapter": "बिछड़े परिवार",
+      "text": "न जाने कितने बच्चे अपने माता-पिता से बिछड़ चुके थे।",
+      "speed": 0.88,
+      "animationMode": "hybrid",
+      "camera": "push",
+      "weather": "clear"
+    },
+    {
+      "environment": "historical",
+      "history": {
+        "set": "timeline",
+        "year": 1945,
+        "source": 2
+      },
+      "chapter": "युद्ध के वर्ष",
+      "text": "मानव इतिहास के सबसे विनाशकारी युद्धों में से एक अपने अंतिम दौर में था।",
+      "speed": 0.88,
+      "animationMode": "2d",
+      "camera": "pan",
+      "weather": "clear"
+    },
+    {
+      "environment": "historical",
+      "history": {
+        "set": "atlas",
+        "year": 1930,
+        "source": 2
+      },
+      "chapter": "मध्य यूरोप",
+      "text": "इस विनाश के पीछे कई राजनीतिक और ऐतिहासिक कारण थे।",
+      "speed": 0.88,
+      "animationMode": "2d",
+      "camera": "push",
+      "weather": "clear"
+    },
+    {
+      "environment": "historical",
+      "history": {
+        "set": "government",
+        "year": 1933,
+        "source": 3,
+        "archive": "reichstag-1932"
+      },
+      "chapter": "सत्ता की ओर बढ़ता जर्मनी",
+      "speed": 0.88,
+      "animationMode": "2d",
+      "camera": "pan",
+      "weather": "clear",
+      "speech": [
+        {
+          "text": "लेकिन यूरोप में इस युद्ध को शुरू करने"
+        },
+        {
+          "text": "और मानवता के विरुद्ध भयानक अपराधों के लिए जिम्मेदार शासन के केंद्र में था एक व्यक्ति।"
+        }
+      ]
+    },
+    {
+      "environment": "historical",
+      "history": {
+        "set": "document",
+        "year": 1933,
+        "source": 3
+      },
+      "chapter": "चांसलर की नियुक्ति  /  1933",
+      "text": "एडोल्फ हिटलर।",
+      "speed": 0.88,
+      "animationMode": "2d",
+      "camera": "push",
+      "weather": "clear"
+    },
+    {
+      "environment": "historical",
+      "history": {
+        "set": "street",
+        "year": 1889,
+        "source": 5,
+        "archive": "braunau-postcard-1910"
+      },
+      "chapter": "जन्म का कालखंड",
+      "text": "आखिर कौन था यह व्यक्ति?",
+      "speed": 0.88,
+      "animationMode": "2d",
+      "camera": "pan",
+      "weather": "clear"
+    },
+    {
+      "environment": "historical",
+      "history": {
+        "set": "chamber",
+        "year": 1933,
+        "source": 3,
+        "archive": "reichstag-chamber-1932"
+      },
+      "chapter": "लोकतंत्र का संकट",
+      "text": "कैसे एक साधारण परिवार में जन्मा इंसान जर्मनी का तानाशाह बन गया?",
+      "speed": 0.88,
+      "animationMode": "2d",
+      "camera": "push",
+      "weather": "clear"
+    },
+    {
+      "environment": "historical",
+      "history": {
+        "set": "newspaper",
+        "year": 1935,
+        "source": 4
+      },
+      "chapter": "प्रचार और नफ़रत  /  1935",
+      "speed": 0.88,
+      "animationMode": "2d",
+      "camera": "pan",
+      "weather": "clear",
+      "speech": [
+        {
+          "text": "कैसे उसके शासन ने इंसानों के बीच नफरत की ऐसी दीवार खड़ी कर दी,"
+        },
+        {
+          "text": "जिसने पूरी दुनिया का इतिहास बदल दिया?"
+        }
+      ]
+    },
+    {
+      "environment": "historical",
+      "history": {
+        "set": "memory",
+        "year": 1945,
+        "source": 4
+      },
+      "chapter": "स्मृति",
+      "text": "यह कहानी सिर्फ एक तानाशाह की नहीं है।",
+      "speed": 0.88,
+      "animationMode": "hybrid",
+      "camera": "push",
+      "weather": "clear"
+    },
+    {
+      "environment": "historical",
+      "history": {
+        "set": "radio",
+        "year": 1939,
+        "source": 4
+      },
+      "chapter": "हिटलर — आतंक का इतिहास",
+      "text": "यह कहानी है सत्ता, प्रचार, नफरत और विनाश की।",
+      "speed": 0.88,
+      "animationMode": "2d",
+      "camera": "pan",
+      "weather": "clear"
+    },
+    {
+      "environment": "historical",
+      "history": {
+        "set": "timeline",
+        "year": 1889,
+        "source": 5
+      },
+      "chapter": "एक साधारण शुरुआत",
+      "speed": 0.88,
+      "animationMode": "2d",
+      "camera": "push",
+      "weather": "clear",
+      "text": "बीस अप्रैल, अठारह सौ नवासी।"
+    },
+    {
+      "environment": "historical",
+      "history": {
+        "set": "street",
+        "year": 1889,
+        "source": 5,
+        "archive": "braunau-postcard-1910"
+      },
+      "chapter": "जन्म का शहर",
+      "speed": 0.88,
+      "animationMode": "2d",
+      "camera": "pan",
+      "weather": "clear",
+      "text": "ऑस्ट्रिया के ब्राउनाऊ नामक शहर में एडोल्फ हिटलर का जन्म हुआ।"
+    },
+    {
+      "environment": "historical",
+      "history": {
+        "set": "street",
+        "year": 1907,
+        "source": 5,
+        "archive": "vienna-postcard-1908"
+      },
+      "chapter": "वियना की कला अकादमी",
+      "speed": 0.88,
+      "animationMode": "2d",
+      "camera": "push",
+      "weather": "clear",
+      "text": "युवावस्था में वह चित्रकार बनना चाहता था।"
+    },
+    {
+      "environment": "historical",
+      "history": {
+        "set": "government",
+        "year": 1908,
+        "source": 5,
+        "archive": "vienna-art-academy-1902"
+      },
+      "chapter": "वियना की कला अकादमी",
+      "speed": 0.88,
+      "animationMode": "2d",
+      "camera": "pan",
+      "weather": "clear",
+      "text": "लेकिन वियना की कला अकादमी में प्रवेश पाने की उसकी कोशिशें असफल रहीं।"
+    },
+    {
+      "environment": "historical",
+      "history": {
+        "set": "street",
+        "year": 1909,
+        "source": 5,
+        "archive": "vienna-postcard-1908"
+      },
+      "chapter": "आर्थिक संघर्ष",
+      "speed": 0.88,
+      "animationMode": "2d",
+      "camera": "pan",
+      "weather": "clear",
+      "text": "इसके बाद उसने आर्थिक कठिनाइयों का सामना किया।"
+    },
+    {
+      "environment": "historical",
+      "history": {
+        "set": "timeline",
+        "year": 1910,
+        "source": 5
+      },
+      "chapter": "यूरोप की राजनीतिक पृष्ठभूमि",
+      "speed": 0.88,
+      "animationMode": "2d",
+      "camera": "push",
+      "weather": "clear",
+      "text": "उस समय यूरोप में राष्ट्रवाद, राजनीतिक संघर्ष और यहूदियों के खिलाफ भेदभाव पहले से मौजूद था।"
+    },
+    {
+      "environment": "historical",
+      "history": {
+        "set": "memory",
+        "year": 1910,
+        "source": 5
+      },
+      "chapter": "अपराधों का कोई औचित्य नहीं",
+      "speed": 0.88,
+      "animationMode": "2d",
+      "camera": "pan",
+      "weather": "clear",
+      "text": "लेकिन हिटलर की व्यक्तिगत असफलताएं उसके भविष्य के अपराधों का कारण या औचित्य नहीं थीं।"
+    },
+    {
+      "environment": "historical",
+      "history": {
+        "set": "atlas",
+        "year": 1914,
+        "source": 5
+      },
+      "chapter": "प्रथम विश्व युद्ध",
+      "speed": 0.88,
+      "animationMode": "2d",
+      "camera": "push",
+      "weather": "clear",
+      "text": "उन्नीस सौ चौदह में प्रथम विश्व युद्ध शुरू हुआ।"
+    },
+    {
+      "environment": "historical",
+      "history": {
+        "set": "street",
+        "year": 1914,
+        "source": 5,
+        "archive": "berlin-1914"
+      },
+      "chapter": "प्रथम विश्व युद्ध",
+      "speed": 0.88,
+      "animationMode": "2d",
+      "camera": "pan",
+      "weather": "clear",
+      "text": "हिटलर जर्मन सेना में शामिल हुआ।"
+    },
+    {
+      "environment": "historical",
+      "history": {
+        "set": "street",
+        "year": 1918,
+        "source": 5,
+        "archive": "berlin-1918"
+      },
+      "chapter": "युद्ध का अंत",
+      "speed": 0.88,
+      "animationMode": "2d",
+      "camera": "pan",
+      "weather": "clear",
+      "text": "चार साल बाद युद्ध समाप्त हुआ और जर्मनी को हार का सामना करना पड़ा।"
+    },
+    {
+      "environment": "historical",
+      "history": {
+        "set": "street",
+        "year": 1920,
+        "source": 5,
+        "archive": "inflation-1923"
+      },
+      "chapter": "युद्धोत्तर अर्थव्यवस्था",
+      "speed": 0.88,
+      "animationMode": "2d",
+      "camera": "push",
+      "weather": "clear",
+      "text": "युद्ध के बाद जर्मनी की राजनीतिक और आर्थिक परिस्थितियां बदल गईं।"
+    },
+    {
+      "environment": "historical",
+      "history": {
+        "set": "timeline",
+        "year": 1919,
+        "source": 5
+      },
+      "chapter": "राजनीति में प्रवेश",
+      "speed": 0.88,
+      "animationMode": "2d",
+      "camera": "pan",
+      "weather": "clear",
+      "text": "इन्हीं परिस्थितियों के बीच हिटलर ने राजनीति में प्रवेश किया।"
+    },
+    {
+      "environment": "historical",
+      "history": {
+        "set": "street",
+        "year": 1923,
+        "source": 7,
+        "archive": "inflation-1923"
+      },
+      "chapter": "सत्ता की सीढ़ियां",
+      "speed": 0.88,
+      "animationMode": "2d",
+      "camera": "push",
+      "weather": "clear",
+      "text": "उन्नीस सौ बीस के दशक में जर्मनी राजनीतिक अस्थिरता से गुजर रहा था।"
+    },
+    {
+      "environment": "historical",
+      "history": {
+        "set": "newspaper",
+        "year": 1923,
+        "source": 7
+      },
+      "chapter": "लोकतंत्र के विरुद्ध",
+      "speed": 0.88,
+      "animationMode": "2d",
+      "camera": "pan",
+      "weather": "clear",
+      "text": "हिटलर और उसकी नाजी पार्टी लोकतांत्रिक व्यवस्था के विरोधी थे।"
+    },
+    {
+      "environment": "historical",
+      "history": {
+        "set": "timeline",
+        "year": 1923,
+        "source": 7
+      },
+      "chapter": "असफल सत्ता प्रयास",
+      "speed": 0.88,
+      "animationMode": "2d",
+      "camera": "push",
+      "weather": "clear",
+      "text": "उन्नीस सौ तेईस में सत्ता हासिल करने का उनका प्रयास असफल हो गया।"
+    },
+    {
+      "environment": "historical",
+      "history": {
+        "set": "document",
+        "year": 1923,
+        "source": 7
+      },
+      "chapter": "असफल सत्ता प्रयास",
+      "speed": 0.88,
+      "animationMode": "2d",
+      "camera": "pan",
+      "weather": "clear",
+      "text": "हिटलर को गिरफ्तार किया गया और जेल भेज दिया गया।"
+    },
+    {
+      "environment": "historical",
+      "history": {
+        "set": "timeline",
+        "year": 1924,
+        "source": 7
+      },
+      "chapter": "राजनीति की ओर",
+      "speed": 0.88,
+      "animationMode": "2d",
+      "camera": "pan",
+      "weather": "clear",
+      "text": "लेकिन उसकी राजनीतिक यात्रा यहीं समाप्त नहीं हुई।"
+    },
+    {
+      "environment": "historical",
+      "history": {
+        "set": "street",
+        "year": 1929,
+        "source": 7,
+        "archive": "unemployed-1930"
+      },
+      "chapter": "महामंदी",
+      "speed": 0.88,
+      "animationMode": "2d",
+      "camera": "push",
+      "weather": "clear",
+      "text": "उन्नीस सौ उनतीस में दुनिया आर्थिक महामंदी की चपेट में आ गई।"
+    },
+    {
+      "environment": "historical",
+      "history": {
+        "set": "street",
+        "year": 1930,
+        "source": 7,
+        "archive": "soup-1930"
+      },
+      "chapter": "बेरोजगारी और अविश्वास",
+      "speed": 0.88,
+      "animationMode": "2d",
+      "camera": "pan",
+      "weather": "clear",
+      "text": "जर्मनी में बेरोजगारी बढ़ने लगी।"
+    },
+    {
+      "environment": "historical",
+      "history": {
+        "set": "street",
+        "year": 1930,
+        "source": 7,
+        "archive": "berlin-station-1930"
+      },
+      "chapter": "बेरोजगारी और अविश्वास",
+      "speed": 0.88,
+      "animationMode": "2d",
+      "camera": "push",
+      "weather": "clear",
+      "text": "लोगों का अपनी सरकार पर विश्वास कमजोर होने लगा।"
+    },
+    {
+      "environment": "historical",
+      "history": {
+        "set": "government",
+        "year": 1932,
+        "source": 7,
+        "archive": "voting-1932"
+      },
+      "chapter": "संकट का राजनीतिक इस्तेमाल",
+      "speed": 0.88,
+      "animationMode": "2d",
+      "camera": "push",
+      "weather": "clear",
+      "text": "नाजी पार्टी ने इस संकट का राजनीतिक फायदा उठाया।"
+    },
+    {
+      "environment": "historical",
+      "history": {
+        "set": "newspaper",
+        "year": 1932,
+        "source": 7
+      },
+      "chapter": "झूठा दोषारोपण",
+      "speed": 0.88,
+      "animationMode": "2d",
+      "camera": "pan",
+      "weather": "clear",
+      "text": "उसने जर्मनी की समस्याओं के लिए यहूदियों और अन्य समुदायों को झूठा जिम्मेदार ठहराया।"
+    },
+    {
+      "environment": "historical",
+      "history": {
+        "set": "election1932",
+        "year": 1932,
+        "source": 7
+      },
+      "chapter": "जुलाई 1932 का चुनाव",
+      "speed": 0.88,
+      "animationMode": "2d",
+      "camera": "push",
+      "weather": "clear",
+      "speech": [
+        {
+          "text": "उन्नीस सौ बत्तीस के जुलाई महीने में नाजी पार्टी को लगभग सैंतीस प्रतिशत वोट मिले।"
+        },
+        {
+          "text": "लेकिन उसे पूर्ण बहुमत नहीं मिला।"
+        }
+      ]
+    },
+    {
+      "environment": "historical",
+      "history": {
+        "set": "government",
+        "year": 1933,
+        "source": 7,
+        "archive": "hindenburg-hitler-1933"
+      },
+      "chapter": "चांसलर की नियुक्ति",
+      "speed": 0.88,
+      "animationMode": "2d",
+      "camera": "push",
+      "weather": "clear",
+      "speech": [
+        {
+          "text": "फिर भी राजनीतिक समझौतों के परिणामस्वरूप तीस जनवरी,"
+        },
+        {
+          "text": "उन्नीस सौ तैंतीस को राष्ट्रपति हिंडनबर्ग ने हिटलर को जर्मनी का चांसलर नियुक्त कर दिया।"
+        }
+      ]
+    },
+    {
+      "environment": "historical",
+      "history": {
+        "set": "government",
+        "year": 1933,
+        "source": 7,
+        "archive": "reichstag-1932"
+      },
+      "chapter": "एक भयावह अध्याय",
+      "speed": 0.88,
+      "animationMode": "2d",
+      "camera": "pan",
+      "weather": "clear",
+      "text": "अब जर्मनी के इतिहास का एक नया और भयावह अध्याय शुरू होने वाला था।"
+    },
+    {
+      "environment": "historical",
+      "history": {
+        "set": "chamber",
+        "year": 1933,
+        "source": 8,
+        "archive": "reichstag-chamber-1932"
+      },
+      "chapter": "जब लोकतंत्र खत्म हुआ",
+      "speed": 0.88,
+      "animationMode": "2d",
+      "camera": "push",
+      "weather": "clear",
+      "text": "हिटलर जब चांसलर बना, तब जर्मनी में लोकतांत्रिक संविधान मौजूद था।"
+    },
+    {
+      "environment": "historical",
+      "history": {
+        "set": "document",
+        "year": 1933,
+        "source": 8,
+        "archive": "rights-decree-1933"
+      },
+      "chapter": "नागरिक स्वतंत्रताओं का अंत",
+      "speed": 0.88,
+      "animationMode": "2d",
+      "camera": "pan",
+      "weather": "clear",
+      "text": "लेकिन बहुत जल्द नागरिक स्वतंत्रताओं पर प्रतिबंध लगाए गए।"
+    },
+    {
+      "environment": "historical",
+      "history": {
+        "set": "memory",
+        "year": 1933,
+        "source": 8
+      },
+      "chapter": "राजनीतिक दमन",
+      "speed": 0.88,
+      "animationMode": "2d",
+      "camera": "push",
+      "weather": "clear",
+      "text": "राजनीतिक विरोधियों को गिरफ्तार किया गया।"
+    },
+    {
+      "environment": "historical",
+      "history": {
+        "set": "document",
+        "year": 1933,
+        "source": 8
+      },
+      "chapter": "राजनीतिक दमन",
+      "speed": 0.88,
+      "animationMode": "2d",
+      "camera": "pan",
+      "weather": "clear",
+      "text": "स्वतंत्र संगठनों और विपक्षी दलों का दमन हुआ।"
+    },
+    {
+      "environment": "historical",
+      "history": {
+        "set": "document",
+        "year": 1933,
+        "source": 8,
+        "archive": "enabling-act-1933"
+      },
+      "chapter": "संसद की शक्ति का अंत",
+      "speed": 0.88,
+      "animationMode": "2d",
+      "camera": "pan",
+      "weather": "clear",
+      "text": "संसद की शक्तियां कमजोर कर दी गईं।"
+    },
+    {
+      "environment": "historical",
+      "history": {
+        "set": "timeline",
+        "year": 1934,
+        "source": 8
+      },
+      "chapter": "सत्ता का केंद्रीकरण",
+      "speed": 0.88,
+      "animationMode": "2d",
+      "camera": "push",
+      "weather": "clear",
+      "text": "उन्नीस सौ चौंतीस में राष्ट्रपति हिंडनबर्ग की मृत्यु के बाद हिटलर ने सत्ता अपने हाथों में केंद्रित कर ली।"
+    },
+    {
+      "environment": "historical",
+      "history": {
+        "set": "government",
+        "year": 1934,
+        "source": 8
+      },
+      "chapter": "तानाशाही",
+      "speed": 0.88,
+      "animationMode": "hybrid",
+      "camera": "pan",
+      "weather": "clear",
+      "text": "अब जर्मनी एक तानाशाही बन चुका था।"
+    },
+    {
+      "environment": "historical",
+      "history": {
+        "set": "radio",
+        "year": 1938,
+        "source": 8,
+        "archive": "radio-distribution"
+      },
+      "chapter": "सरकारी प्रचार",
+      "speed": 0.88,
+      "animationMode": "2d",
+      "camera": "push",
+      "weather": "clear",
+      "text": "सरकारी प्रचार के माध्यम से जनता के सामने शासन की एक नियंत्रित तस्वीर प्रस्तुत की जाती थी।"
+    },
+    {
+      "environment": "historical",
+      "history": {
+        "set": "street",
+        "year": 1933,
+        "source": 8,
+        "archive": "boycott-1933"
+      },
+      "chapter": "प्रचार के पीछे की वास्तविकता",
+      "speed": 0.88,
+      "animationMode": "2d",
+      "camera": "pan",
+      "weather": "clear",
+      "text": "लेकिन उस तस्वीर के पीछे राजनीतिक उत्पीड़न और नस्लीय भेदभाव की एक भयावह वास्तविकता छिपी हुई थी।"
+    },
+    {
+      "environment": "historical",
+      "history": {
+        "set": "memory",
+        "year": 1935,
+        "source": 4
+      },
+      "chapter": "आतंक का असली चेहरा",
+      "speed": 0.88,
+      "animationMode": "hybrid",
+      "camera": "push",
+      "weather": "clear",
+      "text": "नाजी शासन के लिए सभी इंसान बराबर नहीं थे।"
+    },
+    {
+      "environment": "historical",
+      "history": {
+        "set": "document",
+        "year": 1935,
+        "source": 4,
+        "archive": "racist-law-1935"
+      },
+      "chapter": "नस्लीय श्रेष्ठता का झूठ",
+      "speed": 0.88,
+      "animationMode": "2d",
+      "camera": "pan",
+      "weather": "clear",
+      "text": "उसकी विचारधारा नस्लीय श्रेष्ठता के झूठे सिद्धांत पर आधारित थी।"
+    },
+    {
+      "environment": "historical",
+      "history": {
+        "set": "street",
+        "year": 1935,
+        "source": 4,
+        "archive": "boycott-1933"
+      },
+      "chapter": "अधिकार और बहिष्कार",
+      "speed": 0.88,
+      "animationMode": "2d",
+      "camera": "push",
+      "weather": "clear",
+      "text": "यहूदी नागरिकों के अधिकार छीन लिए गए।"
+    },
+    {
+      "environment": "historical",
+      "history": {
+        "set": "memory",
+        "year": 1936,
+        "source": 4,
+        "archive": "jewish-school-1936"
+      },
+      "chapter": "अधिकार और बहिष्कार",
+      "speed": 0.88,
+      "animationMode": "2d",
+      "camera": "pan",
+      "weather": "clear",
+      "text": "उन्हें सामाजिक और आर्थिक जीवन से बाहर किया जाने लगा।"
+    },
+    {
+      "environment": "historical",
+      "history": {
+        "set": "timeline",
+        "year": 1945,
+        "source": 4
+      },
+      "chapter": "व्यवस्थित उत्पीड़न",
+      "speed": 0.88,
+      "animationMode": "2d",
+      "camera": "pan",
+      "weather": "clear",
+      "text": "समय के साथ यह भेदभाव व्यवस्थित उत्पीड़न और नरसंहार में बदल गया।"
+    },
+    {
+      "environment": "historical",
+      "history": {
+        "set": "memory",
+        "year": 1945,
+        "source": 4
+      },
+      "chapter": "नरसंहार की स्मृति",
+      "speed": 0.88,
+      "animationMode": "hybrid",
+      "camera": "push",
+      "weather": "clear",
+      "text": "लगभग साठ लाख यहूदियों की हत्या की गई।"
+    },
+    {
+      "environment": "historical",
+      "history": {
+        "set": "memory",
+        "year": 1945,
+        "source": 4
+      },
+      "chapter": "अन्य पीड़ित समुदाय",
+      "speed": 0.88,
+      "animationMode": "2d",
+      "camera": "pan",
+      "weather": "clear",
+      "text": "रोमा समुदाय, दिव्यांग व्यक्तियों, राजनीतिक विरोधियों और अन्य समुदायों को भी नाजी अत्याचारों का सामना करना पड़ा।"
+    },
+    {
+      "environment": "historical",
+      "history": {
+        "set": "memory",
+        "year": 1945,
+        "source": 4,
+        "archive": "survivor-children-1945"
+      },
+      "chapter": "होलोकॉस्ट",
+      "speed": 0.88,
+      "animationMode": "2d",
+      "camera": "push",
+      "weather": "clear",
+      "text": "यहूदियों के इस व्यवस्थित नरसंहार को इतिहास में होलोकॉस्ट के नाम से जाना जाता है।"
+    },
+    {
+      "environment": "historical",
+      "history": {
+        "set": "memory",
+        "year": 1945,
+        "source": 4,
+        "archive": "munzer-family"
+      },
+      "chapter": "इन आंकड़ों के पीछे इंसान",
+      "speed": 0.88,
+      "animationMode": "2d",
+      "camera": "pan",
+      "weather": "clear",
+      "text": "इन आंकड़ों के पीछे ऐसे इंसान थे, जिनके अपने परिवार, सपने और भविष्य थे।"
+    },
+    {
+      "environment": "historical",
+      "history": {
+        "set": "memory",
+        "year": 1945,
+        "source": 4,
+        "archive": "jewish-school-1936"
+      },
+      "chapter": "पीड़ितों की कहानियां",
+      "speed": 0.88,
+      "animationMode": "2d",
+      "camera": "push",
+      "weather": "clear",
+      "text": "उनकी कहानियां इस इतिहास का सबसे महत्वपूर्ण हिस्सा हैं।"
+    },
+    {
+      "environment": "historical",
+      "history": {
+        "set": "atlas",
+        "year": 1938,
+        "source": 2
+      },
+      "chapter": "दुनिया युद्ध की चपेट में",
+      "speed": 0.88,
+      "animationMode": "2d",
+      "camera": "push",
+      "weather": "clear",
+      "text": "हिटलर की महत्वाकांक्षाएं जर्मनी की सीमाओं तक सीमित नहीं थीं।"
+    },
+    {
+      "environment": "historical",
+      "history": {
+        "set": "timeline",
+        "year": 1939,
+        "source": 2
+      },
+      "chapter": "विस्तार और दबाव",
+      "speed": 0.88,
+      "animationMode": "2d",
+      "camera": "pan",
+      "weather": "clear",
+      "text": "नाजी शासन ने सैन्य विस्तार शुरू किया और पड़ोसी देशों पर दबाव बढ़ाया।"
+    },
+    {
+      "environment": "historical",
+      "history": {
+        "set": "timeline",
+        "year": 1939,
+        "source": 2
+      },
+      "chapter": "पोलैंड, 1939",
+      "speed": 0.88,
+      "animationMode": "2d",
+      "camera": "push",
+      "weather": "clear",
+      "text": "एक सितंबर, उन्नीस सौ उनतालीस को जर्मनी ने पोलैंड पर आक्रमण किया।"
+    },
+    {
+      "environment": "historical",
+      "history": {
+        "set": "memory",
+        "year": 1939,
+        "source": 2,
+        "archive": "britain-children-1939"
+      },
+      "chapter": "द्वितीय विश्व युद्ध",
+      "speed": 0.88,
+      "animationMode": "2d",
+      "camera": "pan",
+      "weather": "clear",
+      "text": "यूरोप में द्वितीय विश्व युद्ध शुरू हो गया।"
+    },
+    {
+      "environment": "historical",
+      "history": {
+        "set": "ruins",
+        "year": 1940,
+        "source": 2,
+        "archive": "london-1940"
+      },
+      "chapter": "ब्रिटेन का प्रतिरोध",
+      "speed": 0.88,
+      "animationMode": "2d",
+      "camera": "push",
+      "weather": "clear",
+      "text": "फ्रांस की पराजय के बाद भी ब्रिटेन ने प्रतिरोध जारी रखा।"
+    },
+    {
+      "environment": "historical",
+      "history": {
+        "set": "timeline",
+        "year": 1941,
+        "source": 2
+      },
+      "chapter": "युद्ध का विस्तार",
+      "speed": 0.88,
+      "animationMode": "2d",
+      "camera": "pan",
+      "weather": "clear",
+      "text": "उन्नीस सौ इकतालीस में जर्मनी ने सोवियत संघ पर आक्रमण कर दिया।"
+    },
+    {
+      "environment": "historical",
+      "history": {
+        "set": "radio",
+        "year": 1941,
+        "source": 2
+      },
+      "chapter": "अमेरिका युद्ध में शामिल",
+      "speed": 0.88,
+      "animationMode": "2d",
+      "camera": "push",
+      "weather": "clear",
+      "text": "उसी वर्ष अमेरिका भी युद्ध में शामिल हुआ।"
+    },
+    {
+      "environment": "historical",
+      "history": {
+        "set": "timeline",
+        "year": 1942,
+        "source": 2
+      },
+      "chapter": "विश्वव्यापी संघर्ष",
+      "speed": 0.88,
+      "animationMode": "2d",
+      "camera": "pan",
+      "weather": "clear",
+      "text": "अब संघर्ष का विस्तार दुनिया के अनेक हिस्सों में हो चुका था।"
+    },
+    {
+      "environment": "historical",
+      "history": {
+        "set": "ruins",
+        "year": 1945,
+        "source": 2,
+        "archive": "berlin-arcade-1945"
+      },
+      "chapter": "युद्ध की मानवीय कीमत",
+      "speed": 0.88,
+      "animationMode": "2d",
+      "camera": "push",
+      "weather": "clear",
+      "text": "शहर तबाह हुए।"
+    },
+    {
+      "environment": "historical",
+      "history": {
+        "set": "ruins",
+        "year": 1945,
+        "source": 2,
+        "archive": "weimar-refugees-1945"
+      },
+      "chapter": "युद्ध की मानवीय कीमत",
+      "speed": 0.88,
+      "animationMode": "2d",
+      "camera": "pan",
+      "weather": "clear",
+      "text": "परिवार बिछड़ गए।"
+    },
+    {
+      "environment": "historical",
+      "history": {
+        "set": "ruins",
+        "year": 1941,
+        "source": 2,
+        "archive": "london-1940"
+      },
+      "chapter": "युद्ध की मानवीय कीमत",
+      "speed": 0.88,
+      "animationMode": "2d",
+      "camera": "push",
+      "weather": "clear",
+      "text": "अर्थव्यवस्थाएं बर्बाद हुईं।"
+    },
+    {
+      "environment": "historical",
+      "history": {
+        "set": "timeline",
+        "year": 1944,
+        "source": 2
+      },
+      "chapter": "परिस्थितियां बदलती हैं",
+      "speed": 0.88,
+      "animationMode": "2d",
+      "camera": "pan",
+      "weather": "clear",
+      "text": "लेकिन जर्मनी की शुरुआती सैन्य सफलताएं स्थायी नहीं थीं।"
+    },
+    {
+      "environment": "historical",
+      "history": {
+        "set": "timeline",
+        "year": 1945,
+        "source": 2
+      },
+      "chapter": "लंबा युद्ध",
+      "speed": 0.88,
+      "animationMode": "2d",
+      "camera": "push",
+      "weather": "clear",
+      "text": "लंबे युद्ध, संसाधनों की कमी और मित्र राष्ट्रों के प्रतिरोध ने परिस्थितियां बदल दीं।"
+    },
+    {
+      "environment": "historical",
+      "history": {
+        "set": "ruins",
+        "year": 1945,
+        "source": 10,
+        "archive": "berlin-street-1945"
+      },
+      "chapter": "अंत की शुरुआत",
+      "speed": 0.88,
+      "animationMode": "2d",
+      "camera": "push",
+      "weather": "clear",
+      "text": "उन्नीस सौ पैंतालीस तक नाजी जर्मनी पराजय के करीब पहुंच चुका था।"
+    },
+    {
+      "environment": "historical",
+      "history": {
+        "set": "ruins",
+        "year": 1945,
+        "source": 10,
+        "archive": "berlin-arcade-1945"
+      },
+      "chapter": "तबाही झेलता देश",
+      "speed": 0.88,
+      "animationMode": "2d",
+      "camera": "pan",
+      "weather": "clear",
+      "speech": [
+        {
+          "text": "जिस शासन ने यूरोप पर अपना नियंत्रण स्थापित करने की कोशिश की थी,"
+        },
+        {
+          "text": "उसका अपना देश अब युद्ध की तबाही झेल रहा था।"
+        }
+      ]
+    },
+    {
+      "environment": "historical",
+      "history": {
+        "set": "timeline",
+        "year": 1945,
+        "source": 10
+      },
+      "chapter": "तीस अप्रैल, 1945",
+      "speed": 0.88,
+      "animationMode": "2d",
+      "camera": "push",
+      "weather": "clear",
+      "text": "तीस अप्रैल, उन्नीस सौ पैंतालीस को हिटलर की मृत्यु हुई।"
+    },
+    {
+      "environment": "historical",
+      "history": {
+        "set": "document",
+        "year": 1945,
+        "source": 10,
+        "archive": "surrender-document-1945"
+      },
+      "chapter": "आत्मसमर्पण",
+      "speed": 0.88,
+      "animationMode": "2d",
+      "camera": "pan",
+      "weather": "clear",
+      "text": "इसके बाद जर्मनी ने आत्मसमर्पण कर दिया।"
+    },
+    {
+      "environment": "historical",
+      "history": {
+        "set": "ruins",
+        "year": 1945,
+        "source": 10,
+        "archive": "weimar-refugees-1945"
+      },
+      "chapter": "युद्ध समाप्त, न्याय बाकी",
+      "speed": 0.88,
+      "animationMode": "2d",
+      "camera": "push",
+      "weather": "clear",
+      "text": "यूरोप में युद्ध समाप्त हुआ, लेकिन नाजी शासन के अपराधों का हिसाब बाकी था।"
+    },
+    {
+      "environment": "historical",
+      "history": {
+        "set": "chamber",
+        "year": 1945,
+        "source": 9,
+        "archive": "nuremberg-judges-1945"
+      },
+      "chapter": "नूरेमबर्ग मुकदमे",
+      "speed": 0.88,
+      "animationMode": "2d",
+      "camera": "pan",
+      "weather": "clear",
+      "text": "नूरेमबर्ग में नाजी नेतृत्व के विरुद्ध मुकदमे शुरू हुए।"
+    },
+    {
+      "environment": "historical",
+      "history": {
+        "set": "chamber",
+        "year": 1945,
+        "source": 9,
+        "archive": "nuremberg-defendants-1945"
+      },
+      "chapter": "अपराधों के प्रमाण",
+      "speed": 0.88,
+      "animationMode": "2d",
+      "camera": "push",
+      "weather": "clear",
+      "text": "दुनिया के सामने मानवता के विरुद्ध किए गए अपराधों के प्रमाण आए।"
+    },
+    {
+      "environment": "historical",
+      "history": {
+        "set": "memory",
+        "year": 1945,
+        "source": 10,
+        "archive": "survivor-children-1945"
+      },
+      "chapter": "इतिहास के सवाल",
+      "speed": 0.88,
+      "animationMode": "2d",
+      "camera": "pan",
+      "weather": "clear",
+      "text": "लेकिन इतिहास के कई सवाल आज भी हमें सोचने पर मजबूर करते हैं।"
+    },
+    {
+      "environment": "historical",
+      "history": {
+        "set": "government",
+        "year": 1933,
+        "source": 3
+      },
+      "chapter": "आने वाली कहानी",
+      "speed": 0.88,
+      "animationMode": "hybrid",
+      "camera": "push",
+      "weather": "clear",
+      "text": "हिटलर इतना शक्तिशाली कैसे बना?"
+    },
+    {
+      "environment": "historical",
+      "history": {
+        "set": "street",
+        "year": 1929,
+        "source": 3,
+        "archive": "inflation-1923"
+      },
+      "chapter": "युद्ध की अर्थव्यवस्था",
+      "speed": 0.88,
+      "animationMode": "2d",
+      "camera": "pan",
+      "weather": "clear",
+      "text": "जर्मनी के पास युद्ध के लिए इतना पैसा कहां से आया?"
+    },
+    {
+      "environment": "historical",
+      "history": {
+        "set": "radio",
+        "year": 1938,
+        "source": 3,
+        "archive": "radio-distribution"
+      },
+      "chapter": "जनता और प्रचार",
+      "speed": 0.88,
+      "animationMode": "2d",
+      "camera": "push",
+      "weather": "clear",
+      "text": "सरकारी प्रचार ने लाखों लोगों की सोच को कैसे प्रभावित किया?"
+    },
+    {
+      "environment": "historical",
+      "history": {
+        "set": "atlas",
+        "year": 1938,
+        "source": 3
+      },
+      "chapter": "विश्व की बड़ी शक्तियां",
+      "speed": 0.88,
+      "animationMode": "2d",
+      "camera": "pan",
+      "weather": "clear",
+      "text": "दुनिया की बड़ी शक्तियां युद्ध को समय रहते क्यों नहीं रोक पाईं?"
+    },
+    {
+      "environment": "historical",
+      "history": {
+        "set": "document",
+        "year": 1945,
+        "source": 3,
+        "archive": "surrender-document-1945"
+      },
+      "chapter": "सफलता से पराजय तक",
+      "speed": 0.88,
+      "animationMode": "2d",
+      "camera": "push",
+      "weather": "clear",
+      "text": "जर्मनी की शुरुआती सैन्य सफलताएं उसकी अंतिम पराजय में कैसे बदल गईं?"
+    },
+    {
+      "environment": "historical",
+      "history": {
+        "set": "document",
+        "year": 1941,
+        "source": 3
+      },
+      "chapter": "भारत और जर्मनी का संबंध?",
+      "speed": 0.88,
+      "animationMode": "2d",
+      "camera": "pan",
+      "weather": "clear",
+      "text": "और भारत की स्वतंत्रता के लिए संघर्ष कर रहे नेताजी सुभाष चंद्र बोस का नाजी जर्मनी से क्या संबंध था?"
+    },
+    {
+      "environment": "historical",
+      "history": {
+        "set": "chamber",
+        "year": 1945,
+        "source": 3,
+        "archive": "nuremberg-judges-1945"
+      },
+      "chapter": "आगामी ऐतिहासिक सीरीज",
+      "speed": 0.88,
+      "animationMode": "2d",
+      "camera": "push",
+      "weather": "clear",
+      "text": "इन सभी सवालों के जवाब जानेंगे इस ऐतिहासिक डॉक्यूमेंट्री सीरीज में।"
+    },
+    {
+      "environment": "historical",
+      "history": {
+        "set": "radio",
+        "year": 1939,
+        "source": 3
+      },
+      "chapter": "हिटलर — द अनटोल्ड स्टोरी",
+      "speed": 0.88,
+      "animationMode": "2d",
+      "camera": "pan",
+      "weather": "clear",
+      "text": "हिटलर — द अनटोल्ड स्टोरी।"
+    },
+    {
+      "environment": "historical",
+      "history": {
+        "set": "memory",
+        "year": 1945,
+        "source": 3,
+        "archive": "munzer-family"
+      },
+      "chapter": "उदय, आतंक और विनाश",
+      "speed": 0.88,
+      "animationMode": "2d",
+      "camera": "push",
+      "weather": "clear",
+      "text": "एक तानाशाह का उदय, आतंक और विनाश।"
+    }
+  ]
+}

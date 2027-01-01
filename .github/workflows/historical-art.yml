@@ -1,0 +1,40 @@
+name: Historical background workshop
+on:
+  push:
+    paths: ['historical/backgrounds.json', 'requests/*.json', '.github/workflows/historical-art.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  generate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/cache@v4
+        with:
+          path: models/lcm
+          key: lcm-${{ hashFiles('unified/checksums.json') }}
+      - run: |
+          python -m pip install openvino-genai==2026.5.1.0 Pillow
+          python unified/setup.py lcm
+          mkdir -p out/review
+          jq -r '.[]' historical/backgrounds.json > "$RUNNER_TEMP/list"
+          while read -r name; do
+            [[ "$name" =~ ^[a-zA-Z0-9_-]+$ ]]
+            python unified/assets.py "requests/$name.json"
+          done < "$RUNNER_TEMP/list"
+          cd out/review
+          sha256sum *.png > SHA256SUMS
+          cat SHA256SUMS >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: historical-drafts
+          path: out/review
+          if-no-files-found: error

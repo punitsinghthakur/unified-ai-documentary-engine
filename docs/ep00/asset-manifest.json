@@ -1,0 +1,171 @@
+{
+  "title": "हिटलर — आतंक का इतिहास",
+  "voice": {
+    "id": "mithi:satvik",
+    "revision": "b56ed156bbcbd059bc70985542c01c16ed1d06ef",
+    "device": "CPU"
+  },
+  "sets": {
+    "portrait1938": {
+      "props": [
+        "portrait.jpg"
+      ],
+      "from": 1938
+    },
+    "street": {
+      "props": [
+        "streetlamp",
+        "tenements",
+        "cobbles"
+      ],
+      "from": 1889
+    },
+    "government": {
+      "props": [
+        "pediment",
+        "columns",
+        "steps"
+      ],
+      "from": 1889
+    },
+    "chamber": {
+      "props": [
+        "benches",
+        "lectern",
+        "gallery"
+      ],
+      "from": 1889
+    },
+    "newspaper": {
+      "props": [
+        "paper",
+        "desk",
+        "pencil"
+      ],
+      "from": 1889
+    },
+    "radio": {
+      "props": [
+        "receiver",
+        "desk",
+        "dial"
+      ],
+      "from": 1925
+    },
+    "document": {
+      "props": [
+        "paper",
+        "desk",
+        "pencil"
+      ],
+      "from": 1889
+    },
+    "atlas": {
+      "props": [
+        "boundaries",
+        "graticule"
+      ],
+      "from": 1900
+    },
+    "timeline": {
+      "props": [
+        "date track"
+      ],
+      "from": 1889
+    },
+    "ruins": {
+      "props": [
+        "rubble",
+        "window shells",
+        "smoke"
+      ],
+      "from": 1914
+    },
+    "memory": {
+      "props": [
+        "empty chairs",
+        "windows",
+        "light"
+      ],
+      "from": 1889
+    }
+  },
+  "characters": {
+    "reader": {
+      "born": 1901,
+      "coat": "#795046",
+      "hat": "#39363a"
+    },
+    "commuter": {
+      "born": 1882,
+      "coat": "#40535a",
+      "hat": "#272d30"
+    },
+    "pupil": {
+      "born": 1924,
+      "coat": "#8b7558",
+      "hat": "#594436"
+    }
+  },
+  "pronunciation": {
+    "एडोल्फ": "एडोल्फ़",
+    "जिंदगी": "ज़िंदगी",
+    "जिम्मेदार": "ज़िम्मेदार",
+    "नफरत": "नफ़रत",
+    "नाजी": "नाज़ी",
+    "ब्राउनाऊ": "ब्राउनाउ",
+    "नूरेमबर्ग": "न्यूरेंबर्ग",
+    "होलोकॉस्ट": "होलोकॉस्ट"
+  },
+  "borders": {
+    "source": "https://github.com/aourednik/historical-basemaps/tree/2bc211ee968eef5706857a171e68c199ae47c80f",
+    "license": "GPL-3.0",
+    "sha256": {
+      "1914": "f1e5cc1d0931fe08a4129463c627c74449d56c083747053f323f41bdbb3c9259",
+      "1930": "2d7f5a8064427c49d5da04b0d6854b2f754fdb4bb2a55a3057cd387ca1e2dd95",
+      "1938": "89cb863333cada55264e2963d0075d5fc6bc4569a2b0964f05d6b978f5fce519",
+      "1945": "5babc6248f81dc3ff76a7fb64eaa5872c5e183b6b3bc5c208c1ffea969b27c5c"
+    },
+    "used": 1930
+  },
+  "backgrounds": [
+    {
+      "request": {
+        "prompt": "Historical architectural study, Berlin residential street in winter 1933, restrained muted blue grey tones, wet cobblestones, stucco apartment facades with cornices and tall wooden windows, mist, empty street at dawn, no people, no flags, no signs, no symbols, no vehicles, no text",
+        "orientation": "landscape",
+        "seed": 1933
+      },
+      "revision": "340a03e5488f36f7f222e6efa29819850ad7e4be",
+      "sha256": "8256440bc7e914f1427a004ca97366f8b7de048516b0caf33b64fd8226e95945",
+      "key": "65d22b429ced75554fe82fd6e9c883982a5530a148e88754a55b46805a06011b",
+      "approval": "pending",
+      "run": 53010926649
+    },
+    {
+      "request": {
+        "prompt": "Architectural reference illustration, Upper Austria 1889, small riverside town, pastel stucco buildings, red tiled rooftops, cobbled street in early morning mist, muted warm ochre, empty, no electricity, no cars, no people, no signage",
+        "orientation": "landscape",
+        "seed": 1889
+      },
+      "revision": "340a03e5488f36f7f222e6efa29819850ad7e4be",
+      "sha256": "35d709a2d20be09d9f2998ca8a2adc760810303b838c94f07ddc53250177acd6",
+      "key": "6d6457b9b48dcb5681a67117798846c5bae3ec35433201c24a23f7472cb9dfa8",
+      "approval": "pending",
+      "run": 53010926649
+    },
+    {
+      "request": {
+        "prompt": "Non graphic historical reconstruction, wide empty central European residential street in 1945, bomb damaged plaster apartment buildings and exposed brickwork, broken cornices, rubble near the pavement, grey dawn sky, muted blue and umber, restrained painterly architectural study, no people, no flags, no vehicles, no lettering",
+        "orientation": "landscape",
+        "seed": 1945
+      },
+      "revision": "340a03e5488f36f7f222e6efa29819850ad7e4be",
+      "sha256": "738acb78fea5779033e5a3f4c1a50c46c5fdff84074be75e242eeea7d3706a19",
+      "key": "ac7fee1469fdf54846d21b76ddfb47584c9cbc72c7c993f6aed7b9c73ae4b612",
+      "approval": "pending",
+      "run": 53010926649
+    }
+  ],
+  "includedArtwork": "Opening still credited in historical/portrait.md. Remaining scenes procedural and schematic. No AI background approved.",
+  "sourceSHA256": "6acb992c1df706377179863966797cb920f47b0a688812619e1d5db10206d52d"
+}

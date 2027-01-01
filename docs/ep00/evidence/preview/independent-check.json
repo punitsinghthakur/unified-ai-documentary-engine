@@ -1,0 +1,66 @@
+{
+  "bhopal.mp4": [
+    {
+      "codec_name": "h264",
+      "width": 640,
+      "height": 360,
+      "avg_frame_rate": "12/1",
+      "duration": "9.750000",
+      "nb_frames": "117"
+    },
+    {
+      "codec_name": "aac",
+      "avg_frame_rate": "0/0",
+      "duration": "9.750000",
+      "nb_frames": "230"
+    }
+  ],
+  "kargil.mp4": [
+    {
+      "codec_name": "h264",
+      "width": 640,
+      "height": 360,
+      "avg_frame_rate": "12/1",
+      "duration": "11.916667",
+      "nb_frames": "143"
+    },
+    {
+      "codec_name": "aac",
+      "avg_frame_rate": "0/0",
+      "duration": "11.917000",
+      "nb_frames": "281"
+    }
+  ],
+  "raniganj-preview.mp4": [
+    {
+      "codec_name": "h264",
+      "width": 640,
+      "height": 360,
+      "avg_frame_rate": "12/1",
+      "duration": "26.250000",
+      "nb_frames": "315"
+    },
+    {
+      "codec_name": "aac",
+      "avg_frame_rate": "0/0",
+      "duration": "26.250000",
+      "nb_frames": "617"
+    }
+  ],
+  "hitler-ep00-introduction.mp4": [
+    {
+      "codec_name": "h264",
+      "width": 640,
+      "height": 360,
+      "avg_frame_rate": "12/1",
+      "duration": "64.083333",
+      "nb_frames": "769"
+    },
+    {
+      "codec_name": "aac",
+      "avg_frame_rate": "0/0",
+      "duration": "64.083000",
+      "nb_frames": "1503"
+    }
+  ]
+}

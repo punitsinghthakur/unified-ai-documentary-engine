@@ -16,6 +16,11 @@ def download(url,dest,expected):
 if __name__=='__main__':
     manifest=json.loads(Path('unified/checksums.json').read_text())
     for key in sys.argv[1:]:
+        if key=='maps':
+            base='https://raw.githubusercontent.com/aourednik/historical-basemaps/2bc211ee968eef5706857a171e68c199ae47c80f/geojson/'
+            for year,sha in json.loads(Path('historical/maps.json').read_text()).items():
+                download(base+'world_'+year+'.geojson','models/maps/'+year+'.geojson',sha)
+            continue
         if key=='cartoon':
             import tempfile
             target=Path('.refs/cartoon')
