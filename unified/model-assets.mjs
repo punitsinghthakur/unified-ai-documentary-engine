@@ -33,8 +33,12 @@ export function readRegisteredModels(scene,root='out/assets'){
   if(manifest.id!==actor.model||manifest.character!==actor.id||manifest.filename!==d.file||manifest.sha256!==sha256||manifest.license!==d.license||manifest.generator!==d.generator)
    throw Error('Generated model integrity/provenance mismatch: '+actor.model)
   const gltf=inspectGlb(bytes)
-  if(!gltf.skins?.length||!Object.values(d.animations).every(name=>gltf.animations?.some(a=>a.name===name))||
-     !gltf.meshes?.some(m=>m.extras?.targetNames?.includes(d.speechMorph)))throw Error('GLB missing required rig, clips or speech morph')
+  const clips=[...Object.values(d.animations),...(d.overlayClip?[d.overlayClip]:[])]
+  const morphs=d.morphs??[d.speechMorph]
+  if(!gltf.skins?.length||!clips.every(name=>gltf.animations?.some(a=>a.name===name))||
+     !morphs.every(name=>gltf.meshes?.some(m=>m.extras?.targetNames?.includes(name))))throw Error('GLB missing required rig, clips or speech morph')
+  if(d.rigVersion&&(manifest.rigVersion!==d.rigVersion||!gltf.skins?.some(s=>s.joints?.length>=18)))
+   throw Error('GLB rig version or joint contract mismatch: '+actor.model)
   models[actor.model]=bytes.toString('base64')
   metadata[actor.model]=manifest
  }

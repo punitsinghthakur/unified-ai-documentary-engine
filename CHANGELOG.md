@@ -30,3 +30,9 @@ Recovered the mine engine by three-way comparison. Integrated native cartoon fra
 
 ### V2.0.0-dev.1 CI fix
 - First proof run 53135770246 failed before rendering because Ubuntu Blender 4.0.2 could not import NumPy in the glTF exporter, but Blender exited zero and the optional asset test skipped. Install system NumPy, expose the distro Python package path only to Blender, propagate Blender Python errors, check both generated artifacts and require the real GLB test on CI. No video was produced by the failed run.
+
+## V2.0.0-dev.2 — reusable family characters and action timing (candidate)
+- Preserve Arjun V1 and existing story JSONs; add original registry-driven Arjun, Gauri and Kishan V2 GLB assets, 18-joint shared rig, blended knee/elbow skin weights and unique costumes, faces and relative height.
+- Ten named clips (all nine authored actions plus Talk) and four facial morph channels. Deterministic Three.js per-frame clip blending, speaker-only mouth/gesture control, staggered blinks, directed gaze and distance-driven walking ending before the first own dialogue where possible.
+- Existing renderer, voice settings, 2D/3D stories, old asset backend and QA preserved. New short comparison story and separate full-length authored family rig variant; old worker/creature remain procedural.
+- CPU workflow builds/caches all models, runs required real GLB/animation tests and renders Dev.2 short preview/full with a fresh Dev.1 preview on the same speech. Full-length variant is opt-in after visual review; no new AI dependency, paid service or merge to main.

@@ -6,7 +6,7 @@ on:
     inputs:
       story:
         description: Authored inbox JSON path
-        default: inbox/raktvan-v2-poc.json
+        default: inbox/raktvan-v2-dev2-poc.json
       quality:
         type: choice
         options: [both, preview, full]
@@ -59,7 +59,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 120
     env:
-      STORY: ${{ inputs.story || 'inbox/raktvan-v2-poc.json' }}
+      STORY: ${{ inputs.story || 'inbox/raktvan-v2-dev2-poc.json' }}
       QUALITY: ${{ inputs.quality || 'both' }}
       RATIO: ${{ inputs.ratio || '9:16' }}
       STUDIO_MODE: ${{ inputs.mode || 'original' }}
@@ -96,7 +96,7 @@ jobs:
       - uses: actions/cache@v4
         with:
           path: out/assets
-          key: v2-glb-ubuntu24-numpy-${{hashFiles('tools/blender/build_character.py','asset-library/registry.json')}}
+          key: v2-family-glb-ubuntu24-numpy-${{hashFiles('tools/blender/*.py','asset-library/registry.json')}}
       - name: Install CPU system and Node tools
         run: |
           sudo apt-get update
@@ -104,7 +104,7 @@ jobs:
           echo "CHROME=$(which google-chrome)" >> "$GITHUB_ENV"
           npm ci --no-audit
           python -m pip install Pillow PyYAML
-      - name: Generate and verify reusable asset
+      - name: Generate and verify reusable family and legacy assets
         run: |
           blender --version
           if [[ ! -s out/assets/arjun-blender-v1.glb || ! -s out/assets/arjun-blender-v1.json ]]; then
@@ -112,7 +112,14 @@ jobs:
           fi
           test -s out/assets/arjun-blender-v1.glb
           test -s out/assets/arjun-blender-v1.json
-          STUDIO_REQUIRE_MODEL=1 node --test tests/studio-v2.test.mjs
+          if [[ ! -s out/assets/arjun-blender-v2.glb || ! -s out/assets/gauri-blender-v2.glb || ! -s out/assets/kishan-blender-v2.glb || ! -s out/assets/arjun-blender-v2.json || ! -s out/assets/gauri-blender-v2.json || ! -s out/assets/kishan-blender-v2.json ]]; then
+            PYTHONPATH=/usr/lib/python3/dist-packages blender -b -t 2 --python-use-system-env --python-exit-code 1 -P tools/blender/build_cast.py -- --out out/assets
+          fi
+          for id in arjun gauri kishan; do
+            test -s "out/assets/$id-blender-v2.glb"
+            test -s "out/assets/$id-blender-v2.json"
+          done
+          STUDIO_REQUIRE_MODEL=1 node --test tests/studio-v2.test.mjs tests/family-rig.test.mjs
       - name: Legacy regression gates and WhisperX unit tests
         run: |
           python unified/setup.py legacy
@@ -142,7 +149,7 @@ jobs:
           "$py" -m pip install -r unified/requirements-chatterbox.txt
           "$py" unified/chatterbox_voice.py --setup
           echo "CHATTERBOX_PYTHON=$py" >> "$GITHUB_ENV"
-      - name: Render selected authored story and compare original 3D backend
+      - name: Render selected story and compare preserved previous rig
         run: |
           [[ "$STORY" =~ ^(inbox|examples|stories)/[a-zA-Z0-9_-]+\.json$ && ! -L "$STORY" ]]
           [[ "$QUALITY" =~ ^(both|preview|full)$ && "$RATIO" =~ ^(9:16|16:9)$ ]]
@@ -152,7 +159,9 @@ jobs:
           if grep -q '"archive"' "$STORY"; then python unified/archive.py; fi
           if [[ "$QUALITY" == both || "$QUALITY" == preview ]]; then
             STUDIO_OUTPUT_SUFFIX=-preview node unified/render.mjs "$STORY" preview "$RATIO"
-            if [[ "$STORY" == inbox/raktvan-v2-poc.json ]]; then
+            if [[ "$STORY" == inbox/raktvan-v2-dev2-poc.json ]]; then
+              STUDIO_OUTPUT_SUFFIX=-dev1-preview node unified/render.mjs inbox/raktvan-v2-poc.json preview "$RATIO"
+            elif [[ "$STORY" == inbox/raktvan-v2-poc.json ]]; then
               STUDIO_ASSET_BACKEND=procedural STUDIO_OUTPUT_SUFFIX=-procedural-preview node unified/render.mjs "$STORY" preview "$RATIO"
             fi
           fi
@@ -210,7 +219,7 @@ jobs:
           if (( ! ${#videos[@]} )); then videos=(source/*-preview.mp4); fi
           (( ${#videos[@]} > 0 ))
           for video in "${videos[@]}"; do
-            [[ "$video" != *-procedural-preview.mp4 ]] || continue
+            [[ "$video" != *-procedural-preview.mp4 && "$video" != *-dev1-preview.mp4 ]] || continue
             stem="$(basename "$video" .mp4)"
             python qa/whisperx_audit.py --video "$video" --plan "source/$stem.plan.json" --out "audit/$stem-whisperx.json"
           done

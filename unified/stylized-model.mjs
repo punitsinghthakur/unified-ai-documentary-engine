@@ -25,6 +25,7 @@ export function buildImportedActor(scene,actor,gltf){
   if(Number.isInteger(index))mouth.push({mesh:o,index})
  })
  if(!mouth.length)throw Error('Missing speech morph for '+actor.model)
+ if(definition.rigVersion===2)return buildFamilyActor(root,visual,gltf,actor,definition)
  const clip=T.AnimationClip.findByName(gltf.animations,definition.animations[actor.action])
  if(!clip)throw Error('Missing animation for '+actor.model)
  const mixer=new T.AnimationMixer(visual),action=mixer.clipAction(clip)
@@ -34,5 +35,67 @@ export function buildImportedActor(scene,actor,gltf){
   // Sample animation at render time, independent of real time and dropped preview frames.
   mixer.setTime(t)
   for(const {mesh,index} of mouth)mesh.morphTargetInfluences[index]=Math.max(0,Math.min(1,pose.mouth??0))
+ }}
+}
+
+
+// One skeleton per actor, clips blended from explicit times/weights. No wall-clock state,
+// so previews, full renders and out-of-order frame requests have the same pose.
+function buildFamilyActor(root,visual,gltf,actor,definition){
+ const mixer=new T.AnimationMixer(visual),actions=new Map(),morphs=new Map(),bones=new Map()
+ visual.traverse(o=>{
+  if(o.isBone)bones.set(o.name,o)
+  for(const [name,index] of Object.entries(o.morphTargetDictionary??{})){
+   if(!morphs.has(name))morphs.set(name,[])
+   morphs.get(name).push({o,index})
+  }
+ })
+ const required=[...Object.values(definition.animations),definition.overlayClip]
+ for(const name of new Set(required)){
+  const clip=T.AnimationClip.findByName(gltf.animations,name)
+  if(!clip)throw Error('Missing family animation: '+name)
+  const action=mixer.clipAction(clip)
+  action.play();action.paused=true;action.setEffectiveWeight(0)
+  actions.set(name,{action,duration:clip.duration})
+ }
+ const head=bones.get('Head'),eyes=['EyeL','EyeR'].map(name=>bones.get(name)||bones.get(name.replace('Eye','Eye.')))
+ if(!head||eyes.some(e=>!e))throw Error('Missing family gaze bones')
+ const gazeBones=[head,...eyes],gazeRest=gazeBones.map(b=>b.quaternion.clone())
+ const clamp=v=>Math.max(0,Math.min(1,v))
+ const sample=(name,phase,weight,loop=true)=>{
+  const {action,duration}=actions.get(name)
+  action.time=duration*(loop?((phase%1)+1)%1:clamp(phase))
+  action.enabled=true
+  action.setEffectiveWeight(clamp(weight))
+ }
+ const morph=(name,value)=>{
+  for(const {o,index} of morphs.get(name)??[])o.morphTargetInfluences[index]=clamp(value)
+ }
+ return {root,familyRig:true,updateImported(t,pose){
+  // The actions are explicit absolute poses with normalized blending weights.
+  for(const {action} of actions.values())action.setEffectiveWeight(0)
+  const walk=clamp(pose.walkWeight??0),talk=pose.speaking?clamp(pose.talkWeight??0):0
+  if(actor.action==='walk'){
+   sample('Walk',pose.walkCycle??0,walk)
+   sample('Idle',t/2,(1-walk)*(1-talk))
+   sample('Talk',(pose.speechAge??0)/1.55,(1-walk)*talk)
+  }else{
+   const name=definition.animations[actor.action]
+   // Preserve a seated/fear/action pose when speaking; do not stand up to gesture.
+   const blend=['sit','fear','chop','reach','warn'].includes(actor.action)?0:talk
+   const phase=actor.action==='warn'&&pose.speaking?(pose.speechAge??0)/1.6:t/2
+   if(actor.action==='warn'&&pose.hasOwnDialogue&&!pose.speaking)sample('Listen',t/2,1)
+   else sample(name,phase,1-blend,actor.action!=='warn')
+   if(blend)sample('Talk',(pose.speechAge??0)/1.55,blend)
+  }
+  // Restore the uncluttered mixer pose: Three may skip writing unchanged tracks.
+  // Without this step repeated seek/render of the same frame accumulates gaze rotation.
+  gazeBones.forEach((bone,i)=>bone.quaternion.copy(gazeRest[i]))
+  mixer.update(0)
+  gazeBones.forEach((bone,i)=>gazeRest[i].copy(bone.quaternion))
+  head.rotateY(pose.headYaw??0)
+  for(const eye of eyes)eye.rotateY((pose.headYaw??0)*.22)
+  morph('SpeechOpen',pose.mouth??0);morph('SpeechWide',pose.speechWide??0)
+  morph('Blink',pose.blink??0);morph('Concern',pose.concern??0)
  }}
 }

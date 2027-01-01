@@ -1,6 +1,7 @@
 import * as T from 'three'
 import {buildImportedActor} from './stylized-model.mjs'
 import {buildExterior,makeSilhouette} from './stylized-exterior.mjs'
+import {familyMotion} from './family-motion.mjs'
 import {actorMotion,cameraShots,ease} from './stylized-motion.mjs'
 
 const material=(color,extra={})=>new T.MeshStandardMaterial({color,roughness:.83,...extra})
@@ -145,7 +146,7 @@ export function buildStylizedWorld(s,aspect,models={}){
    outside.links[0].position.x=.49+(cut?.37*ease(p):0)
   }
   for(const {a,model:m} of cast){
-   const pose=actorMotion(a,t,p,line?.speaker===a.look.name,volume)
+   const pose=m.familyRig?familyMotion(a,t,p,line,volume,s):actorMotion(a,t,p,line?.speaker===a.look.name,volume)
    m.root.position.set(pose.x,pose.y*a.look.heightScale,pose.z);m.root.rotation.y=pose.yaw
    if(m.updateImported){m.updateImported(t,pose);continue}
    m.head.rotation.y=pose.headYaw;m.head.rotation.x=pose.headPitch
