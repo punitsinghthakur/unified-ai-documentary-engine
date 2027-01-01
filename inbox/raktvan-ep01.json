@@ -1,0 +1,444 @@
+{
+  "meta": {
+    "title": "रक्तवन — जंगल का आखिरी श्राप",
+    "episode": 1,
+    "episodeTitle": "जंगल से आई आवाज",
+    "kind": "fiction",
+    "review": "pending",
+    "year": 1998,
+    "series": "रक्तवन",
+    "productionNotes": "Original fictional Indian folk horror. Target 90–120 seconds; productionNotes are editorial only and do not drive rendering. Intended delivery: 9:16 via CLI/workflow."
+  },
+  "config": {
+    "animationMode": "2d",
+    "seed": 291,
+    "colors": {
+      "palette": "night",
+      "saturation": 0.72,
+      "brightness": 0.78,
+      "contrast": 1.16
+    },
+    "environment": {
+      "fog": true
+    }
+  },
+  "voice": "mithi:satvik",
+  "voices": {
+    "अर्जुन": "mithi:satvik",
+    "गौरी": "mithi:charvi",
+    "किशन": "mithi:satvik",
+    "रहस्यमयी आवाज": "mithi:charvi"
+  },
+  "scenes": [
+    {
+      "chapter": "रक्तवन • जंगल से आई आवाज",
+      "location": "देवगढ़",
+      "environment": "mountain_valley",
+      "lighting": "night",
+      "weather": "clear",
+      "camera": "push",
+      "speed": 0.94,
+      "actors": [],
+      "speech": [
+        {
+          "text": "अगर आधी रात को कोई तुम्हारी मरी हुई माँ की आवाज़ में बुलाए... तो भूलकर भी दरवाज़ा मत खोलना।"
+        }
+      ],
+      "productionNotes": {
+        "visual": "Night establishing shot, empty village lane; keep creature unseen.",
+        "sfx": [
+          {
+            "cue": "scene start",
+            "effect": "Distant wind through trees, insects"
+          },
+          {
+            "cue": "after narration",
+            "effect": "Low wooden creak"
+          }
+        ]
+      }
+    },
+    {
+      "chapter": "देवगढ़ • 1998",
+      "location": "देवगढ़",
+      "environment": "mountain_valley",
+      "lighting": "night",
+      "weather": "clear",
+      "camera": "pan",
+      "speed": 0.94,
+      "actors": [],
+      "speech": [
+        {
+          "text": "साल उन्नीस सौ अट्ठानवे। मध्य प्रदेश के जंगलों में बसा था देवगढ़। हर अमावस्या को लोग अपने दरवाज़े पर तेल का दीपक जलाते थे।"
+        }
+      ],
+      "productionNotes": {
+        "visual": "Rural settlement with distant forest, warm oil lamps; no modern objects.",
+        "sfx": [
+          {
+            "cue": "under narration",
+            "effect": "Night insects, distant owl"
+          }
+        ]
+      }
+    },
+    {
+      "chapter": "पुराना बरगद",
+      "location": "देवगढ़",
+      "environment": "mountain_valley",
+      "lighting": "day",
+      "weather": "clear",
+      "camera": "push",
+      "speed": 0.94,
+      "actors": [
+        {
+          "asset": "मजदूर",
+          "x": 0.48,
+          "y": 0.83,
+          "color": "#6e6865",
+          "view": "three-quarter",
+          "action": "turn"
+        }
+      ],
+      "speech": [
+        {
+          "text": "लेकिन उस दिन कुछ मजदूरों ने जंगल का सबसे पुराना बरगद काट दिया। उसकी जड़ों के नीचे लोहे की जंजीरों में बँधा एक काला पत्थर मिला।"
+        }
+      ],
+      "productionNotes": {
+        "visual": "Daytime tree felling and chained black stone close-up in later asset pass.",
+        "sfx": [
+          {
+            "cue": "under first sentence",
+            "effect": "Axe strikes, creaking timber"
+          },
+          {
+            "cue": "after second sentence",
+            "effect": "Metal chain rattle"
+          }
+        ]
+      },
+      "config": {
+        "colors": {
+          "palette": "warm"
+        }
+      }
+    },
+    {
+      "chapter": "गायब मजदूर",
+      "location": "देवगढ़",
+      "environment": "mountain_valley",
+      "lighting": "night",
+      "weather": "clear",
+      "camera": "pan",
+      "speed": 0.94,
+      "actors": [],
+      "speech": [
+        {
+          "text": "उसी रात एक मजदूर गायब हो गया। किसी ने उसकी चीख सुनी, लेकिन जंगल में जाने की हिम्मत किसी की नहीं हुई।"
+        }
+      ],
+      "productionNotes": {
+        "visual": "Empty forest, do not reveal Vanasur; distant dark movement only in upgraded asset pass.",
+        "sfx": [
+          {
+            "cue": "scene start",
+            "effect": "Crickets suddenly stop"
+          },
+          {
+            "cue": "between sentences",
+            "effect": "Distant muffled scream"
+          }
+        ]
+      }
+    },
+    {
+      "chapter": "उल्टे पैरों के निशान",
+      "location": "देवगढ़",
+      "environment": "mountain_valley",
+      "lighting": "day",
+      "weather": "clear",
+      "camera": "push",
+      "speed": 0.94,
+      "actors": [],
+      "speech": [
+        {
+          "text": "सुबह उसकी चप्पलें मिलीं। और मिट्टी पर ऐसे पैरों के निशान थे, जिनकी एड़ियाँ आगे और उँगलियाँ पीछे थीं।"
+        }
+      ],
+      "productionNotes": {
+        "visual": "Ground detail of abandoned sandals and reversed footprints, later custom asset.",
+        "sfx": [
+          {
+            "cue": "under narration",
+            "effect": "Soft morning wind"
+          }
+        ]
+      },
+      "config": {
+        "colors": {
+          "palette": "auto"
+        }
+      }
+    },
+    {
+      "chapter": "अर्जुन का परिवार",
+      "location": "देवगढ़",
+      "environment": "mountain_valley",
+      "lighting": "night",
+      "weather": "clear",
+      "camera": "push",
+      "speed": 0.94,
+      "actors": [
+        {
+          "asset": "अर्जुन",
+          "x": 0.34,
+          "y": 0.83,
+          "color": "#8f795d",
+          "view": "three-quarter"
+        },
+        {
+          "asset": "गौरी",
+          "x": 0.51,
+          "y": 0.83,
+          "color": "#365d47",
+          "view": "three-quarter",
+          "expression": "sad"
+        },
+        {
+          "asset": "किशन",
+          "x": 0.68,
+          "y": 0.83,
+          "color": "#a57545",
+          "view": "three-quarter"
+        }
+      ],
+      "speech": [
+        {
+          "text": "रात को अर्जुन अपनी पत्नी गौरी और आठ साल के बेटे किशन के साथ खाना खा रहा था। अचानक बाहर से तीन दस्तकें सुनाई दीं।"
+        }
+      ],
+      "productionNotes": {
+        "visual": "Family inside a mud house; retain clothes and actor order; current renderer substitutes generic village backdrop.",
+        "sfx": [
+          {
+            "cue": "after second sentence",
+            "effect": "Three slow wooden door knocks"
+          }
+        ]
+      }
+    },
+    {
+      "chapter": "बाहर कौन है?",
+      "location": "देवगढ़",
+      "environment": "mountain_valley",
+      "lighting": "night",
+      "weather": "clear",
+      "camera": "push",
+      "speed": 0.87,
+      "actors": [
+        {
+          "asset": "अर्जुन",
+          "x": 0.34,
+          "y": 0.83,
+          "color": "#8f795d",
+          "view": "three-quarter",
+          "action": "turn"
+        },
+        {
+          "asset": "गौरी",
+          "x": 0.51,
+          "y": 0.83,
+          "color": "#365d47",
+          "view": "three-quarter",
+          "expression": "sad"
+        },
+        {
+          "asset": "किशन",
+          "x": 0.68,
+          "y": 0.83,
+          "color": "#a57545",
+          "view": "three-quarter"
+        }
+      ],
+      "speech": [
+        {
+          "speaker": "रहस्यमयी आवाज",
+          "text": "अर्जुन बेटा... दरवाज़ा खोल। बहुत ठंड लग रही है।"
+        },
+        {
+          "text": "अर्जुन ने तुरंत अपनी माँ की आवाज़ पहचान ली। वह दरवाज़े की ओर बढ़ा।"
+        }
+      ],
+      "productionNotes": {
+        "visual": "Mother-like voice stays off-screen; Arjun turns; no creature shown.",
+        "sfx": [
+          {
+            "cue": "scene start",
+            "effect": "Wind dies out"
+          },
+          {
+            "cue": "under mysterious voice",
+            "effect": "Subtle room resonance, post-production only"
+          }
+        ]
+      }
+    },
+    {
+      "chapter": "दरवाज़ा मत खोलना",
+      "location": "देवगढ़",
+      "environment": "mountain_valley",
+      "lighting": "night",
+      "weather": "clear",
+      "camera": "push",
+      "speed": 0.94,
+      "actors": [
+        {
+          "asset": "अर्जुन",
+          "x": 0.34,
+          "y": 0.83,
+          "color": "#8f795d",
+          "view": "three-quarter"
+        },
+        {
+          "asset": "गौरी",
+          "x": 0.51,
+          "y": 0.83,
+          "color": "#365d47",
+          "view": "three-quarter",
+          "expression": "sad"
+        },
+        {
+          "asset": "किशन",
+          "x": 0.68,
+          "y": 0.83,
+          "color": "#a57545",
+          "view": "three-quarter"
+        }
+      ],
+      "speech": [
+        {
+          "speaker": "गौरी",
+          "text": "रुको अर्जुन! तुम्हारी माँ को मरे हुए पाँच साल हो चुके हैं।"
+        },
+        {
+          "text": "अर्जुन का हाथ वहीं ठहर गया। बाहर से आने वाली दस्तक अचानक बंद हो गई।"
+        }
+      ],
+      "productionNotes": {
+        "visual": "Gauri warns Arjun; keep same blocking; door close-up in later asset pass.",
+        "sfx": [
+          {
+            "cue": "after Gauri dialogue",
+            "effect": "Single faint knock then silence"
+          }
+        ]
+      }
+    },
+    {
+      "chapter": "घर के भीतर",
+      "location": "देवगढ़",
+      "environment": "mountain_valley",
+      "lighting": "night",
+      "weather": "clear",
+      "camera": "push",
+      "speed": 0.88,
+      "actors": [
+        {
+          "asset": "अर्जुन",
+          "x": 0.34,
+          "y": 0.83,
+          "color": "#8f795d",
+          "view": "three-quarter"
+        },
+        {
+          "asset": "गौरी",
+          "x": 0.51,
+          "y": 0.83,
+          "color": "#365d47",
+          "view": "three-quarter",
+          "expression": "sad"
+        },
+        {
+          "asset": "किशन",
+          "x": 0.68,
+          "y": 0.83,
+          "color": "#a57545",
+          "view": "three-quarter",
+          "action": "turn"
+        }
+      ],
+      "speech": [
+        {
+          "text": "तभी किशन ने धीरे से अपना सिर घुमाया। उसकी नज़र अर्जुन और गौरी के पीछे किसी चीज़ पर टिक गई।"
+        }
+      ],
+      "productionNotes": {
+        "visual": "Kishan turns slowly, no reveal of what he sees.",
+        "sfx": [
+          {
+            "cue": "under narration",
+            "effect": "Low room tone, soft floorboard creak"
+          }
+        ]
+      }
+    },
+    {
+      "chapter": "दादी...",
+      "location": "देवगढ़",
+      "environment": "mountain_valley",
+      "lighting": "night",
+      "weather": "clear",
+      "camera": "push",
+      "speed": 0.8,
+      "actors": [
+        {
+          "asset": "अर्जुन",
+          "x": 0.34,
+          "y": 0.83,
+          "color": "#8f795d",
+          "view": "three-quarter"
+        },
+        {
+          "asset": "गौरी",
+          "x": 0.51,
+          "y": 0.83,
+          "color": "#365d47",
+          "view": "three-quarter",
+          "expression": "sad"
+        },
+        {
+          "asset": "किशन",
+          "x": 0.68,
+          "y": 0.83,
+          "color": "#a57545",
+          "view": "three-quarter"
+        }
+      ],
+      "speech": [
+        {
+          "speaker": "किशन",
+          "text": "पिताजी... दादी बाहर नहीं हैं। वो तो हमारे पीछे खड़ी हैं।"
+        }
+      ],
+      "productionNotes": {
+        "visual": "Hold on family reaction; do not show creature; hard cut to black in post-production.",
+        "sfx": [
+          {
+            "cue": "after line",
+            "effect": "Short horror impact followed by silence"
+          }
+        ]
+      },
+      "narration": {
+        "actions": [
+          {
+            "lineIndex": 0,
+            "duration": 2.5,
+            "action": "hold"
+          }
+        ]
+      }
+    }
+  ]
+}
