@@ -4,6 +4,7 @@ import sets from '../historical/sets.json' with {type:'json'}
 import people from '../historical/characters.json' with {type:'json'}
 import maps from '../historical/maps.json' with {type:'json'}
 import plates from '../historical/backgrounds.json' with {type:'json'}
+import archives from '../historical/archive.json' with {type:'json'}
 import dictionary from '../historical/pronunciation.json' with {type:'json'}
 
 export function historicalScene(doc,s,mode){
@@ -12,6 +13,10 @@ export function historicalScene(doc,s,mode){
  if(!Number.isInteger(h.year)||h.year<sets[h.set].from||h.year>1945)throw Error('Year outside set range')
  if(doc.meta?.kind!=='documentary'||!Number.isInteger(h.source)||!doc.meta.sources[h.source])throw Error('Missing historical source')
  if(h.set==='portrait1938'&&(h.year!==1938||h.plate||s.background||doc.meta.sources[h.source].url!=='https://commons.wikimedia.org/wiki/File:Bundesarchiv_Bild_183-H1216-0500-002,_Adolf_Hitler.jpg'))throw Error('Invalid archive still')
+ if(h.archive!==undefined){
+  const a=Object.hasOwn(archives,h.archive)&&archives[h.archive]
+  if(!a||a.set!==h.set||!a.years.includes(h.year)||mode!=='2d'||h.plate||s.background||h.residents?.length||s.actors?.length||s.map||s.prop||s.steps||s.speech?.some(l=>l.speaker)||s.narration?.lines?.some(l=>l.speaker))throw Error('Invalid archive scene: requires a matching date/set, strict 2d and no synthetic overlays')
+ }
  if(h.set==='atlas'&&!Object.hasOwn(maps,h.year))throw Error('No border snapshot for year')
  const spatial=['government','chamber','memory','street','ruins']
  if(mode!=='2d'&&!spatial.includes(h.set))throw Error('This historical plate requires 2d')
@@ -49,4 +54,13 @@ export function approvedPlate(id){
   if(createHash('sha256').update(png).digest('hex')!==meta.sha256)throw Error('Historical plate hash mismatch')
   return 'data:image/png;base64,'+png.toString('base64')
  }
+}
+
+// Only reviewed and hash-pinned archive files can be rendered. Never fall back to AI.
+export function archivePhoto(id){
+ if(!Object.hasOwn(archives,id))throw Error('Unknown archive photograph')
+ const meta=archives[id]
+ const bytes=fs.readFileSync('models/archive/'+id+'.jpg')
+ if(bytes.length!==meta.bytes||createHash('sha256').update(bytes).digest('hex')!==meta.sha256)throw Error('Archive photograph hash mismatch: '+id)
+ return {meta,bg:'data:image/jpeg;base64,'+bytes.toString('base64')}
 }

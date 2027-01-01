@@ -1,0 +1,63 @@
+{
+  "streams": [
+    {
+      "codec_type": "video",
+      "width": 1280,
+      "height": 720,
+      "duration": "69.583333",
+      "nb_frames": "1670"
+    },
+    {
+      "codec_type": "audio",
+      "duration": "69.583000",
+      "nb_frames": "1632"
+    }
+  ],
+  "fps": 24,
+  "sha256": "c2af7e1c343852aec4b0dac09ed95c2c3ba5431ec36b7235ea7878b03036b20b",
+  "decoded": true,
+  "originalSha256": "ac1fcb62f157342c45e0923aa33b79bd467f9e018a2c5c243221d44d1b907eab",
+  "audioPacketHash": "SHA256=1fb439fb3fbc1eab52c1049116d408926f6a8af66f77a74ae5bc7ef09ed8f92e",
+  "audioIdentical": true,
+  "subtitlesIdentical": true,
+  "archiveScenes": 8,
+  "sync": {
+    "delta_seconds": 0.000333,
+    "frames": 1670,
+    "line_rms": [
+      0.05994,
+      0.0578,
+      0.0521,
+      0.05554,
+      0.05591,
+      0.05871,
+      0.05709,
+      0.04933,
+      0.05301,
+      0.04993,
+      0.06115,
+      0.05704,
+      0.05578,
+      0.04976,
+      0.05805,
+      0.05254,
+      0.05911,
+      0.05801,
+      0.05272
+    ]
+  },
+  "localTests": {
+    "nodePassed": 83,
+    "typescript": "pass",
+    "pythonPassed": 3,
+    "workflowValidation": "pass",
+    "legacyStoryParse": [
+      "Bhopal",
+      "Raniganj",
+      "Kargil"
+    ],
+    "archiveFreshDownloadAndCache": "pass",
+    "fullEpisodeRendered": false,
+    "freshVoiceInference": false
+  }
+}

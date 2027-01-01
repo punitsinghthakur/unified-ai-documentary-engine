@@ -1,0 +1,142 @@
+{
+  "berlin-street-1945": {
+    "source": "https://commons.wikimedia.org/wiki/File:Destruction_in_a_Berlin_street.jpg",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/a/af/Destruction_in_a_Berlin_street.jpg",
+    "sha256": "d1a89930faa2fff2c9bf5a9ab346460ae5fe2b5316bbb253e35a8a4aa006dbb9",
+    "bytes": 261930,
+    "width": 1300,
+    "height": 1281,
+    "caption": "बर्लिन, जून 1945",
+    "kind": "photo",
+    "date": "1945-06-03",
+    "place": "Berlin, Germany",
+    "credit": "Sgt A Wilkes / IWM BU 8604",
+    "license": "Public domain (UK Government)",
+    "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+    "set": "ruins",
+    "years": [
+      1945
+    ],
+    "note": "Postwar street; not the railway station in the 1930 image."
+  },
+  "berlin-station-1930": {
+    "source": "https://commons.wikimedia.org/wiki/File:Bundesarchiv_Bild_183-1987-0911-501%2C_Berlin%2C_S-Bahnhof_Warschauer_Strasse.jpg",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/8/84/Bundesarchiv_Bild_183-1987-0911-501%2C_Berlin%2C_S-Bahnhof_Warschauer_Strasse.jpg",
+    "sha256": "bc890582a8e2f9de51af698c69f1af95ee3756a6bbeb7e545f2789649d6e59cb",
+    "bytes": 90715,
+    "width": 800,
+    "height": 570,
+    "caption": "बर्लिन, 1930",
+    "kind": "photo",
+    "date": "1930",
+    "place": "Warschauer Straße, Berlin",
+    "credit": "Bundesarchiv Bild 183-1987-0911-501 / unknown",
+    "license": "CC BY-SA 3.0 DE",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/de/",
+    "set": "street",
+    "years": [
+      1930
+    ],
+    "note": "Prewar station and bridge; not a matching before/after location."
+  },
+  "weimar-refugees-1945": {
+    "source": "https://commons.wikimedia.org/wiki/File:Fl%C3%BCchtlinge_bei_der_Weiterfahrt_in_Weimar_1945.jpg",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/b/ba/Fl%C3%BCchtlinge_bei_der_Weiterfahrt_in_Weimar_1945.jpg",
+    "sha256": "abf51850aea60d7c1c2497d3655a443ae7a781d443e1d19defadf3f66c3e59d6",
+    "bytes": 404121,
+    "width": 900,
+    "height": 708,
+    "caption": "वाइमर के शरणार्थी, 1945",
+    "kind": "photo",
+    "date": "1945",
+    "place": "Weimar, Germany",
+    "credit": "U.S. Army Center of Military History / unknown",
+    "license": "Public domain (US federal government)",
+    "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+    "set": "ruins",
+    "years": [
+      1945
+    ],
+    "note": "Actual refugees; no individual identity or family separation is asserted."
+  },
+  "reichstag-1932": {
+    "source": "https://commons.wikimedia.org/wiki/File:Bundesarchiv_Bild_146-1998-010-12%2C_Berlin%2C_Reichstagsgeb%C3%A4ude.jpg",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/8/81/Bundesarchiv_Bild_146-1998-010-12%2C_Berlin%2C_Reichstagsgeb%C3%A4ude.jpg",
+    "sha256": "83abdc65de5723c285b7594ca4f19cf88908d131dfb979227fedfaa8580eead7",
+    "bytes": 85190,
+    "width": 800,
+    "height": 586,
+    "caption": "राइखस्टाग, बर्लिन, 1932",
+    "kind": "photo",
+    "date": "1932",
+    "place": "Berlin, Germany",
+    "credit": "Bundesarchiv Bild 146-1998-010-12 / unknown",
+    "license": "CC BY-SA 3.0 DE",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/de/",
+    "set": "government",
+    "years": [
+      1933
+    ],
+    "note": "Contextual parliament exterior, not a picture of the 1933 appointment or chancellery."
+  },
+  "reichstag-chamber-1932": {
+    "source": "https://commons.wikimedia.org/wiki/File:Bundesarchiv_Bild_102-13850%2C_Berlin%2C_Sitzung_des_Reichstages.jpg",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/f/f9/Bundesarchiv_Bild_102-13850%2C_Berlin%2C_Sitzung_des_Reichstages.jpg",
+    "sha256": "8320fd3e4f6da7ef8b468225de451e5530fb7b8e39fbbe7458a8d668f4101a34",
+    "bytes": 69808,
+    "width": 800,
+    "height": 551,
+    "caption": "राइखस्टाग की बैठक, 1932",
+    "kind": "photo",
+    "date": "1932-09-12",
+    "place": "Berlin, Germany",
+    "credit": "Bundesarchiv Bild 102-13850 / unknown",
+    "license": "CC BY-SA 3.0 DE",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/de/",
+    "set": "chamber",
+    "years": [
+      1933
+    ],
+    "note": "Contextual 1932 parliamentary sitting, not a 1933 event."
+  },
+  "berlin-arcade-1945": {
+    "source": "https://commons.wikimedia.org/wiki/File:Destruction_in_the_Linden_Passage.jpg",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/9/91/Destruction_in_the_Linden_Passage.jpg",
+    "sha256": "a8dbdfc796d4e1e01acf0afb4757d54bbf06aa37c140022ca824b7e414fe34c3",
+    "bytes": 248845,
+    "width": 1300,
+    "height": 1281,
+    "caption": "लिंडेन पैसेज, बर्लिन, 1945",
+    "kind": "photo",
+    "date": "1945-06-03",
+    "place": "Berlin, Germany",
+    "credit": "Sgt A Wilkes / IWM BU 8608",
+    "license": "Public domain (UK Government)",
+    "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+    "set": "ruins",
+    "years": [
+      1945
+    ],
+    "note": "Postwar shopping arcade."
+  },
+  "ischl-1890s": {
+    "source": "https://commons.wikimedia.org/wiki/File:Ischl%2C_Upper_Austria%2C_Austria-Hungary%2C_1890s.jpg",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/ff/Ischl%2C_Upper_Austria%2C_Austria-Hungary%2C_1890s.jpg/1280px-Ischl%2C_Upper_Austria%2C_Austria-Hungary%2C_1890s.jpg",
+    "sha256": "05afe528477a1b63bbf50f5385f7fa30a86cc0c749da429bd428599974da3377",
+    "bytes": 476724,
+    "width": 1280,
+    "height": 934,
+    "caption": "इशल, ऑस्ट्रिया, 1890 का दशक",
+    "kind": "photochrom",
+    "date": "1890s",
+    "place": "Bad Ischl, Austria-Hungary",
+    "credit": "Photoglob Zürich / Detroit Publishing Co. / Library of Congress ppmsc.09250",
+    "license": "Public Domain Mark (assumed old expiry)",
+    "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+    "set": "street",
+    "years": [
+      1889
+    ],
+    "note": "Historical photochrom print, not a photograph of Braunau or 1889. Commons marks PD but notes theoretical uncertainty in country of origin; check jurisdiction before publication. Restoration by trialsanderrors."
+  }
+}

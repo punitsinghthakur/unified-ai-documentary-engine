@@ -27,3 +27,26 @@ test('historical strict modes and browser module graph',()=>{
  assert.throws(()=>change({set:'newspaper',year:1933,source:0},'3d'))
  assert.ok(buildSync({bundle:true,entryPoints:['unified/frame.js'],write:false}).outputFiles[0].contents.length>0)
 })
+test('archive assets are explicitly allowed by set, year and strict 2D only',()=>{
+ const h={set:'ruins',year:1945,source:0,archive:'berlin-street-1945'}
+ assert.equal(change(h).scenes[0].history.archive,h.archive)
+ for(const mode of ['hybrid','3d'])assert.throws(()=>change(h,mode),/archive scene/)
+ for(const altered of [{archive:'unknown'},{set:'street'},{year:1944},{plate:'ruins1945'},{residents:['reader']}])assert.throws(()=>change({...h,...altered}))
+ const d=JSON.parse(raw)
+ for(const extra of [{background:'fake'},{actors:[{asset:'reader'}]},{map:[[0,0],[1,1]]},{speech:[{speaker:'reader',text:'Hello'}]}]){
+  assert.throws(()=>parse(JSON.stringify({...d,scenes:[{...d.scenes[1],...extra}]})),/archive scene/)
+ }
+})
+test('each selected historical archival photo has a pinned source and actual date',()=>{
+ const a=JSON.parse(fs.readFileSync('historical/archive.json'))
+ const scenes=parse(raw).scenes.filter(s=>s.history.archive)
+ assert.equal(scenes.length,8)
+ for(const s of scenes){
+  const row=a[s.history.archive]
+  assert.match(row.sha256,/^[a-f0-9]{64}$/)
+  assert.match(row.source,/^https:\/\/commons.wikimedia.org\/wiki\/File:/)
+  assert.match(row.url,/^https:\/\/upload.wikimedia.org\//)
+  for(const k of ['date','place','credit','license','licenseUrl','caption','note'])assert.ok(row[k])
+  assert.ok(row.width>0&&row.height>0&&row.bytes>0)
+ }
+})

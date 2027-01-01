@@ -1,4 +1,4 @@
-import {borders,approvedPlate} from './history.mjs'
+import {borders,approvedPlate,archivePhoto} from './history.mjs'
 import fs from 'node:fs'
 import path from 'node:path'
 import {chromium} from 'playwright-core'
@@ -44,6 +44,7 @@ for(const s of doc.scenes){
  s.startSeconds=elapsed
  elapsed+=s.frames/fps
  if(s.history?.plate)s.history.plateUsed=!!approvedPlate(s.history.plate)
+ if(s.history?.archive)s.archiveMeta=archivePhoto(s.history.archive).meta
 }
 fs.writeFileSync(dest+'.plan.json',JSON.stringify(doc,null,2))
 fs.writeFileSync(dest+'.pcm',audio)
@@ -55,6 +56,7 @@ const clips=[]
 try{
  for(const s of doc.scenes){
   let bg=s.history?.plate?approvedPlate(s.history.plate):undefined
+  if(s.history?.archive){const a=archivePhoto(s.history.archive);bg=a.bg;s.archiveMeta=a.meta}
   if(s.history?.set==='atlas')s.regions=borders(s.history.year)
   if(s.background){
    for(const f of fs.readdirSync('approved').filter(x=>/^[a-f0-9]{64}\.json$/.test(x))){

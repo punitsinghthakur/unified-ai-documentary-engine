@@ -64,7 +64,8 @@
       "history": {
         "set": "ruins",
         "year": 1945,
-        "source": 0
+        "source": 0,
+        "archive": "berlin-street-1945"
       },
       "chapter": "विनाश की तस्वीर",
       "text": "साल उन्नीस सौ पैंतालीस।",
@@ -79,14 +80,14 @@
         "set": "ruins",
         "year": 1945,
         "source": 0,
-        "plate": "ruins1945"
+        "archive": "berlin-arcade-1945"
       },
-      "chapter": "यूरोप  /  1945",
+      "chapter": "युद्ध के बाद का यूरोप",
       "text": "यूरोप के कई शहर मलबे में बदल चुके थे।",
       "speed": 0.88,
       "animationMode": "2d",
       "camera": "pan",
-      "weather": "rain"
+      "weather": "clear"
     },
     {
       "environment": "historical",
@@ -94,11 +95,7 @@
         "set": "street",
         "year": 1930,
         "source": 0,
-        "residents": [
-          "reader",
-          "commuter",
-          "pupil"
-        ]
+        "archive": "berlin-station-1930"
       },
       "chapter": "युद्ध से पहले",
       "text": "जिन सड़कों पर कभी जिंदगी दौड़ती थी,",
@@ -113,14 +110,14 @@
         "set": "ruins",
         "year": 1945,
         "source": 0,
-        "plate": "ruins1945"
+        "archive": "berlin-street-1945"
       },
-      "chapter": "उन्हीं सड़कों पर  /  1945",
+      "chapter": "युद्ध के बाद की सड़कें",
       "text": "वहां अब तबाही के निशान दिखाई दे रहे थे।",
       "speed": 0.88,
       "animationMode": "2d",
       "camera": "push",
-      "weather": "rain"
+      "weather": "clear"
     },
     {
       "environment": "historical",
@@ -128,10 +125,7 @@
         "set": "ruins",
         "year": 1945,
         "source": 0,
-        "residents": [
-          "reader",
-          "commuter"
-        ]
+        "archive": "weimar-refugees-1945"
       },
       "chapter": "विस्थापन",
       "text": "लाखों परिवार अपने घरों से बेघर हो चुके थे।",
@@ -187,11 +181,12 @@
       "history": {
         "set": "government",
         "year": 1933,
-        "source": 3
+        "source": 3,
+        "archive": "reichstag-1932"
       },
-      "chapter": "सत्ता का केंद्र",
+      "chapter": "सत्ता की ओर बढ़ता जर्मनी",
       "speed": 0.88,
-      "animationMode": "hybrid",
+      "animationMode": "2d",
       "camera": "pan",
       "weather": "clear",
       "speech": [
@@ -223,9 +218,9 @@
         "set": "street",
         "year": 1889,
         "source": 5,
-        "plate": "austria1889"
+        "archive": "ischl-1890s"
       },
-      "chapter": "ऑस्ट्रिया  /  1889",
+      "chapter": "जन्म का कालखंड",
       "text": "आखिर कौन था यह व्यक्ति?",
       "speed": 0.88,
       "animationMode": "2d",
@@ -237,12 +232,13 @@
       "history": {
         "set": "chamber",
         "year": 1933,
-        "source": 3
+        "source": 3,
+        "archive": "reichstag-chamber-1932"
       },
-      "chapter": "लोकतंत्र का अंत",
+      "chapter": "लोकतंत्र का संकट",
       "text": "कैसे एक साधारण परिवार में जन्मा इंसान जर्मनी का तानाशाह बन गया?",
       "speed": 0.88,
-      "animationMode": "hybrid",
+      "animationMode": "2d",
       "camera": "push",
       "weather": "clear"
     },
