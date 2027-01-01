@@ -1,3 +1,4 @@
+import {horrorImage} from './horror-assets.mjs'
 import {borders,approvedPlate,archivePhoto} from './history.mjs'
 import fs from 'node:fs'
 import path from 'node:path'
@@ -64,7 +65,7 @@ if(!Number.isInteger(workers)||workers<1||workers>4)throw Error('RENDER_WORKERS 
 const browser=await chromium.launch({executablePath:process.env.CHROME||'/usr/bin/chromium',args:['--enable-unsafe-swiftshader','--use-angle=swiftshader']})
 const clips=new Array(doc.scenes.length)
 async function renderScene(s,index){
-  let bg=s.history?.plate?approvedPlate(s.history.plate):undefined
+  let bg=s.horror?horrorImage(s):s.history?.plate?approvedPlate(s.history.plate):undefined
   if(s.history?.archive){const a=archivePhoto(s.history.archive);bg=a.bg;s.archiveMeta=a.meta}
   if(s.history?.set==='atlas')s.regions=borders(s.history.year)
   if(s.background){

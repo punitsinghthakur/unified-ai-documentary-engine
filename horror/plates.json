@@ -1,0 +1,91 @@
+{
+  "source": "Original AI-generated cinematic story plates, visually reviewed for fictional Raktvan episode 1; no external source assets. JPEG contact sheets retained to keep repository size small.",
+  "files": {
+    "exteriors": {
+      "path": "horror/devgarh-exteriors.jpg",
+      "sha256": "2ed0fec60d045f499bb5692f1007ee5a38de464a3cc5536b0460cc1d4d6ce7d5",
+      "width": 1086,
+      "height": 1448
+    },
+    "family": {
+      "path": "horror/devgarh-family.jpg",
+      "sha256": "12ae2a6c30d1d679cb6102bd6966ce2ff2ab9282b18529d62fceccd073232ab2",
+      "width": 941,
+      "height": 1672
+    }
+  },
+  "plates": {
+    "village": {
+      "file": "exteriors",
+      "crop": [
+        0,
+        0,
+        0.5,
+        0.5
+      ]
+    },
+    "banyan": {
+      "file": "exteriors",
+      "crop": [
+        0.5,
+        0,
+        0.5,
+        0.5
+      ]
+    },
+    "forest": {
+      "file": "exteriors",
+      "crop": [
+        0,
+        0.5,
+        0.5,
+        0.5
+      ]
+    },
+    "footprints": {
+      "file": "exteriors",
+      "crop": [
+        0.5,
+        0.5,
+        0.5,
+        0.5
+      ]
+    },
+    "family": {
+      "file": "family",
+      "crop": [
+        0,
+        0,
+        0.5,
+        0.5
+      ]
+    },
+    "door": {
+      "file": "family",
+      "crop": [
+        0.5,
+        0,
+        0.5,
+        0.5
+      ]
+    },
+    "warning": {
+      "file": "family",
+      "crop": [
+        0,
+        0.5,
+        0.5,
+        0.5
+      ]
+    },
+    "reaction": {
+      "file": "family",
+      "crop": [
+        0.5,
+        0.5,
+        0.5,
+        0.5
+      ]
+    }
+  }
+}

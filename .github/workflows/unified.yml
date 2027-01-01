@@ -177,6 +177,12 @@ jobs:
           done
           python docs/check_media.py > out/sync.json
           cat out/sync.json
+          # Captions are already burned into MP4. Keep SRT separate to prevent player auto-loading duplicates.
+          mkdir -p out/subtitles
+          for srt in out/*.srt; do
+            [[ -f "$srt" ]] || continue
+            mv "$srt" "out/subtitles/$(basename "${srt%.srt}")-captions.srt"
+          done
           for video in out/*.mp4; do
             echo "### $(basename "$video")" >> "$GITHUB_STEP_SUMMARY"
             ffprobe -v error -show_entries stream=codec_type,width,height,duration,nb_frames -of csv "$video" >> "$GITHUB_STEP_SUMMARY"

@@ -7,7 +7,7 @@
     "review": "pending",
     "year": 1998,
     "series": "रक्तवन",
-    "productionNotes": "Original fictional Indian folk horror. Target 90–120 seconds; productionNotes are editorial only and do not drive rendering. Intended delivery: 9:16 via CLI/workflow."
+    "productionNotes": "Original fictional Indian folk horror. Dedicated illustrated cinematic plates with camera motion, short captions and floating watermark. Planned Foley remains editorial only."
   },
   "config": {
     "animationMode": "2d",
@@ -20,7 +20,8 @@
     },
     "environment": {
       "fog": true
-    }
+    },
+    "horrorMode": true
   },
   "voice": "mithi:satvik",
   "voices": {
@@ -56,6 +57,11 @@
             "effect": "Low wooden creak"
           }
         ]
+      },
+      "horror": {
+        "plate": "village",
+        "camera": "push",
+        "title": true
       }
     },
     {
@@ -80,6 +86,10 @@
             "effect": "Night insects, distant owl"
           }
         ]
+      },
+      "horror": {
+        "plate": "village",
+        "camera": "pan"
       }
     },
     {
@@ -122,6 +132,10 @@
         "colors": {
           "palette": "warm"
         }
+      },
+      "horror": {
+        "plate": "banyan",
+        "camera": "push"
       }
     },
     {
@@ -150,6 +164,10 @@
             "effect": "Distant muffled scream"
           }
         ]
+      },
+      "horror": {
+        "plate": "forest",
+        "camera": "push"
       }
     },
     {
@@ -179,6 +197,10 @@
         "colors": {
           "palette": "auto"
         }
+      },
+      "horror": {
+        "plate": "footprints",
+        "camera": "pull"
       }
     },
     {
@@ -226,6 +248,10 @@
             "effect": "Three slow wooden door knocks"
           }
         ]
+      },
+      "horror": {
+        "plate": "family",
+        "camera": "push"
       }
     },
     {
@@ -282,6 +308,10 @@
             "effect": "Subtle room resonance, post-production only"
           }
         ]
+      },
+      "horror": {
+        "plate": "door",
+        "camera": "push"
       }
     },
     {
@@ -333,6 +363,10 @@
             "effect": "Single faint knock then silence"
           }
         ]
+      },
+      "horror": {
+        "plate": "warning",
+        "camera": "pan"
       }
     },
     {
@@ -381,6 +415,10 @@
             "effect": "Low room tone, soft floorboard creak"
           }
         ]
+      },
+      "horror": {
+        "plate": "reaction",
+        "camera": "push"
       }
     },
     {
@@ -438,6 +476,11 @@
             "action": "hold"
           }
         ]
+      },
+      "horror": {
+        "plate": "reaction",
+        "camera": "pull",
+        "blackout": 0.85
       }
     }
   ]

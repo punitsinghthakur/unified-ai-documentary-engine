@@ -1,3 +1,4 @@
+import {validateHorrorScene} from './horror-schema.mjs'
 import {historicalScene} from './history.mjs'
 import {configFor,modeFor} from '../scripts/config.mjs'
 import {createHash} from 'node:crypto'
@@ -31,7 +32,7 @@ export function parse(raw,json=true){
   const actors=s.actors??[...new Set(lines.map(l=>l.speaker).filter(Boolean))].map(asset=>({asset}))
   if(mode==='3d'&&actors.length)throw Error('Cast requires 2d or hybrid')
   if(s.background)requests.set(JSON.stringify([s.background,s.config?.seed??doc.config?.seed??42]),{prompt:s.background,orientation:'landscape',seed:s.config?.seed??doc.config?.seed??42})
-  return {weather:'clear',lighting:'day',camera:'push',flood:0,...s,lines,actors,mode,environment,backgroundSeed:s.config?.seed??doc.config?.seed??42,config:configFor(doc,s)}
+  return {weather:'clear',lighting:'day',camera:'push',flood:0,...s,lines,actors,mode,environment,backgroundSeed:s.config?.seed??doc.config?.seed??42,config:configFor(doc,s),...validateHorrorScene(doc,s,mode)}
  })
  return {meta:doc.meta,cast:[...cast.keys()],requests:[...requests.values()],scenes}
 }

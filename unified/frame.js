@@ -1,3 +1,4 @@
+import {drawHorrorFrame} from './horror-frame.mjs'
 import {buildPeriod} from './history3d'
 import {periodLayer} from './history2d'
 import * as T from 'three'
@@ -32,6 +33,7 @@ window.init=async({s,w:outputWidth,h:outputHeight,fps,meta,bg})=>{
   c.fillText(text,x,y,1150)
  }
  window.frame=async(i,layer)=>{
+  if(s.horror){if(!img)throw Error('Missing horror plate');return drawHorrorFrame(output,s,img,i,fps,meta)}
   const p=i/Math.max(1,s.frames-1),t=i/fps
   c.save();c.fillStyle='#142432';c.fillRect(0,0,w,h)
   if(layer){

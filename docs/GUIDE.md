@@ -72,3 +72,7 @@ Every Unified preview/full render now defaults to `untoldstory1657`, with a tran
 ## Match the Chatterbox integration sample
 
 In Unified CPU studio, use `voice: chatterbox:documentary` (first sample line) or `chatterbox:suspense` (second sample line). An explicit manual Chatterbox selection uses natural `1.0` speed for Chatterbox scenes, including the historical pilot; duration correction will not retime this selection. `original` preserves the story-authored speed. Different text can still produce different phrasing. The existing checkpoint and preset parameters are unchanged.
+
+## Cinematic horror visual mode
+
+`inbox/raktvan-ep01.json` opts into `config.horrorMode: true` for original fictional 2D stories. Each scene selects a reviewed original image plate by `horror.plate` from `horror/plates.json`, plus optional `camera` (`push`, `pan`, `pull`, `still`), `title` and `blackout` (seconds). The renderer crops and animates the shot natively in 9:16 or 16:9 with the existing watermark. The plates are cinematic still illustrations, not fully animated actors. Audio is unchanged; single short Hindi captions use estimated word timing within measured TTS line duration. The workflow stores SRT separately in `out/subtitles/` to avoid auto-loaded duplicate subtitles; the MP4 already contains captions. Foley notes remain editorial. To add a new shot, review an original image, record its exact SHA-256 and crop and select its ID in the story; unknown or modified assets fail closed.

@@ -1,3 +1,4 @@
+import {captionSegments} from './horror-captions.mjs'
 import fs from 'node:fs'
 import {execFileSync} from 'node:child_process'
 import {hash} from './story.mjs'
@@ -37,7 +38,7 @@ export function narrate(doc,fps){
    if(data.length<2400)throw Error('Empty audio')
    l.start=at;l.end=at+data.length/(2*rate)
    samples.push([Math.round(at*rate),data])
-   subs.push({...l,start:offset+at,end:offset+l.end})
+   for(const cap of s.horror?captionSegments(l):[l])subs.push({...cap,start:offset+cap.start,end:offset+cap.end})
    at=l.end+.32
   }
   s.cues=s.narration?.actions?.map(a=>({...a,at:Math.ceil(fps*s.lines[a.lineIndex].end)/fps,duration:a.duration??3}))??s.cues??[]
