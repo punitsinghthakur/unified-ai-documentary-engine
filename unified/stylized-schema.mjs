@@ -8,7 +8,13 @@ export function validateStylizedScene(doc,s,mode,environment){
  }
  if(doc.meta?.kind!=='fiction'||mode!=='3d'||s.background||s.history||s.horror||s.actors?.length||s.map||s.prop||s.steps||s.rig)throw Error('Stylized 3D requires original fiction, strict 3d and no legacy overlays')
  const st=s.stylized
- if(!st||!Object.hasOwn(registry.environments,st.set)||!registry.cameras.includes(st.camera)||!Array.isArray(st.cast)||!st.cast.length||st.cast.length>6)throw Error('Invalid stylized 3D set, camera or cast')
+ if(!st||!Object.hasOwn(registry.environments,st.set)||!registry.cameras.includes(st.camera)||!Array.isArray(st.cast)||st.cast.length>6)throw Error('Invalid stylized 3D set, camera or cast')
+ const allowedCameras={'devgarh-house':['dinner','door','warning','reaction','close-door','child','shadow'],'devgarh-village':['village','village-lamps'],'raktvan-banyan':['banyan','stone'],'raktvan-forest':['forest'],'raktvan-trail':['trail']}
+ if(!allowedCameras[st.set].includes(st.camera))throw Error('Camera does not match stylized set')
+ if(st.ambience!==undefined&&!registry.ambience.includes(st.ambience))throw Error('Invalid stylized ambience')
+ if(st.tail!==undefined&&!finite(st.tail,0,4))throw Error('Invalid stylized tail')
+ if(st.shadow!==undefined&&typeof st.shadow!=='boolean')throw Error('Invalid stylized shadow')
+ if(st.effects!==undefined&&(!Array.isArray(st.effects)||st.effects.length>8||st.effects.some(e=>!e||!registry.effects.includes(e.type)||!finite(e.volume??1,0,1)||!(e.at==='start'||e.at==='end'||Number.isInteger(e.line)&&e.line>=0&&e.line<(s.speech??s.narration?.lines??[s.text]).length))))throw Error('Invalid stylized effect')
  const ids=new Set()
  const cast=st.cast.map(a=>{
   if(!a||!Object.hasOwn(registry.characters,a.id)||ids.has(a.id)||!pos(a.position)||!registry.animations.includes(a.action)||!finite(a.facing??0,-360,360))throw Error('Invalid stylized 3D actor')

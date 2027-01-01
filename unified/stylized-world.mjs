@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {buildExterior,makeSilhouette} from './stylized-exterior.mjs'
 import {actorMotion,cameraShots,ease} from './stylized-motion.mjs'
 
 const material=(color,extra={})=>new T.MeshStandardMaterial({color,roughness:.83,...extra})
@@ -58,6 +59,11 @@ function buildPerson(parent,look){
   ellipsoid(knee,shoes,0,-.395,.062,.086,.066,.14)
   legs.push({hip,knee})
  }
+ if(look.name==='मजदूर'){
+  const e=arms[1].elbow
+  mesh(e,cyl(.026,.026,.65),material('#704c2b'),0,-.30,.12).rotation.x=Math.PI/2
+  mesh(e,box(.19,.14,.055),material('#8b9295',{metalness:.8}),0,-.30,.42)
+ }
  return {root,head,mouth,arms,legs,torso}
 }
 
@@ -109,23 +115,34 @@ function buildHouse(scene){
 }
 export function buildStylizedWorld(s,aspect){
  const scene=new T.Scene()
- scene.background=new T.Color('#17202a')
- scene.fog=new T.Fog('#21272e',10,20)
- const camera=new T.PerspectiveCamera(43,aspect,.1,40)
- const house=buildHouse(scene)
- scene.add(new T.HemisphereLight('#d8e3f0','#70513c',1.65))
- const key=new T.DirectionalLight('#ffdfae',2.25);key.position.set(2.4,5,4);key.castShadow=true
+ const indoors=s.stylized.set==='devgarh-house',day=s.lighting==='day'
+ const sky=day?'#a4b0a0':'#111e31'
+ scene.background=new T.Color(sky)
+ if(s.config.environment.fog)scene.fog=new T.Fog(indoors?'#21272e':sky,indoors?10:8,indoors?20:25)
+ const camera=new T.PerspectiveCamera(indoors?(aspect<1?51:43):48,aspect,.1,45)
+ const house=indoors?buildHouse(scene):null
+ const outside=indoors?null:buildExterior(scene,s.stylized.set)
+ const shadow=indoors&&s.stylized.shadow?makeSilhouette(scene,-.90,-1.95,1.18):null
+ scene.add(new T.HemisphereLight(day?'#e5efdd':'#b5c9e6',indoors?'#70513c':'#3b4433',indoors?1.25:day?1.60:.70))
+ const key=new T.DirectionalLight(day?'#fff1cf':indoors?'#ffdfae':'#8bacde',indoors?1.85:day?2.45:1.30);key.position.set(2.4,5,4);key.castShadow=true
  key.shadow.mapSize.set(1024,1024);key.shadow.camera.left=-5;key.shadow.camera.right=5;key.shadow.camera.top=5;key.shadow.camera.bottom=-5;key.shadow.normalBias=.025;scene.add(key)
  const cool=new T.DirectionalLight('#8babef',.65);cool.position.set(-4,2,-1);scene.add(cool)
- const lamp=new T.PointLight('#ffbc65',11,8,2);lamp.position.set(1.92,1.65,-2.47);scene.add(lamp)
+ const lamp=new T.PointLight('#ffbc65',11,8,2);lamp.position.set(1.92,1.65,-2.47);if(indoors)scene.add(lamp)
  const cast=s.stylized.cast.map(a=>({a,model:buildPerson(scene,a.look)}))
  const shot=cameraShots[s.stylized.camera]
  function update(t,p,line,volume=0){
   const q=ease(p)
   camera.position.set(...shot.from.map((v,i)=>v+shot.move[i]*q))
   camera.lookAt(...shot.to)
-  lamp.intensity=11+Math.sin(t*9)*.8+Math.sin(t*17)*.25
-  house.wick.scale.y=.137*(1+.10*Math.sin(t*12))
+  if(house){lamp.intensity=11+Math.sin(t*9)*.8+Math.sin(t*17)*.25;house.wick.scale.y=.137*(1+.10*Math.sin(t*12))}
+  if(shadow){shadow.visible=p>.63;shadow.position.z=-1.95+.15*ease((p-.63)/.37)}
+  if(outside?.shadow){outside.shadow.visible=!!s.stylized.shadow&&p>.50;outside.shadow.position.x=1.2+ease(p)*.85;outside.shadow.rotation.y=-.4}
+  if(outside?.crown){
+   const cut=s.stylized.camera==='stone'
+   outside.crown.rotation.z=cut?-1.30:-1.30*ease((p-.74)/.26)
+   outside.stone.rotation.y=cut?.05*Math.sin(t*3):0
+   outside.links[0].position.x=.49+(cut?.37*ease(p):0)
+  }
   for(const {a,model:m} of cast){
    const pose=actorMotion(a,t,p,line?.speaker===a.look.name,volume)
    m.root.position.set(pose.x,pose.y*a.look.heightScale,pose.z);m.root.rotation.y=pose.yaw

@@ -26,6 +26,9 @@ export function makeStylizedFrame({s,w,h,fps}){
    c.fillStyle='#101010ce';c.fillRect(w*.08,y-size*.25,w*.84,rows.length*step+size*.5)
    c.fillStyle='#fff';rows.forEach((r,j)=>c.fillText(r,w/2,y+(j+.5)*step,maxWidth));c.restore()
   }
+  if(s.stylized.camera==='shadow'&&p>.93){
+   c.save();c.globalAlpha=Math.min(1,(p-.93)/.07);c.fillStyle='#080a0c';c.fillRect(0,0,w,h);c.restore()
+  }
   drawWatermark(output,s.config.watermark,(s.startSeconds??0)+t)
   return output.toDataURL('image/jpeg',.935).split(',')[1]
  }

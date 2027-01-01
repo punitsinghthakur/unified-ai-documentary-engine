@@ -6,6 +6,26 @@
       "kind": "interior",
       "era": 1998,
       "description": "Mud-plastered Devgarh home, tiled wooden door, lamp, woven floor mat and dinner props."
+    },
+    "devgarh-village": {
+      "kind": "exterior",
+      "era": 1998,
+      "description": "Reusable 3D village lanes, tiled mud homes and lamps."
+    },
+    "raktvan-banyan": {
+      "kind": "exterior",
+      "era": 1998,
+      "description": "Ancient banyan, roots, chained stone and axe."
+    },
+    "raktvan-forest": {
+      "kind": "exterior",
+      "era": 1998,
+      "description": "Forest track with trees, mist and hidden figure."
+    },
+    "raktvan-trail": {
+      "kind": "exterior",
+      "era": 1998,
+      "description": "Forest ground, abandoned sandals and reversed tracks."
     }
   },
   "characters": {
@@ -38,6 +58,16 @@
       "hair": "#252321",
       "style": "short",
       "age": "child"
+    },
+    "worker": {
+      "name": "मजदूर",
+      "heightScale": 1.02,
+      "skin": "#99623d",
+      "clothes": "#77634b",
+      "pants": "#66533e",
+      "hair": "#241e19",
+      "style": "short",
+      "age": "adult"
     }
   },
   "animations": [
@@ -46,19 +76,51 @@
     "walk",
     "reach",
     "warn",
-    "look"
+    "look",
+    "chop",
+    "fear",
+    "listen"
   ],
   "cameras": [
     "dinner",
     "door",
     "warning",
-    "reaction"
+    "reaction",
+    "village",
+    "village-lamps",
+    "banyan",
+    "stone",
+    "forest",
+    "trail",
+    "close-door",
+    "child",
+    "shadow"
   ],
   "props": [
     "wooden-door",
     "oil-lamp",
     "woven-mat",
     "dinner-plates",
-    "clay-pot"
+    "clay-pot",
+    "banyan",
+    "chained-stone",
+    "axe",
+    "sandals",
+    "footprints",
+    "forest-silhouette"
+  ],
+  "ambience": [
+    "wind",
+    "night",
+    "room",
+    "forest"
+  ],
+  "effects": [
+    "axe",
+    "chain",
+    "knock",
+    "rustle",
+    "impact",
+    "creak"
   ]
 }

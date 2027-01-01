@@ -31,7 +31,7 @@ test('walking changes position, poses are deterministic and talking drives mouth
  assert.ok(actorMotion(g,1,.5,true,.6).mouth>0)
  assert.equal(actorMotion(g,1,.5,false,.6).mouth,0)
  assert.ok(actorMotion(g,1,.5).armL<0)
- assert.equal(Object.keys(cameraShots).length,4)
+ assert.ok(Object.keys(cameraShots).length>=13)
 })
 test('Three world has real geometry, original cast and a native portrait camera',async t=>{
  let T;try{T=await import('three')}catch(e){if(e.code==='ERR_MODULE_NOT_FOUND')return t.skip('Run npm ci for Three scene graph check');throw e}
