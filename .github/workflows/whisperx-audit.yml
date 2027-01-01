@@ -47,7 +47,7 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y ffmpeg
           python -m pip install --no-cache-dir torch==2.8.0 torchaudio==2.8.0 torchvision==0.23.0 --index-url https://download.pytorch.org/whl/cpu
-          python -m pip install --no-cache-dir whisperx==3.8.6
+          python -m pip install --no-cache-dir whisperx==3.8.6 silero-vad==6.3
       - name: Audit actual Hindi soundtrack against render plan
         run: |
           video="source/$STEM.mp4"

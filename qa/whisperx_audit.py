@@ -52,6 +52,26 @@ def report(plan, recognized_segments, aligned):
             "wordTimestamps":timed,
             "notes":"ASR estimates only; punctuation ignored, numeric spellings and Hindi variants may raise WER. Speaker labels come from the render plan, not diarization. Flagged lines require listening; no captions are produced."}
 
+def packaged_silero():
+    """Use official wheel's bundled model, not torch.hub's live GitHub API.
+    WhisperX 3.8.6 supports injecting a Vad instance into load_model.
+    Inherit its call/merge/preprocess behavior, only replace model initialization.
+    """
+    from silero_vad import load_silero_vad, get_speech_timestamps, read_audio
+    from whisperx.vads.silero import Silero
+    from whisperx.vads.vad import Vad
+
+    class PackagedSilero(Silero):
+        def __init__(self):
+            Vad.__init__(self, .5)
+            self.vad_onset = .5
+            self.chunk_size = 30
+            self.vad_pipeline = load_silero_vad(onnx=False)
+            self.get_speech_timestamps = get_speech_timestamps
+            self.read_audio = read_audio
+
+    return PackagedSilero()
+
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("--video",type=Path,required=True)
@@ -64,7 +84,7 @@ def main():
     import whisperx
     torch.set_num_threads(4)
     audio=whisperx.load_audio(str(args.video))
-    asr=whisperx.load_model("small","cpu",compute_type="int8",language="hi",vad_method="silero",threads=4)
+    asr=whisperx.load_model("small","cpu",compute_type="int8",language="hi",vad_model=packaged_silero(),threads=4)
     result=asr.transcribe(audio,batch_size=4)
     del asr
     import gc

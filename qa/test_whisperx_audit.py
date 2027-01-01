@@ -1,5 +1,8 @@
 import unittest
-from whisperx_audit import words, edit_distance, report
+from unittest.mock import patch, Mock
+from types import SimpleNamespace
+import sys
+from whisperx_audit import words, edit_distance, report, packaged_silero
 
 class AuditTest(unittest.TestCase):
     def test_hindi_normalization(self):
@@ -14,3 +17,26 @@ class AuditTest(unittest.TestCase):
         self.assertFalse(result["lines"][0]["review"])
         self.assertTrue(result["lines"][1]["review"])
         self.assertEqual(result["lines"][1]["speaker"],"narrator")
+
+    def test_packaged_silero_does_not_use_dynamic_hub_loader(self):
+        class Vad:
+            def __init__(self, onset):
+                self.onset = onset
+        class Silero(Vad):
+            def __init__(self, **kwargs):
+                raise AssertionError("live GitHub hub loader must not run")
+        load = Mock(return_value="bundled-model")
+        timestamps = Mock()
+        read = Mock()
+        fake = {
+            "silero_vad": SimpleNamespace(load_silero_vad=load, get_speech_timestamps=timestamps, read_audio=read),
+            "whisperx.vads.silero": SimpleNamespace(Silero=Silero),
+            "whisperx.vads.vad": SimpleNamespace(Vad=Vad),
+        }
+        with patch.dict(sys.modules, fake):
+            vad = packaged_silero()
+            self.assertIsInstance(vad, Silero)
+            self.assertEqual(vad.vad_pipeline, "bundled-model")
+            self.assertIs(vad.get_speech_timestamps, timestamps)
+            self.assertEqual(vad.chunk_size, 30)
+            load.assert_called_once_with(onnx=False)
