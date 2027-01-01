@@ -84,14 +84,14 @@ window.init=async({s,w,h,fps,meta,bg})=>{
     if(row)c.fillText(row,x,y,maxWidth)
     return y+step
    }
-   label(archive.kind==='photochrom'?'ऐतिहासिक फोटोक्रोम प्रिंट':'वास्तविक अभिलेखीय तस्वीर',74,23,'#f3c18a',900)
+   label(({photochrom:'ऐतिहासिक फोटोक्रोम प्रिंट',postcard:'ऐतिहासिक पोस्टकार्ड',print:'ऐतिहासिक प्रिंट',document:'मूल अभिलेखीय दस्तावेज़'})[archive.kind]??'वास्तविक अभिलेखीय तस्वीर',74,23,'#f3c18a',900)
    let y2=wrap(archive.caption,64,224,42,365,'#f3ede3',56)
-   const contextual=!archive.date.startsWith(String(s.history.year))
+   const contextual=archive.contextual===true||!archive.date.startsWith(String(s.history.year))
    if(contextual)y2=wrap('कालखंड का संदर्भ',64,y2+12,22,365,'#d9b78c')
    y2=Math.max(y2+32,400)
    y2=wrap(archive.credit,64,y2,18,365,'#d5dee5',25)
    y2=wrap(archive.license,64,y2+8,17,365,'#bfcbd7',23)
-   if(archive.license.startsWith('CC BY-SA'))wrap('creativecommons.org/licenses/by-sa/3.0/de/',64,y2+4,15,365,'#bfcbd7',20)
+   if(archive.license.startsWith('CC BY-SA'))wrap(archive.licenseUrl.replace(/^https:\/\//,''),64,y2+4,15,365,'#bfcbd7',20)
   }else if(meta?.kind==='documentary')label(s.history?(img?'AI पुनर्निर्माण  •  मूल फ़ुटेज नहीं':'दृश्य पुनर्निर्माण  •  मूल फ़ुटेज नहीं'):'सांकेतिक पुनर्निर्माण  •  समीक्षा प्रति',73,23,'#ffffff',854)
   if(s.environment==='highlands'&&s.mode==='hybrid'){
    c.fillStyle='#ffffff66';c.fillRect(64,581,1152,3)

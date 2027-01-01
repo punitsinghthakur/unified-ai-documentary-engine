@@ -132,7 +132,7 @@ export function periodLayer(c,s,t,p,plate){
     rect(-337+i*219,-98+j*12,110+rand(i*50+j)*85,4,'#64594b')
    }
    rect(-343,-92,642,124,'#cfbf9f')
-   text(paper?'प्रचार और बहिष्कार':'30. 01. 1933',-22,-9,48,ink)
+   text(paper?'प्रचार और बहिष्कार':s.chapter?.includes('चांसलर की नियुक्ति')?'30. 01. 1933':String(year),-22,-9,48,ink)
    rect(-228,10,414*q,6,'#9f472f')
    line(286,187,418,-122,15,'#252b2b');line(286,187,302,151,14,brass)
   }
@@ -156,6 +156,17 @@ export function periodLayer(c,s,t,p,plate){
   text('सीमाएँ सांकेतिक हैं',228,520,22)
   text('A. Ourednik  /  Historical Basemaps',1035,564,17)
  }
+ function election(){
+  rect(0,0,1280,720,ink)
+  text('जुलाई 1932 • राइखस्टाग चुनाव',640,200,45)
+  rect(208,290,864,90,'#637581')
+  rect(208,290,864*.37*q,90,'#bba370')
+  text('नाज़ी पार्टी',358,270,27)
+  text('अन्य मत',805,270,27)
+  text('लगभग 37%',368,442,52,brass)
+  text('लगभग 63%',798,442,46,bone)
+  text('बहुमत नहीं • स्रोत: USHMM, Hitler Comes to Power',640,520,23)
+ }
  function timeline(){
   rect(0,0,1280,720,ink)
   for(let i=0;i<121;i++){
@@ -173,6 +184,7 @@ export function periodLayer(c,s,t,p,plate){
   if(plate)c.drawImage(plate,0,0,1280,720)
   else if(set==='atlas')atlas()
   else if(set==='timeline')timeline()
+  else if(set==='election1932')election()
   else if(['document','radio','newspaper'].includes(set))desk()
   else if(set==='government'){
    rect(0,0,1280,720,'#9ea9aa');rect(0,207,1280,513,'#82796b')

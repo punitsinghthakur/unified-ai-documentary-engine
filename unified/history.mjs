@@ -17,6 +17,7 @@ export function historicalScene(doc,s,mode){
   const a=Object.hasOwn(archives,h.archive)&&archives[h.archive]
   if(!a||a.set!==h.set||!a.years.includes(h.year)||mode!=='2d'||h.plate||s.background||h.residents?.length||s.actors?.length||s.map||s.prop||s.steps||s.speech?.some(l=>l.speaker)||s.narration?.lines?.some(l=>l.speaker))throw Error('Invalid archive scene: requires a matching date/set, strict 2d and no synthetic overlays')
  }
+ if(h.set==='election1932'&&(h.year!==1932||mode!=='2d'||h.plate||s.background||h.archive))throw Error('Election chart requires sourced 1932 data in 2d')
  if(h.set==='atlas'&&!Object.hasOwn(maps,h.year))throw Error('No border snapshot for year')
  const spatial=['government','chamber','memory','street','ruins']
  if(mode!=='2d'&&!spatial.includes(h.set))throw Error('This historical plate requires 2d')

@@ -1,2 +1,2 @@
 full
-inbox/hitler-ep00-introduction.json
+inbox/hitler-ep00-full.json

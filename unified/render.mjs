@@ -51,10 +51,11 @@ fs.writeFileSync(dest+'.pcm',audio)
 fs.writeFileSync(dest+'.srt',srt)
 const js=buildSync({entryPoints:['unified/frame.js'],bundle:true,write:false}).outputFiles[0].text
 const bundle=hash(js)
+const workers=Number(process.env.RENDER_WORKERS||1)
+if(!Number.isInteger(workers)||workers<1||workers>4)throw Error('RENDER_WORKERS must be 1–4; default 1 for low-spec hardware')
 const browser=await chromium.launch({executablePath:process.env.CHROME||'/usr/bin/chromium',args:['--enable-unsafe-swiftshader','--use-angle=swiftshader']})
-const clips=[]
-try{
- for(const s of doc.scenes){
+const clips=new Array(doc.scenes.length)
+async function renderScene(s,index){
   let bg=s.history?.plate?approvedPlate(s.history.plate):undefined
   if(s.history?.archive){const a=archivePhoto(s.history.archive);bg=a.bg;s.archiveMeta=a.meta}
   if(s.history?.set==='atlas')s.regions=borders(s.history.year)
@@ -75,8 +76,8 @@ try{
   }
   const input={s,w,h,fps,meta:doc.meta,bg}
   const clip=cache+hash(JSON.stringify([bundle,input]))+'.mp4'
-  clips.push("file '"+path.basename(clip)+"'")
-  if(fs.existsSync(clip))continue
+  clips[index]="file '"+path.basename(clip)+"'"
+  if(fs.existsSync(clip))return
   const page=await browser.newPage()
   await page.addScriptTag({content:js})
   await page.evaluate(input=>window.init(input),input)
@@ -97,8 +98,18 @@ try{
   }finally{if(rig&&rig.exitCode===null)rig.kill();enc.stdin.end();await page.close()}
   if((await closed)[0])throw Error('Encoding failed')
   fs.renameSync(clip+'.tmp.mp4',clip)
-  console.log(s.environment,s.mode,s.frames)
- }
+  console.log('scene '+(index+1)+'/'+doc.scenes.length,s.environment,s.mode,s.frames)
+}
+let next=0,failure
+try{
+ await Promise.all(Array.from({length:Math.min(workers,doc.scenes.length)},async()=>{
+  while(!failure){
+   const index=next++
+   if(index>=doc.scenes.length)return
+   try{await renderScene(doc.scenes[index],index)}catch(e){failure=e;return}
+  }
+ }))
+ if(failure)throw failure
 }finally{await browser.close()}
 const list=cache+hash(JSON.stringify(clips))+'.txt'
 fs.writeFileSync(list,clips.join('\n'))

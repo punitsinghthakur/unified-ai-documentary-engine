@@ -50,3 +50,20 @@ test('each selected historical archival photo has a pinned source and actual dat
   assert.ok(row.width>0&&row.height>0&&row.bytes>0)
  }
 })
+test('approved full Episode 00 preserves all eight chapters and pilot opening hook',()=>{
+ const doc=parse(fs.readFileSync('inbox/hitler-ep00-full.json','utf8'))
+ const source=fs.readFileSync('scripts/hitler-ep00-narration-hi.txt','utf8').replace(/^Chapter .*$/gm,'').trim().replace(/\s+/g,' ')
+ const actual=doc.scenes.flatMap(s=>s.lines.map(l=>l.text)).join(' ')
+ assert.equal(actual,'एडॉल्फ हिटलर। कौन था यह व्यक्ति? '+source)
+ assert.equal(doc.scenes.length,90)
+ assert.equal(doc.scenes.flatMap(s=>s.lines).length,96)
+ assert.ok(doc.scenes.every(s=>s.lines.every(l=>l.voice==='mithi:satvik')))
+ assert.ok(doc.scenes.every(s=>s.history.archive!=='ischl-1890s'))
+ const ids=new Set(doc.scenes.filter(s=>s.history.archive).map(s=>s.history.archive))
+ assert.equal(ids.size,29)
+})
+test('sourced July 1932 chart cannot be used for other years or 3D',()=>{
+ assert.equal(change({set:'election1932',year:1932,source:0}).scenes[0].history.set,'election1932')
+ assert.throws(()=>change({set:'election1932',year:1933,source:0}))
+ assert.throws(()=>change({set:'election1932',year:1932,source:0},'3d'))
+})

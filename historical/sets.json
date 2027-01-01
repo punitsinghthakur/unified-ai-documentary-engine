@@ -1,13 +1,91 @@
 {
- "portrait1938":{"props":["portrait.jpg"],"from":1938},
- "street":{"props":["streetlamp","tenements","cobbles"],"from":1889},
- "government":{"props":["pediment","columns","steps"],"from":1889},
- "chamber":{"props":["benches","lectern","gallery"],"from":1889},
- "newspaper":{"props":["paper","desk","pencil"],"from":1889},
- "radio":{"props":["receiver","desk","dial"],"from":1925},
- "document":{"props":["paper","desk","pencil"],"from":1889},
- "atlas":{"props":["boundaries","graticule"],"from":1900},
- "timeline":{"props":["date track"],"from":1889},
- "ruins":{"props":["rubble","window shells","smoke"],"from":1914},
- "memory":{"props":["empty chairs","windows","light"],"from":1889}
+ "portrait1938": {
+  "props": [
+   "portrait.jpg"
+  ],
+  "from": 1938
+ },
+ "street": {
+  "props": [
+   "streetlamp",
+   "tenements",
+   "cobbles"
+  ],
+  "from": 1889
+ },
+ "government": {
+  "props": [
+   "pediment",
+   "columns",
+   "steps"
+  ],
+  "from": 1889
+ },
+ "chamber": {
+  "props": [
+   "benches",
+   "lectern",
+   "gallery"
+  ],
+  "from": 1889
+ },
+ "newspaper": {
+  "props": [
+   "paper",
+   "desk",
+   "pencil"
+  ],
+  "from": 1889
+ },
+ "radio": {
+  "props": [
+   "receiver",
+   "desk",
+   "dial"
+  ],
+  "from": 1925
+ },
+ "document": {
+  "props": [
+   "paper",
+   "desk",
+   "pencil"
+  ],
+  "from": 1889
+ },
+ "atlas": {
+  "props": [
+   "boundaries",
+   "graticule"
+  ],
+  "from": 1900
+ },
+ "timeline": {
+  "props": [
+   "date track"
+  ],
+  "from": 1889
+ },
+ "ruins": {
+  "props": [
+   "rubble",
+   "window shells",
+   "smoke"
+  ],
+  "from": 1914
+ },
+ "memory": {
+  "props": [
+   "empty chairs",
+   "windows",
+   "light"
+  ],
+  "from": 1889
+ },
+ "election1932": {
+  "props": [
+   "sourced-vote-share"
+  ],
+  "from": 1932
+ }
 }
