@@ -1,3 +1,4 @@
+import {balanceDialogue} from './dialogue-level.mjs'
 import {captionSegments} from './horror-captions.mjs'
 import fs from 'node:fs'
 import {execFileSync} from 'node:child_process'
@@ -25,6 +26,16 @@ export function narrate(doc,fps){
    execFileSync((group==='indic'?process.env.INDIC_PYTHON:group==='chatterbox'?process.env.CHATTERBOX_PYTHON:process.env.PYTHON)||'python',['unified/voice.py','batch',file],{stdio:'inherit'})
   }
  }
+ // Decode every utterance first so the reference is the actual narrator in this render.
+ const prepared=[]
+ for(const s of doc.scenes)for(const l of s.lines){
+  const speed=Number(s.speed??1)
+  if(!(speed>=.65&&speed<=1.5))throw Error('Invalid speed')
+  const data=ff('-i',l.file,'-af','atempo='+speed,'-ar','24000','-ac','1','-f','s16le','-')
+  if(data.length<2400)throw Error('Empty audio')
+  prepared.push({line:l,data})
+ }
+ const clips=new Map(balanceDialogue(prepared).map(({line,data})=>[line,data]))
  const rate=24000,pcm=[],subs=[]
  let offset=0
  for(const s of doc.scenes){
@@ -32,10 +43,7 @@ export function narrate(doc,fps){
   const samples=[]
   for(const l of s.lines){
    if(s.rig)at=Math.max(at,s.rig.speech[samples.length].start)
-   const speed=Number(s.speed??1)
-   if(!(speed>=.65&&speed<=1.5))throw Error('Invalid speed')
-   const data=ff('-i',l.file,'-af','atempo='+speed,'-ar','24000','-ac','1','-f','s16le','-')
-   if(data.length<2400)throw Error('Empty audio')
+   const data=clips.get(l)
    l.start=at;l.end=at+data.length/(2*rate)
    samples.push([Math.round(at*rate),data])
    if(s.config.subtitles)for(const cap of s.horror?captionSegments(l):[l])subs.push({...cap,start:offset+cap.start,end:offset+cap.end})
