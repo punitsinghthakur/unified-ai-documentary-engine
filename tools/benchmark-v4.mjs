@@ -10,18 +10,20 @@ import {performance} from 'node:perf_hooks'
 import {createHash} from 'node:crypto'
 import {chromium} from 'playwright-core'
 import {buildSync} from 'esbuild'
+import {readRegisteredModels} from '../unified/model-assets.mjs'
 import {parse} from '../unified/story.mjs'
 
 const fixture=process.env.BENCH_STORY||'village'
-if(!['village','riverside','weather'].includes(fixture))throw Error('Invalid benchmark fixture')
-const proof=fixture==='weather'?'inbox/raktvan-v2-dev4b1-poc.json':fixture==='riverside'?'inbox/raktvan-v2-dev4a2-poc.json':'inbox/raktvan-v2-dev4a-poc.json',source=fs.readFileSync(proof,'utf8')
-const profiles=(process.env.BENCH_PROFILES||(fixture==='weather'?'fast':fixture==='riverside'?'fast,balanced':'legacy,balanced')).split(',')
+if(!['village','riverside','weather','air'].includes(fixture))throw Error('Invalid benchmark fixture')
+const proof=fixture==='air'?'inbox/raktvan-v2-dev4b2-poc.json':fixture==='weather'?'inbox/raktvan-v2-dev4b1-poc.json':fixture==='riverside'?'inbox/raktvan-v2-dev4a2-poc.json':'inbox/raktvan-v2-dev4a-poc.json',source=fs.readFileSync(proof,'utf8')
+const profiles=(process.env.BENCH_PROFILES||(fixture==='air'||fixture==='weather'?'fast':fixture==='riverside'?'fast,balanced':'legacy,balanced')).split(',')
 if(profiles.some(p=>!['legacy','fast','balanced','cinematic'].includes(p)||(fixture!=='village'&&p==='legacy')))throw Error('Invalid benchmark profile')
-const variants=fixture==='weather'?(process.env.BENCH_VARIANTS||'off,lighting,wetness,particles,combined').split(','):['original']
-if(variants.some(v=>!['off','lighting','wetness','particles','combined','original'].includes(v)))throw Error('Invalid benchmark variant')
+const variants=fixture==='air'?(process.env.BENCH_VARIANTS||'off,ibl,dust,leaves,shafts,combined').split(','):fixture==='weather'?(process.env.BENCH_VARIANTS||'off,lighting,wetness,particles,combined').split(','):['original']
+if(variants.some(v=>!['off','lighting','wetness','particles','combined','original','ibl','dust','leaves','shafts','shadow'].includes(v)))throw Error('Invalid benchmark variant')
 const featureSubset={off:[],lighting:['lighting'],wetness:['wetness'],particles:['rain','lamp']}
+const airVariants={off:[],ibl:['ibl'],dust:['dust'],leaves:['leaves'],shafts:['shafts'],shadow:['shadow']}
 const full=process.env.BENCH_FULL==='1',w=full?1080:540,h=full?1920:960,fps=full?24:12
-const frames=2*fps,root=(fixture==='weather'?'out/dev4b1-benchmark':fixture==='riverside'?'out/dev4a2-benchmark':'out/dev4-benchmark')+(full?'-full':'')
+const frames=2*fps,root=(fixture==='air'?'out/dev4b2-benchmark'+(profiles.length===1&&profiles[0]==='balanced'?'-balanced':''):fixture==='weather'?'out/dev4b1-benchmark':fixture==='riverside'?'out/dev4a2-benchmark':'out/dev4-benchmark')+(full?'-full':'')
 fs.mkdirSync(root,{recursive:true})
 const bundle=buildSync({entryPoints:['unified/frame.js'],bundle:true,write:false}).outputFiles[0].text
 const hash=x=>createHash('sha256').update(x).digest('hex')
@@ -42,6 +44,8 @@ const results=[]
 for(const profile of profiles)for(const variant of variants){
  const label=variant==='original'?profile:profile+'-'+variant
  const doc=parse(source)
+ // Match the day moving-cast shot and night shrine shot; full narrated proof has four scenes.
+ if(fixture==='air')doc.scenes=[doc.scenes[0],doc.scenes[2]]
  const started=performance.now(),timings=[],scenes=[]
  let peak=rss()
  const sampler=setInterval(()=>{const x=rss();if(x!==null)peak=Math.max(peak??0,x)},400)
@@ -54,6 +58,7 @@ for(const profile of profiles)for(const variant of variants){
   for(const [index,s] of doc.scenes.entries()){
    s.stylized.graphicsProfile=profile;s.frames=frames;s.startSeconds=index*frames/fps
    if(fixture==='weather'&&Object.hasOwn(featureSubset,variant)){const allowed=index===0?['lighting','wetness','rain']:['lighting','wetness','lamp'];s.stylized.atmosphere.features=featureSubset[variant].filter(f=>allowed.includes(f))}
+   if(fixture==='air'&&Object.hasOwn(airVariants,variant))s.stylized.atmosphere.features=['lighting','wetness',...(index===1?['lamp']:[]),...airVariants[variant]]
    // No line timings in this geometry-only benchmark; actual TTS is unchanged.
    s.lines=[]
    const page=await browser.newPage(),errors=[]
@@ -61,7 +66,8 @@ for(const profile of profiles)for(const variant of variants){
    page.on('console',m=>{if(m.type()==='error')errors.push(m.text())})
    let start=performance.now()
    await page.addScriptTag({content:bundle})
-   await page.evaluate(input=>window.init(input),{s,w,h,fps,meta:doc.meta,models:{}})
+   const {models}=readRegisteredModels(s)
+   await page.evaluate(input=>window.init(input),{s,w,h,fps,meta:doc.meta,models})
    const initMs=performance.now()-start,times=[],stats=[]
    for(let i=0;i<frames;i++){
     start=performance.now()
@@ -76,12 +82,17 @@ for(const profile of profiles)for(const variant of variants){
    if(errors.length)throw Error('Browser render errors: '+errors.join('; '))
    if(profile!=='legacy'&&!stats[0].kit)throw Error('V4 kit did not activate')
    if(profile==='legacy'&&stats[0].kit)throw Error('Legacy unexpectedly uses V4 kit')
-   if(fixture==='weather'){
+   if(fixture==='weather'||fixture==='air'){
     const a=stats[0].atmosphere;if(!a)throw Error('Atmosphere not registered');
     if(a.features.includes('rain')&&(!a.particles.rain||!stats.some(s=>s.render.lines>=a.particles.rain)))throw Error('Rain not rendered');
     if(a.features.includes('lamp')&&(!a.particles.smoke||!a.particles.embers||!stats.some(s=>s.render.points>0)))throw Error('Lamp particles not rendered');
     if(a.features.includes('wetness')&&(!a.wetMaterials||a.wetness===stats.at(-1).atmosphere.wetness))throw Error('Wetness not animated');
     if(a.features.includes('lighting')&&!a.fog)throw Error('Fog not enabled');
+    if(a.features.includes('ibl')&&(!a.ibl?.active||a.ibl.peakRadiance<=1||!a.ibl.materials))throw Error('HDR/IBL not active');
+    if(a.features.includes('dust')&&(!a.particles.dust||!stats.some(s=>s.render.points>=a.particles.dust)))throw Error('Dust not rendered');
+    if(a.features.includes('leaves')&&!a.particles.leaves)throw Error('Leaf pool not active');
+    if(a.features.includes('shafts')&&!a.shafts)throw Error('Light shafts not active');
+    if(a.features.includes('shadow')&&profile!=='fast'&&!a.shadowBudget?.active)throw Error('Shadow budget not active');
    }
    const first=stats[0],avg=key=>Math.round(stats.reduce((n,s)=>n+s.render[key],0)/frames)
    if(!/swiftshader|software/i.test(first.backend))throw Error('Expected actual software renderer: '+first.backend)
@@ -104,6 +115,6 @@ for(const profile of profiles)for(const variant of variants){
   totalMs:performance.now()-started,peakTreeRssKiB:peak,video,videoBytes:fs.statSync(video).size,sha256:hash(fs.readFileSync(video))})
  console.log(label,JSON.stringify(results.at(-1)))
 }
-const baseline=results.find(x=>fixture==='weather'?x.variant==='off'&&x.profile===profiles[0]:x.profile===(fixture==='riverside'?'fast':'legacy'))
-const report={fixture,baselineProfile:baseline?.profile??null,baselineVariant:baseline?.variant??null,source:proof,sourceSha256:hash(source),resolution:[w,h],fps,framesPerScene:frames,notes:'Silent matched-shot graphics-only proof. One run per profile; frame-time includes browser render/readback, not encode; process-tree RSS samples every 400ms sum shared pages. Main-pass calls/triangles, not all shadow passes. Weather variants isolate feature groups on the same shots. Other fixtures compare quality, not isolated features. No production default approval.',runtime:{node:process.version,os:os.release(),cpus:os.availableParallelism(),totalRAM:os.totalmem(),three:'0.160.1'},results:results.map(x=>({...x,relativeMedianFrameTime:(()=>{const b=fixture==='weather'?results.find(r=>r.profile===x.profile&&r.variant==='off'):baseline;return b?x.medianFrameMs/b.medianFrameMs:null})()}))}
+const baseline=results.find(x=>(fixture==='weather'||fixture==='air')?x.variant==='off'&&x.profile===profiles[0]:x.profile===(fixture==='riverside'?'fast':'legacy'))
+const report={fixture,baselineProfile:baseline?.profile??null,baselineVariant:baseline?.variant??null,source:proof,sourceSha256:hash(source),resolution:[w,h],fps,framesPerScene:frames,notes:'Silent matched-shot graphics-only proof. One run per profile; frame-time includes browser render/readback, not encode; process-tree RSS samples every 400ms sum shared pages. Main-pass calls/triangles, not all shadow passes. Weather variants isolate feature groups on the same shots. Air variants keep existing lighting/wetness/lamp and isolate added effects; only day and night representative shots. Other fixtures compare quality, not isolated features. No production default approval.',runtime:{node:process.version,os:os.release(),cpus:os.availableParallelism(),totalRAM:os.totalmem(),three:'0.160.1'},results:results.map(x=>({...x,relativeMedianFrameTime:(()=>{const b=(fixture==='weather'||fixture==='air')?results.find(r=>r.profile===x.profile&&r.variant==='off'):baseline;return b?x.medianFrameMs/b.medianFrameMs:null})()}))}
 fs.writeFileSync(path.join(root,'benchmark.json'),JSON.stringify(report,null,2))

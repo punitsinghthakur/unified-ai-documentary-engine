@@ -1,5 +1,5 @@
 {
-  "version": 7,
+  "version": 8,
   "license": "Original procedural models authored for this project; no external model downloads.",
   "environments": {
     "devgarh-house": {
@@ -102,7 +102,8 @@
     "child",
     "shadow",
     "riverside-wide",
-    "shrine-bank"
+    "shrine-bank",
+    "river-path"
   ],
   "props": [
     "wooden-door",
@@ -411,6 +412,49 @@
       ],
       "license": "Original asset authored for this project",
       "source": "Procedural smoke/embers from existing shrine lamps, fixed fog and weather-dependent material mask; no downloaded assets"
+    },
+    "sunbreak-v4b2": {
+      "revision": 1,
+      "sets": [
+        "devgarh-riverside"
+      ],
+      "features": [
+        "lighting",
+        "wetness",
+        "ibl",
+        "dust",
+        "leaves",
+        "shafts",
+        "shadow"
+      ],
+      "wetness": [
+        0.65,
+        0.48
+      ],
+      "license": "Original asset authored for this project",
+      "source": "Original analytic HDR radiance/PMREM, seeded motes/leaves, depth-tested light shafts and bounded existing directional shadow map; no external downloaded assets"
+    },
+    "moonlight-v4b2": {
+      "revision": 1,
+      "sets": [
+        "devgarh-riverside"
+      ],
+      "features": [
+        "lighting",
+        "wetness",
+        "lamp",
+        "ibl",
+        "dust",
+        "leaves",
+        "shafts",
+        "shadow"
+      ],
+      "wetness": [
+        0.48,
+        0.35
+      ],
+      "license": "Original asset authored for this project",
+      "source": "Original analytic HDR radiance/PMREM, seeded motes/leaves, depth-tested light shafts and bounded existing directional shadow map; no external downloaded assets"
     }
   }
 }

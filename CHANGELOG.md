@@ -69,3 +69,8 @@ Recovered the mine engine by three-way comparison. Integrated native cartoon fra
 - Verified Dev.4a.2 CI 53162081835 (132 Node tests, narrated preview/full and QA execution); pronunciation review stays open.
 - Registry revision 7: explicit monsoon/after-rain presets, fixed-capacity rain and lamp particles, fog/direct-light controls, world-space wetness masks and rain Foley. Reuse existing environment resources and audio; visual-only off switch, no mandatory dependency or changed old scene defaults.
 - Measured local matched Fast preview feature groups plus full-resolution off/combined; 30 focused tests passed. New proof, timing manifest and CI artifacts. No speedup/production quality claims from single short runs. Added 3–5 minute 60–90 minute CPU turnaround acceptance to roadmap; actual new narrated CI pending.
+
+### V2.0.0-dev.4b.2 — HDR IBL, airborne effects and cast timing proof
+- Dev.4b.1 GitHub 53164524374 passed 137 tests, narrated preview/full and WhisperX job. Voice WER .50/CER .107 require listening; 88.63s cold voice time for 9.33s output is a production bottleneck.
+- Registry revision 8: original synthetic HDR-based IBL/PMREM, seeded dust & real instanced leaves, depth-tested tapered light shafts and optional smaller dynamic shadow maps. Old presets and defaults preserved.
+- Four-shot original longer target proof with previous Arjun/Gauri GLB revision3, mixed narration/dialogue, per-scene effective renderer data and CPU timing. Matched local software rendering and tests; cast-heavy combined Full HD local median 702.1ms/frame exceeds provisional budget, no default promotion. GitHub narrated proof pending. Actual 3–5 minute acceptance not claimed; see docs/V2-DEV4B2-AIR-IBL.md.

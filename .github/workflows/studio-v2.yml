@@ -6,7 +6,7 @@ on:
     inputs:
       story:
         description: Authored inbox JSON path
-        default: inbox/raktvan-v2-dev4b1-poc.json
+        default: inbox/raktvan-v2-dev4b2-poc.json
       quality:
         type: choice
         options: [both, preview, full]
@@ -69,7 +69,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 120
     env:
-      STORY: ${{ inputs.story || 'inbox/raktvan-v2-dev4b1-poc.json' }}
+      STORY: ${{ inputs.story || 'inbox/raktvan-v2-dev4b2-poc.json' }}
       QUALITY: ${{ inputs.quality || 'both' }}
       RATIO: ${{ inputs.ratio || '9:16' }}
       STUDIO_MODE: ${{ inputs.mode || 'original' }}
@@ -138,7 +138,7 @@ jobs:
             test -s "out/assets/$id-blender-v3.glb"
             test -s "out/assets/$id-blender-v3.json"
           done
-          STUDIO_REQUIRE_MODEL=1 node --test tests/studio-v2.test.mjs tests/family-rig.test.mjs tests/contact-rig.test.mjs tests/environment-kit.test.mjs tests/riverside-v4.test.mjs tests/atmosphere-v4.test.mjs
+          STUDIO_REQUIRE_MODEL=1 node --test tests/studio-v2.test.mjs tests/family-rig.test.mjs tests/contact-rig.test.mjs tests/environment-kit.test.mjs tests/riverside-v4.test.mjs tests/atmosphere-v4.test.mjs tests/air-effects-v4.test.mjs
       - name: Legacy regression gates and WhisperX unit tests
         run: |
           python unified/setup.py legacy
@@ -163,6 +163,13 @@ jobs:
           BENCH_STORY=weather BENCH_PROFILES=fast node tools/benchmark-v4.mjs
           BENCH_STORY=weather BENCH_PROFILES=fast BENCH_VARIANTS=off,combined BENCH_FULL=1 node tools/benchmark-v4.mjs
           cat out/dev4b1-benchmark/benchmark.json out/dev4b1-benchmark-full/benchmark.json >> "$GITHUB_STEP_SUMMARY"
+      - name: V4 cinematic HDR IBL, particles, light shafts and shadow CPU A/B
+        if: env.STORY == 'inbox/raktvan-v2-dev4b2-poc.json'
+        run: |
+          BENCH_STORY=air BENCH_PROFILES=fast node tools/benchmark-v4.mjs
+          BENCH_STORY=air BENCH_PROFILES=balanced BENCH_VARIANTS=off,shadow,combined node tools/benchmark-v4.mjs
+          BENCH_STORY=air BENCH_PROFILES=fast BENCH_VARIANTS=off,combined BENCH_FULL=1 node tools/benchmark-v4.mjs
+          cat out/dev4b2-benchmark/benchmark.json out/dev4b2-benchmark-balanced/benchmark.json out/dev4b2-benchmark-full/benchmark.json >> "$GITHUB_STEP_SUMMARY"
       - name: Install existing local speech runtime for character voices
         run: |
           python -m pip install --index-url https://download.pytorch.org/whl/cpu torch==2.8.0
@@ -245,6 +252,15 @@ jobs:
             out/dev4b1-benchmark-full/*.mp4
             out/dev4b1-benchmark-full/*.jpg
             out/dev4b1-benchmark-full/benchmark.json
+            out/dev4b2-benchmark/*.mp4
+            out/dev4b2-benchmark/*.jpg
+            out/dev4b2-benchmark/benchmark.json
+            out/dev4b2-benchmark-balanced/*.mp4
+            out/dev4b2-benchmark-balanced/*.jpg
+            out/dev4b2-benchmark-balanced/benchmark.json
+            out/dev4b2-benchmark-full/*.mp4
+            out/dev4b2-benchmark-full/*.jpg
+            out/dev4b2-benchmark-full/benchmark.json
           if-no-files-found: warn
   whisperx:
     needs: render

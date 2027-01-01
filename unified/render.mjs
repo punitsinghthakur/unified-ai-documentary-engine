@@ -114,6 +114,7 @@ async function renderScene(s,index){
   const finished=rig&&once(rig,'close')
   const frames=rig&&createInterface({input:rig.stdout})[Symbol.asyncIterator]()
   const stage=stageSize(w,h)
+  let effectiveGraphics
   if(rig)rig.stdin.end(JSON.stringify([s,stage.w,stage.h,fps]))
   try{
    for(let i=0;i<s.frames;i++){
@@ -123,10 +124,11 @@ async function renderScene(s,index){
     if(!enc.stdin.write(Buffer.from(jpeg,'base64')))await once(enc.stdin,'drain')
    }
    if(finished&&(await finished)[0])throw Error('Cartoon worker failed')
+   if(s.stylized)effectiveGraphics=await page.evaluate(()=>window.graphicsStats?.())
   }finally{if(rig&&rig.exitCode===null)rig.kill();enc.stdin.end();await page.close()}
   if((await closed)[0])throw Error('Encoding failed')
   fs.renameSync(clip+'.tmp.mp4',clip)
-  sceneTimings[index]={index,frames:s.frames,cached:false,elapsedMs:performance.now()-started}
+  sceneTimings[index]={index,frames:s.frames,cached:false,elapsedMs:performance.now()-started,effectiveGraphics}
   console.log('scene '+(index+1)+'/'+doc.scenes.length,s.environment,s.mode,s.frames)
 }
 let next=0,failure
