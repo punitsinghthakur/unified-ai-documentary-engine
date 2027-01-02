@@ -256,6 +256,134 @@
       "units": "meters",
       "status": "generated-opt-in"
     },
+    "arjun-blender-v4": {
+      "character": "arjun",
+      "format": "glb",
+      "generator": "tools/blender/build_cast.py",
+      "license": "Original asset authored for this project",
+      "file": "arjun-blender-v4.glb",
+      "manifest": "arjun-blender-v4.json",
+      "animations": {
+        "idle": "Idle",
+        "sit": "Sit",
+        "walk": "Walk",
+        "reach": "Reach",
+        "warn": "Warn",
+        "look": "Look",
+        "chop": "Chop",
+        "fear": "Fear",
+        "listen": "Listen"
+      },
+      "speechMorph": "SpeechOpen",
+      "morphs": [
+        "SpeechOpen",
+        "SpeechWide",
+        "Blink",
+        "Concern",
+        "SpeechRound"
+      ],
+      "overlayClip": "Talk",
+      "rigVersion": 3,
+      "units": "meters",
+      "status": "generated-opt-in",
+      "visualRevision": 4
+    },
+    "gauri-blender-v4": {
+      "character": "gauri",
+      "format": "glb",
+      "generator": "tools/blender/build_cast.py",
+      "license": "Original asset authored for this project",
+      "file": "gauri-blender-v4.glb",
+      "manifest": "gauri-blender-v4.json",
+      "animations": {
+        "idle": "Idle",
+        "sit": "Sit",
+        "walk": "Walk",
+        "reach": "Reach",
+        "warn": "Warn",
+        "look": "Look",
+        "chop": "Chop",
+        "fear": "Fear",
+        "listen": "Listen"
+      },
+      "speechMorph": "SpeechOpen",
+      "morphs": [
+        "SpeechOpen",
+        "SpeechWide",
+        "Blink",
+        "Concern",
+        "SpeechRound"
+      ],
+      "overlayClip": "Talk",
+      "rigVersion": 3,
+      "units": "meters",
+      "status": "generated-opt-in",
+      "visualRevision": 4
+    },
+    "kishan-blender-v4": {
+      "character": "kishan",
+      "format": "glb",
+      "generator": "tools/blender/build_cast.py",
+      "license": "Original asset authored for this project",
+      "file": "kishan-blender-v4.glb",
+      "manifest": "kishan-blender-v4.json",
+      "animations": {
+        "idle": "Idle",
+        "sit": "Sit",
+        "walk": "Walk",
+        "reach": "Reach",
+        "warn": "Warn",
+        "look": "Look",
+        "chop": "Chop",
+        "fear": "Fear",
+        "listen": "Listen"
+      },
+      "speechMorph": "SpeechOpen",
+      "morphs": [
+        "SpeechOpen",
+        "SpeechWide",
+        "Blink",
+        "Concern",
+        "SpeechRound"
+      ],
+      "overlayClip": "Talk",
+      "rigVersion": 3,
+      "units": "meters",
+      "status": "generated-opt-in",
+      "visualRevision": 4
+    },
+    "worker-blender-v4": {
+      "character": "worker",
+      "format": "glb",
+      "generator": "tools/blender/build_cast.py",
+      "license": "Original asset authored for this project",
+      "file": "worker-blender-v4.glb",
+      "manifest": "worker-blender-v4.json",
+      "animations": {
+        "idle": "Idle",
+        "sit": "Sit",
+        "walk": "Walk",
+        "reach": "Reach",
+        "warn": "Warn",
+        "look": "Look",
+        "chop": "Chop",
+        "fear": "Fear",
+        "listen": "Listen"
+      },
+      "speechMorph": "SpeechOpen",
+      "morphs": [
+        "SpeechOpen",
+        "SpeechWide",
+        "Blink",
+        "Concern",
+        "SpeechRound"
+      ],
+      "overlayClip": "Talk",
+      "rigVersion": 3,
+      "units": "meters",
+      "status": "generated-opt-in",
+      "visualRevision": 4
+    },
     "arjun-blender-v3": {
       "character": "arjun",
       "format": "glb",
