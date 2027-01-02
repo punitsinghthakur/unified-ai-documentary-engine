@@ -14,8 +14,8 @@ export function validateEditorial(value){
  return result
 }
 export function editorialSceneInput(scene){
- if(!own(scene,'editorial'))return scene
- const {editorial,...graphics}=scene
+ if(!own(scene,'editorial')&&!own(scene,'editorialTransition')&&!own(scene,'audioDirection')&&!own(scene,'audioDirectionPlan'))return scene
+ const {editorial,editorialTransition,audioDirection,audioDirectionPlan,...graphics}=scene
  return graphics
 }
 export function planEditorial(doc,fps,frames){

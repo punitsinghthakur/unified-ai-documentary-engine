@@ -1,5 +1,5 @@
 {
-  "version": 12,
+  "version": 13,
   "license": "Original procedural models authored for this project; no external model downloads.",
   "environments": {
     "devgarh-house": {
@@ -573,6 +573,38 @@
         2,
         3,
         4
+      ]
+    }
+  },
+  "audioDirectionPresets": {
+    "directed-foley-v1": {
+      "revision": 1,
+      "source": "unified/audio-direction.mjs + unified/stylized-foley.mjs",
+      "license": "Original procedural non-musical SFX and ambience authored for this project",
+      "scope": "stylized_3d",
+      "music": "off; no approved music assets",
+      "tags": [
+        "speech-ducking",
+        "ambient-silence",
+        "auto-approved-cues",
+        "ebu-r128"
+      ]
+    }
+  },
+  "transitionPresets": {
+    "speech-safe-dip-v1": {
+      "revision": 1,
+      "source": "unified/transition-plan.mjs",
+      "license": "Original editorial rules authored for this project",
+      "renderer": "ffmpeg",
+      "durationSeconds": [
+        0.25,
+        1
+      ],
+      "tags": [
+        "cut",
+        "luma-dip",
+        "speech-clock"
       ]
     }
   }

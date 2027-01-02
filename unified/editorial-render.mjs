@@ -1,3 +1,4 @@
+import {planTransitions,transitionFilters} from './transition-plan.mjs'
 import fs from 'node:fs'
 import path from 'node:path'
 import os from 'node:os'
@@ -22,8 +23,8 @@ function inspectSource(file){
  return {v,a,fps,frames}
 }
 const audioHash=(file,decoded)=>String(call('ffmpeg',['-v','error','-i',file,'-map','0:a:0','-c:a',decoded?'pcm_s16le':'copy','-f','hash','-hash','sha256','-'])).trim()
-export function filterGraph(cards,fps){
- const sections=['[0:v]settb=expr=1/'+fps+',setpts=N[base0]']
+export function filterGraph(cards,fps,transitions=[]){
+ const sections=['[0:v]settb=expr=1/'+fps+',setpts=N'+(transitionFilters(transitions,fps).length?','+transitionFilters(transitions,fps).join(','):'')+'[base0]']
  for(let i=0;i<cards.length;i++){
   const c=cards[i],j=i+1,start=c.startFrame/fps,end=(c.startFrame+c.frames)/fps
   sections.push('['+j+':v]settb=expr=1/'+fps+',setpts=N+'+c.startFrame+'[card'+j+']')
@@ -47,8 +48,8 @@ export async function renderEditorial({source,planFile,output,cli=process.env.ST
  source=path.resolve(source);planFile=path.resolve(planFile);output=path.resolve(output)
  if(output===source||!output.endsWith('.mp4')||fs.existsSync(output)||fs.existsSync(output+'.editorial.json')||!['error','original'].includes(fallback))throw Error('Editorial output must be a fresh separate MP4; fallback error or original')
  const planBytes=fs.readFileSync(planFile),doc=JSON.parse(planBytes),info=inspectSource(source),{fps,frames,v}=info
- const cards=planEditorial(doc,fps,frames)
- if(!cards.length)throw Error('No authored chapter cards')
+ const cards=planEditorial(doc,fps,frames),transitions=planTransitions(doc,fps,frames),dips=transitions.filter(t=>t.kind==='dip')
+ if(!cards.length&&!transitions.length)throw Error('No authored chapter cards or scene transitions')
  for(const card of cards){
   const wm=doc.scenes[card.index].config?.watermark
   // Fixed top marks may be taller on a wide canvas; never paint over them.
@@ -64,11 +65,12 @@ export async function renderEditorial({source,planFile,output,cli=process.env.ST
   try{
    const env={...process.env,HYPERFRAMES_NO_TELEMETRY:'1',DO_NOT_TRACK:'1',HYPERFRAMES_NO_UPDATE_CHECK:'1',CI:'1'}
    if(process.env.CHROME)env.HYPERFRAMES_BROWSER_PATH=process.env.CHROME
-   const version=(await execute(cli,['--version'],{env,timeout:15000})).stdout.trim()
+   let version=null;const inputs=[]
+   if(cards.length){
+   version=(await execute(cli,['--version'],{env,timeout:15000})).stdout.trim()
    if(version!==HYPERFRAMES_VERSION)throw Error('Expected pinned HyperFrames '+HYPERFRAMES_VERSION+', got '+version)
    const font=process.env.STUDIO_HINDI_FONT||'/usr/share/fonts/truetype/noto/NotoSansDevanagari-Bold.ttf'
    const fontHash=await readHash(font)
-   const inputs=[]
    for(const [i,card] of cards.entries()){
     const dir=path.join(work,'chapter-'+i),mov=path.join(work,'chapter-'+i+'.mov')
     fs.mkdirSync(dir);fs.copyFileSync(font,path.join(dir,'hindi-bold.ttf'))
@@ -80,13 +82,15 @@ export async function renderEditorial({source,planFile,output,cli=process.env.ST
     if(result.stdout)console.log(result.stdout.split('\n').filter(s=>/rendered in|screenshot capture/.test(s)).join('\n'))
     inputs.push('-i',mov)
    }
+   }
    const at=performance.now()
-   await ff(['-i',source,...inputs,'-filter_complex_threads','1','-filter_complex',filterGraph(cards,fps),'-map','[base'+cards.length+']','-map','0:a:0','-map_metadata','0','-r',String(fps),'-fps_mode','cfr','-enc_time_base','1:'+fps,'-c:v','libx264','-threads','2','-preset','veryfast','-crf','17','-pix_fmt','yuv420p','-c:a','copy','-movflags','+faststart',temp])
-   report={backend:'hyperframes',version,renderedCards:renders,composeMs:performance.now()-at}
+   if(!cards.length&&!dips.length)fs.copyFileSync(source,temp)
+   else await ff(['-i',source,...inputs,'-filter_complex_threads','1','-filter_complex',filterGraph(cards,fps,transitions),'-map','[base'+cards.length+']','-map','0:a:0','-map_metadata','0','-r',String(fps),'-fps_mode','cfr','-enc_time_base','1:'+fps,'-c:v','libx264','-threads','2','-preset','veryfast','-crf','17','-pix_fmt','yuv420p','-c:a','copy','-movflags','+faststart',temp])
+   report={backend:cards.length?'hyperframes':dips.length?'ffmpeg':'original',version,renderedCards:renders,transitionPlan:transitions,appliedTransitions:dips,composeMs:performance.now()-at}
   }catch(e){
    if(fallback!=='original')throw e
    console.warn('Editorial render failed; explicit original-video fallback:',e.message.slice(0,500))
-   fs.copyFileSync(source,temp);report={backend:'original',version:null,reason:String(e.message).slice(0,500),renderedCards:[],composeMs:0}
+   fs.copyFileSync(source,temp);report={backend:'original',version:null,reason:String(e.message).slice(0,500),renderedCards:[],transitionPlan:transitions,appliedTransitions:[],composeMs:0}
   }
   const after=inspectSource(temp)
   if(after.fps!==fps||after.frames!==frames||after.v.width!==v.width||after.v.height!==v.height||Math.abs(Number(after.a.duration)-Number(info.a.duration))>0.001||audioHash(temp,false)!==sourceAudioPacketHash||audioHash(temp,true)!==sourceAudioPcmHash)throw Error('Editorial output changed source frame count, dimensions or audio')

@@ -1,3 +1,4 @@
+import {refinePerceived} from './perceived-loudness.mjs'
 import {mixStylizedFoley} from './stylized-foley.mjs'
 import {balanceDialogue} from './dialogue-level.mjs'
 import {captionSegments} from './horror-captions.mjs'
@@ -33,16 +34,17 @@ export function narrate(doc,fps){
   }
  }
  // Decode every utterance first so the reference is the actual narrator in this render.
- const prepared=[]
+ const prepared=[],perceivedLines=new Set()
  for(const s of doc.scenes)for(const l of s.lines){
   const speed=Number(s.speed??1)
   if(!(speed>=.65&&speed<=1.5))throw Error('Invalid speed')
   const data=ff('-i',l.file,'-af','atempo='+speed,'-ar','24000','-ac','1','-f','s16le','-')
   if(data.length<2400)throw Error('Empty audio')
   if(s.studioAudio?.dialogueGain!==undefined)l.studioDialogueGain=s.studioAudio.dialogueGain
+  if(s.audioDirection?.loudness==='perceived')perceivedLines.add(l)
   prepared.push({line:l,data})
  }
- const clips=new Map(balanceDialogue(prepared).map(({line,data})=>[line,data]))
+ const clips=new Map(refinePerceived(balanceDialogue(prepared),perceivedLines).map(({line,data})=>[line,data]))
  const rate=24000,pcm=[],subs=[],dry=process.env.STUDIO_QA_STEM==='1'?[]:null
  let offset=0
  for(const s of doc.scenes){

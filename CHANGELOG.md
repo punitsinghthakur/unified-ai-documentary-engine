@@ -112,3 +112,9 @@ Recovered the mine engine by three-way comparison. Integrated native cartoon fra
 - Pin HyperFrames 0.10.87 in isolated optional package, output native transparent timed Hindi graphics and separate composited MP4 with original AAC stream unchanged.
 - Add validated authored editorial metadata, exact scene frame scheduling, registry preset and optional workflow input. Existing 3D/speech paths unchanged; explicit original-file fallback.
 - Local 174 Node tests and actual 22.625s Full HD narrated-source editorial proof passed; 29.33s measured editorial overhead, prior close-up CPU budget remains unmet. See docs/V2-DEV5A-HYPERFRAMES.md. GitHub proof pending.
+
+## V2.0.0-dev.5B — Cinematic transitions and audio direction
+- Opt-in speech-safe incoming-scene dip/cut, actual timeline scheduling and transition-only FFmpeg path; retain native optional HyperFrames title and exact editorial audio/frame checks.
+- Rule-based scene ambience/Foley, suspense gaps, headroom-controlled speech ducking, actual EBU R128 secondary line refinement and encoded true-peak/PCM validation. Explicit authored overrides, voice cache, speech clock and legacy behavior preserved.
+- Registry v13, actual prior Full HD Raktvan source remix/re-edit and automated regression tests; new integrated CI proof pending. No music bus or external music.
+- Dev.5D full original Raktvan Episode 1 baseline/upgraded delivery and user approval required before Dev.6; 60–90 minute full-episode CPU goal remains unverified.

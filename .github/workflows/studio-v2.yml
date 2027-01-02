@@ -6,7 +6,7 @@ on:
     inputs:
       story:
         description: Authored inbox JSON path
-        default: inbox/raktvan-v2-dev5a-poc.json
+        default: inbox/raktvan-v2-dev5b-poc.json
       quality:
         type: choice
         options: [both, preview, full]
@@ -60,7 +60,7 @@ on:
         options: ['auto', '1', '2']
         default: 'auto'
       editorial:
-        description: Optional authored HyperFrames chapter graphics; off preserves original only; native requires cards
+        description: Optional authored chapter graphics and scene transitions; off preserves original; native requires cards
         type: choice
         options: [auto, off, native]
         default: auto
@@ -94,7 +94,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 120
     env:
-      STORY: ${{ inputs.story || 'inbox/raktvan-v2-dev5a-poc.json' }}
+      STORY: ${{ inputs.story || 'inbox/raktvan-v2-dev5b-poc.json' }}
       QUALITY: ${{ inputs.quality || 'both' }}
       RATIO: ${{ inputs.ratio || '9:16' }}
       STUDIO_MODE: ${{ inputs.mode || 'original' }}
@@ -175,7 +175,7 @@ jobs:
           fi
           test -s out/assets/raktvan-guardian-blender-v1.glb
           test -s out/assets/raktvan-guardian-blender-v1.json
-          STUDIO_REQUIRE_MODEL=1 node --test tests/studio-v2.test.mjs tests/family-rig.test.mjs tests/contact-rig.test.mjs tests/environment-kit.test.mjs tests/riverside-v4.test.mjs tests/atmosphere-v4.test.mjs tests/air-effects-v4.test.mjs tests/ibl-budget-v4.test.mjs tests/voice-cache.test.mjs tests/scene-workers.test.mjs tests/cinematic-director.test.mjs tests/creature-expression.test.mjs tests/closeup-continuity.test.mjs tests/editorial.test.mjs
+          STUDIO_REQUIRE_MODEL=1 node --test tests/studio-v2.test.mjs tests/family-rig.test.mjs tests/contact-rig.test.mjs tests/environment-kit.test.mjs tests/riverside-v4.test.mjs tests/atmosphere-v4.test.mjs tests/air-effects-v4.test.mjs tests/ibl-budget-v4.test.mjs tests/voice-cache.test.mjs tests/scene-workers.test.mjs tests/cinematic-director.test.mjs tests/creature-expression.test.mjs tests/closeup-continuity.test.mjs tests/editorial.test.mjs tests/audio-direction.test.mjs
       - name: Legacy regression gates and WhisperX unit tests
         run: |
           python unified/setup.py legacy
@@ -346,11 +346,13 @@ jobs:
           base="out/$(basename "$STORY" .json)"
           if [[ "$RATIO" == 9:16 ]]; then base="$base-portrait"; fi
           selected=()
+          needs_hyperframes=0
           for q in preview full; do
             if [[ "$QUALITY" == both || "$QUALITY" == "$q" ]]; then
               plan="$base-$q.plan.json"
-              if node -e 'const p=require("./"+process.argv[1]);process.exit(p.scenes.some(s=>s.editorial)?0:1)' "$plan"; then
+              if node -e 'const p=require("./"+process.argv[1]);process.exit(p.scenes.some(s=>s.editorial||s.editorialTransition)?0:1)' "$plan"; then
                 selected+=("$q")
+                if node -e 'const p=require("./"+process.argv[1]);process.exit(p.scenes.some(s=>s.editorial)?0:1)' "$plan"; then needs_hyperframes=1; fi
               fi
             fi
           done
@@ -359,7 +361,8 @@ jobs:
             echo "No editorial cards; optional package not installed"
             exit 0
           fi
-          npm ci --prefix optional/hyperframes --ignore-scripts --no-audit --no-fund
+          if [[ "$STUDIO_EDITORIAL" == native && "$needs_hyperframes" == 0 ]]; then echo "Native requested but no authored chapter cards"; exit 1; fi
+          if (( needs_hyperframes )); then npm ci --prefix optional/hyperframes --ignore-scripts --no-audit --no-fund; fi
           mkdir -p out/editorial
           for q in "${selected[@]}"; do
             dest="out/editorial/$(basename "$base")-$q-editorial.mp4"

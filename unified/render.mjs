@@ -1,3 +1,4 @@
+import {measureEncoded} from './perceived-loudness.mjs'
 import {editorialSceneInput} from './editorial-plan.mjs'
 import {productionOptions,applyProductionOptions} from './studio-options.mjs'
 import {readRegisteredModels} from './model-assets.mjs'
@@ -130,8 +131,13 @@ if(!['audio','video'].every(type=>streams.some(st=>st.codec_type===type&&Math.ab
 if(!streams.some(st=>st.codec_type==='video'&&st.width===w&&st.height===h))throw Error('Video dimensions mismatch')
 let peak=0,fullScaleSamples=0
 for(let i=0;i<audio.length;i+=2){const sample=Math.abs(audio.readInt16LE(i));peak=Math.max(peak,sample);if(sample>=32767)fullScaleSamples++}
-const timing={scope:'renderer process only; workflow setup and WhisperX excluded',durationSeconds:audio.length/48000,workers,voiceCachePasses,narrationMs,graphicsMs,graphicsPeakTreeRssKiB,encodeAndVerifyMs:performance.now()-encodeStarted,totalMs:performance.now()-runStarted,renderedFrames:sceneTimings.filter(x=>!x.cached).reduce((n,x)=>n+x.frames,0),cachedFrames:sceneTimings.filter(x=>x.cached).reduce((n,x)=>n+x.frames,0),scenes:sceneTimings}
+const encodedAudioStarted=performance.now()
+const encodedAudio=doc.scenes.some(s=>s.audioDirection)?measureEncoded(mp4):undefined
+const encodedAudioMs=encodedAudio?performance.now()-encodedAudioStarted:undefined
+const timing={scope:'renderer process only; workflow setup and WhisperX excluded',durationSeconds:audio.length/48000,workers,voiceCachePasses,narrationMs,graphicsMs,graphicsPeakTreeRssKiB,...(encodedAudio?{encodedAudioMs}:{}),encodeAndVerifyMs:performance.now()-encodeStarted,totalMs:performance.now()-runStarted,renderedFrames:sceneTimings.filter(x=>!x.cached).reduce((n,x)=>n+x.frames,0),cachedFrames:sceneTimings.filter(x=>x.cached).reduce((n,x)=>n+x.frames,0),scenes:sceneTimings}
 console.log('productionTiming',JSON.stringify(timing))
-const pcmQA={peakDbFS:20*Math.log10(Math.max(1,peak)/32768),fullScaleSamples,clipReview:fullScaleSamples>0}
+const pcmQA={peakDbFS:20*Math.log10(Math.max(1,peak)/32768),fullScaleSamples,clipReview:fullScaleSamples>0||encodedAudio?.truePeakDbTP>=0,...(encodedAudio?{encodedLoudness:encodedAudio}:{} )}
 console.log(mp4,streams,pcmQA)
-fs.writeFileSync(dest+'.qa.json',JSON.stringify({streams,fps,ratio,sha256:hash(fs.readFileSync(mp4)),decoded:true,pcmQA,timing,options,environmentAssets:doc.scenes.flatMap(s=>s.environmentAsset?[s.environmentAsset]:[]).filter((a,i,all)=>all.findIndex(b=>b.id===a.id&&b.seed===a.seed&&b.graphicsProfile===a.graphicsProfile)===i),continuityAssets:doc.scenes.flatMap((s,index)=>s.continuityAsset?[{scene:index,...s.continuityAsset}]:[]),directorAssets:doc.scenes.flatMap((s,index)=>s.directorAsset?[{scene:index,...s.directorAsset}]:[]),atmosphereAssets:doc.scenes.flatMap((s,index)=>s.atmosphereAsset?[{scene:index,...s.atmosphereAsset}]:[]),modelAssets:doc.scenes.flatMap(s=>Object.values(s.modelAssets??{})).filter((m,i,a)=>a.findIndex(x=>x.id===m.id)===i)},null,2))
+fs.writeFileSync(dest+'.qa.json',JSON.stringify({streams,fps,ratio,sha256:hash(fs.readFileSync(mp4)),decoded:true,pcmQA,timing,options,audioDirectionAssets:doc.scenes.flatMap((s,index)=>s.audioDirectionPlan?[{scene:index,...s.audioDirectionPlan,perceivedLines:s.lines.map(l=>l.perceivedLevel??null)}]:[]),environmentAssets:doc.scenes.flatMap(s=>s.environmentAsset?[s.environmentAsset]:[]).filter((a,i,all)=>all.findIndex(b=>b.id===a.id&&b.seed===a.seed&&b.graphicsProfile===a.graphicsProfile)===i),continuityAssets:doc.scenes.flatMap((s,index)=>s.continuityAsset?[{scene:index,...s.continuityAsset}]:[]),directorAssets:doc.scenes.flatMap((s,index)=>s.directorAsset?[{scene:index,...s.directorAsset}]:[]),atmosphereAssets:doc.scenes.flatMap((s,index)=>s.atmosphereAsset?[{scene:index,...s.atmosphereAsset}]:[]),modelAssets:doc.scenes.flatMap(s=>Object.values(s.modelAssets??{})).filter((m,i,a)=>a.findIndex(x=>x.id===m.id)===i)},null,2))
+
+if(encodedAudio&&(encodedAudio.lufs===null||encodedAudio.truePeakDbTP===null||pcmQA.clipReview))throw Error('Directed audio failed encoded loudness/peak verification; review QA report')
