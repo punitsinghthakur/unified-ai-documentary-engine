@@ -86,7 +86,7 @@ function buildFamilyActor(root,visual,gltf,actor,definition){
  const morph=(name,value)=>{
   for(const {o,index} of morphs.get(name)??[])o.morphTargetInfluences[index]=clamp(value)
  }
- const model={root,familyRig:true,contactRig:v3,contactQA:[],interactionQA:null,
+ const model={root,familyRig:true,contactRig:v3,creatureRig:definition.rigKind==='creature-v1',contactQA:[],interactionQA:null,
  joint(name){return bones.get(name)?.getWorldPosition(new T.Vector3())},
  applyComfort(side,target,weight){
   if(!v3||!arms[side]||weight<=0)return
@@ -105,6 +105,9 @@ function buildFamilyActor(root,visual,gltf,actor,definition){
    sample('Walk',pose.walkCycle??0,walk)
    sample('Idle',t/2,(1-walk)*(1-talk))
    sample('Talk',(pose.speechAge??0)/1.55,(1-walk)*talk)
+  }else if(model.creatureRig&&actor.action==='loom'){
+   const weight=clamp(pose.loomWeight??0)
+   sample('Idle',t/2,1-weight);sample('Loom',.5,weight,false)
   }else{
    const name=definition.animations[actor.action]
    // Preserve a seated/fear/action pose when speaking; do not stand up to gesture.
@@ -125,6 +128,7 @@ function buildFamilyActor(root,visual,gltf,actor,definition){
   morph('SpeechOpen',pose.mouth??0);morph('SpeechWide',pose.speechWide??0)
   morph('Blink',pose.blink??0);morph('Concern',pose.concern??0)
   if(v3)morph('SpeechRound',pose.speechRound??0)
+  if(model.creatureRig)morph('Snarl',pose.snarl??0)
   model.contactQA=[];model.interactionQA=null
   if(v3&&pose.contactTargets){
    root.updateWorldMatrix(true,true)

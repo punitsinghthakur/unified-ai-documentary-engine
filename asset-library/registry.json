@@ -1,5 +1,5 @@
 {
-  "version": 9,
+  "version": 10,
   "license": "Original procedural models authored for this project; no external model downloads.",
   "environments": {
     "devgarh-house": {
@@ -74,6 +74,22 @@
       "hair": "#241e19",
       "style": "short",
       "age": "adult"
+    },
+    "raktvan-guardian": {
+      "name": "रहस्यमयी दैत्य",
+      "heightScale": 1.16,
+      "skin": "#545e52",
+      "clothes": "#303a38",
+      "pants": "#303a38",
+      "hair": "#8c9278",
+      "style": "original-forest-guardian",
+      "age": "adult",
+      "requiresModel": true,
+      "cameraProxy": {
+        "height": 2.48,
+        "radius": 0.93,
+        "depth": 0.8
+      }
     }
   },
   "animations": [
@@ -332,6 +348,42 @@
       "rigVersion": 3,
       "units": "meters",
       "status": "generated-opt-in"
+    },
+    "raktvan-guardian-blender-v1": {
+      "character": "raktvan-guardian",
+      "format": "glb",
+      "generator": "tools/blender/build_creature.py",
+      "license": "Original asset authored for this project",
+      "file": "raktvan-guardian-blender-v1.glb",
+      "manifest": "raktvan-guardian-blender-v1.json",
+      "animations": {
+        "idle": "Idle",
+        "walk": "Walk",
+        "loom": "Loom",
+        "listen": "Listen"
+      },
+      "speechMorph": "SpeechOpen",
+      "morphs": [
+        "SpeechOpen",
+        "SpeechWide",
+        "SpeechRound",
+        "Blink",
+        "Concern",
+        "Snarl"
+      ],
+      "overlayClip": "Talk",
+      "rigVersion": 3,
+      "rigKind": "creature-v1",
+      "units": "meters",
+      "status": "generated-opt-in",
+      "tags": [
+        "creature",
+        "forest",
+        "horror",
+        "original",
+        "contact-rig"
+      ],
+      "revision": 1
     }
   },
   "environmentKits": {
@@ -480,5 +532,8 @@
       "license": "Original procedural camera preset authored for this project",
       "source": "Authored camera presets and deterministic actor tracking/frustum math; no external assets"
     }
-  }
+  },
+  "creatureAnimations": [
+    "loom"
+  ]
 }

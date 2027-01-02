@@ -37,6 +37,7 @@ export function readRegisteredModels(scene,root='out/assets'){
   const morphs=d.morphs??[d.speechMorph]
   if(!gltf.skins?.length||!clips.every(name=>gltf.animations?.some(a=>a.name===name))||
      !morphs.every(name=>gltf.meshes?.some(m=>m.extras?.targetNames?.includes(name))))throw Error('GLB missing required rig, clips or speech morph')
+  if(d.rigKind&&manifest.rigKind!==d.rigKind)throw Error('GLB creature rig kind mismatch: '+actor.model)
   if(d.rigVersion&&(manifest.rigVersion!==d.rigVersion||!gltf.skins?.some(s=>s.joints?.length>=18)))
    throw Error('GLB rig version or joint contract mismatch: '+actor.model)
   models[actor.model]=bytes.toString('base64')

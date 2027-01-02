@@ -7,6 +7,7 @@ import {buildExterior,makeSilhouette} from './stylized-exterior.mjs'
 import {contactMotion} from './contact-motion.mjs'
 import {familyMotion} from './family-motion.mjs'
 import {createDirector} from './cinematic-director.mjs'
+import {expressionAt,applyExpression} from './expression-cues.mjs'
 import {actorMotion,cameraShots,ease} from './stylized-motion.mjs'
 
 const material=(color,extra={})=>new T.MeshStandardMaterial({color,roughness:.83,...extra})
@@ -148,6 +149,7 @@ export function buildStylizedWorld(s,aspect,models={}){
  for(const {model} of cast)model.root.userData.v4IblCast=true
  const shot=cameraShots[s.stylized.camera]
  const director=createDirector(s,camera,cast)
+ const expressionStats=s.stylized.expressions?{samples:0,actors:{}}:undefined
  function update(t,p,line,volume=0,viseme){
   const q=ease(p)
   camera.position.set(...shot.from.map((v,i)=>v+shot.move[i]*q))
@@ -166,7 +168,11 @@ export function buildStylizedWorld(s,aspect,models={}){
    outside.links[0].position.x=.49+(cut?.37*ease(p):0)
   }
   for(const {a,model:m} of cast){
-   const pose=m.contactRig&&s.stylized.motionProfile==='contact-v3'?contactMotion(a,t,p,line,volume,s,viseme):m.familyRig?familyMotion(a,t,p,line,volume,s):actorMotion(a,t,p,line?.speaker===a.look.name,volume)
+   let pose=m.contactRig&&s.stylized.motionProfile==='contact-v3'?contactMotion(a,t,p,line,volume,s,viseme):m.familyRig?familyMotion(a,t,p,line,volume,s):actorMotion(a,t,p,line?.speaker===a.look.name,volume)
+   if(expressionStats){
+    const cue=expressionAt(s,a,t);pose=applyExpression(pose,cue)
+    if(cue?.weight>0){const e=expressionStats.actors[a.id]??={frames:0,maxWeight:0,types:[]};e.frames++;e.maxWeight=Math.max(e.maxWeight,cue.weight);if(!e.types.includes(cue.type))e.types.push(cue.type)}
+   }
    m.root.position.set(pose.x,pose.y*a.look.heightScale,pose.z);m.root.rotation.y=pose.yaw
    if(m.updateImported){m.updateImported(t,pose);continue}
    m.head.rotation.y=pose.headYaw;m.head.rotation.x=pose.headPitch
@@ -176,6 +182,7 @@ export function buildStylizedWorld(s,aspect,models={}){
    m.legs[0].knee.rotation.x=pose.shinL;m.legs[1].knee.rotation.x=pose.shinR
    m.mouth.scale.y=.011+pose.mouth*.045
   }
+  if(expressionStats)expressionStats.samples++
   // Evaluate interaction after all cast members have current world transforms.
   if(s.stylized.motionProfile==='contact-v3'&&line){
    scene.updateMatrixWorld(true)
@@ -201,5 +208,5 @@ export function buildStylizedWorld(s,aspect,models={}){
   }
  }
  update(0,0)
- return {scene,camera,update,cast,directorStats:director?.stats,graphicsStats:outside?.stats,atmosphereStats:atmosphere?.stats,dispose(){atmosphere?.dispose();outside?.dispose?.()}}
+ return {scene,camera,update,cast,expressionStats,directorStats:director?.stats,graphicsStats:outside?.stats,atmosphereStats:atmosphere?.stats,dispose(){atmosphere?.dispose();outside?.dispose?.()}}
 }

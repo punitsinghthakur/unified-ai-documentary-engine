@@ -94,3 +94,9 @@ Recovered the mine engine by three-way comparison. Integrated native cartoon fra
 - Verified Dev.4B.4 run 53236827227 and actual 33.1667s Full HD/24fps artifact; 310.183s graphics, 5/5 cached voice takes, guarded dual worker proof and no clipping. Keep voice calibration unchanged; Hindi QA needs listening review.
 - Opt-in registry v9 riverside cinematic director: actor-based framing, wide/follow/dialogue/reaction/reveal shot resolution, timed active speaker focus and line-end shrine reveal. Manual camera unchanged. New proof retains original voice, visuals and actor assets.
 - Six tests, local four-second 540×960/12fps software rendering A/B: initial 16.263s manual vs 16.435s directed. Local full suite 156/157 (missing old Kokoro model checksum fixture); Full HD narrated workflow and 3–5 minute runtime acceptance pending. See docs/V2-DEV4C1-DIRECTOR.md. No mandatory dependencies or main-branch change.
+
+## V2.0.0-dev.4c.2 — reusable original creature and timed expression cues (development checkpoint)
+- Dev.4C.1 CI 53240139330 verified 157/157 tests, actual 33.17s 1080×1920/24fps, 310.563s graphics, 5/5 raw speech cache hits, no clipping; Hindi listening review remains.
+- Registry v10: original Blender guardian GLB, 18-joint contact rig, 5 character-specific clips, 6 facial morphs and reproducible integrity/provenance. Existing family models, animation contract and scenes retained.
+- Opt-in line-timed expressions and loom/idle blend preserve Hindi viseme priority; real foot-contact gait and speaker tracking, larger actor bounds with riverside-specific clear camera corridor. New proof scene reuses previous dialogue, then adds guardian walk and warning.
+- Six new local tests; 163/163 full suite with actual legacy fixtures, local matched software rendering and revised visual proof. Full HD and narrated GitHub verification pending. No paid API, GPU requirement or main change. See docs/V2-DEV4C2-CREATURE.md.

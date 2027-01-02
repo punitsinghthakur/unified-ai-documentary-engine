@@ -36,7 +36,10 @@ export function applyProductionOptions(doc,options){
    throw Error('Selected mode conflicts with authored scene: '+s.mode)
   if(options.renderer==='canvas'&&s.mode!=='2d'||options.renderer==='threejs'&&s.mode==='2d')
    throw Error('Selected renderer conflicts with authored scene: '+s.mode)
-  if(options.assetBackend==='procedural')for(const a of s.stylized?.cast??[])delete a.model
+  if(options.assetBackend==='procedural'){
+   if(s.stylized?.expressions?.length||s.stylized?.cast?.some(a=>a.look.requiresModel))throw Error('Creature or expression scene requires registered model backend')
+   for(const a of s.stylized?.cast??[])delete a.model
+  }
   if(options.graphics&&options.graphics!=='original'){
    if(!s.stylized){if(options.graphics!=='legacy')throw Error('Graphics profile requires a stylized kit scene')}
    else {resolveGraphics(s.stylized,options.graphics);s.stylized.graphicsProfile=options.graphics}

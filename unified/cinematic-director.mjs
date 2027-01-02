@@ -34,7 +34,8 @@ function proxy(cast,upper){
  const points=[],anchors=[]
  for(const {a,model} of cast){
   const root=model.root.position,h=a.look.heightScale
-  const low=root.y+(upper?.84*h:0),high=root.y+2.15*h,rad=.43*h,depth=.32*h
+  const bounds=a.look.cameraProxy
+  const low=root.y+(upper?.84*h:0),high=root.y+(bounds?.height??2.15)*h,rad=(bounds?.radius??.43)*h,depth=(bounds?.depth??.32)*h
   anchors.push({id:a.id,name:a.look.name,center:new T.Vector3(root.x,(low+high)/2,root.z)})
   for(const x of [-rad,rad])for(const y of [low,high])for(const z of [-depth,depth])points.push(new T.Vector3(root.x+x,y,root.z+z))
  }
@@ -55,16 +56,29 @@ function tracked(camera,cast,shot,t,p,lines){
  }
  // Safe front corridor orientation. A slight changing angle gives a parallax
  // move while remaining on the same side of the conversation axis.
+ const creature=cast.some(({a})=>a.look.requiresModel&&a.look.cameraProxy)
  const dir=new T.Vector3(shot==='follow'?.18-.10*ease(p):.12+.10*ease(p),dialogue?.10:.16,1).normalize()
- const right=new T.Vector3(0,1,0).cross(dir).normalize(),up=dir.clone().cross(right).normalize()
  const tanV=Math.tan(T.MathUtils.degToRad(camera.fov/2)),tanH=tanV*camera.aspect
  const margin=dialogue?.82:.80
- let distance=dialogue?2.65:3.4
- for(const point of points){
-  const q=point.clone().sub(target),depth=q.dot(dir)
-  distance=Math.max(distance,depth+Math.abs(q.dot(right))/(tanH*margin),depth+Math.abs(q.dot(up))/(tanV*margin))
+ function fit(){
+  const right=new T.Vector3(0,1,0).cross(dir).normalize(),up=dir.clone().cross(right).normalize()
+  let distance=dialogue?2.65:3.4
+  for(const point of points){
+   const q=point.clone().sub(target),depth=q.dot(dir)
+   distance=Math.max(distance,depth+Math.abs(q.dot(right))/(tanH*margin),depth+Math.abs(q.dot(up))/(tanV*margin))
+  }
+  return distance+.12
  }
- return {position:target.clone().addScaledVector(dir,distance+.12),target,points,focus:focus?.id??null,focusWeight:weight}
+ let distance=fit()
+ // The larger guardian proxy pushes a portrait camera farther back. Keep it
+ // in the existing riverside foreground clearing (center x=-.8), not in a
+ // tree crown near the edge. This is a set-specific corridor, not general
+ // obstacle collision detection. Other existing cast retain original math.
+ if(creature)for(let i=0;i<4;i++){
+  dir.set((-.8-target.x)/Math.max(1,distance),dialogue?.10:.16,1).normalize()
+  distance=fit()
+ }
+ return {position:target.clone().addScaledVector(dir,distance),target,points,focus:focus?.id??null,focusWeight:weight}
 }
 export function createDirector(s,camera,cast){
  const plan=resolveDirector(s.stylized,s.lines)

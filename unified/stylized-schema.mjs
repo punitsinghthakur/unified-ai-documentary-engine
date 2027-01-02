@@ -2,6 +2,7 @@ import registry from '../asset-library/registry.json' with {type:'json'}
 import {resolveGraphics} from './environment-kit.mjs'
 import {resolveAtmosphere} from './atmosphere-config.mjs'
 import {resolveDirector} from './cinematic-director.mjs'
+import {validateExpressions} from './expression-cues.mjs'
 const finite=(x,min,max)=>typeof x==='number'&&Number.isFinite(x)&&x>=min&&x<=max
 const pos=p=>Array.isArray(p)&&p.length===2&&p.every(x=>finite(x,-2.6,2.6))
 export function validateStylizedScene(doc,s,mode,environment){
@@ -23,7 +24,8 @@ export function validateStylizedScene(doc,s,mode,environment){
  if(!['legacy','contact-v3'].includes(profile))throw Error('Invalid motion profile')
  const ids=new Set()
  const cast=st.cast.map(a=>{
-  if(!a||!Object.hasOwn(registry.characters,a.id)||ids.has(a.id)||!pos(a.position)||!registry.animations.includes(a.action)||!finite(a.facing??0,-360,360))throw Error('Invalid stylized 3D actor')
+  if(!a||!Object.hasOwn(registry.characters,a.id)||ids.has(a.id)||!pos(a.position)||!(registry.animations.includes(a.action)||registry.creatureAnimations?.includes(a.action))||!finite(a.facing??0,-360,360))throw Error('Invalid stylized 3D actor')
+  if((registry.characters[a.id].requiresModel||a.action==='loom')&&!a.model)throw Error('Creature requires registered model')
   if(a.model!==undefined){
    const model=typeof a.model==='string'&&Object.hasOwn(registry.models??{},a.model)?registry.models[a.model]:null
    if(!model||model.character!==a.id||!Object.hasOwn(model.animations,a.action))throw Error('Invalid registered 3D model, character or animation')
@@ -48,6 +50,8 @@ export function validateStylizedScene(doc,s,mode,environment){
    used.add(key)
   }
  }
+ if(cast.some(a=>a.action==='loom')&&!st.expressions)throw Error('Loom requires timed snarl cue')
+ validateExpressions(st,cast,(s.speech??s.narration?.lines??[s.text]).length)
  resolveDirector({...st,cast},(s.speech??s.narration?.lines??[s.text??s.caption]).map(l=>typeof l==='string'?{text:l}:l))
  return {stylized:{...st,cast}}
 }
