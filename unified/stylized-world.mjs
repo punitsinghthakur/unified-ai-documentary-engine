@@ -23,7 +23,7 @@ function ellipsoid(parent,mat,x,y,z,sx,sy,sz){
 function group(parent,x=0,y=0,z=0){
  const g=new T.Group();g.position.set(x,y,z);parent.add(g);return g
 }
-function buildPerson(parent,look){
+function buildPerson(parent,look,revision){
  const root=group(parent);root.name=look.name;root.scale.setScalar(look.heightScale)
  const skin=material(look.skin),cloth=material(look.clothes),pants=material(look.pants),hair=material(look.hair),shoes=material('#342720'),black=material('#151315'),white=material('#f5e5d0')
  const torso=group(root,0,1.20,0)
@@ -42,6 +42,8 @@ function buildPerson(parent,look){
  ellipsoid(head,skin,0,-.035,.288,.055,.057,.065)
  const mouth=ellipsoid(head,material('#693b32'),0,-.151,.266,.086,.011,.019)
  const cap=mesh(head,new T.SphereGeometry(1,24,14,0,Math.PI*2,0,Math.PI*.57),hair,0,.041,-.009);cap.scale.set(.350,.36,.305)
+ // v5d: tilt the same cap back to a hairline; the original covers the eye line.
+ if(revision==='v5d'){cap.rotation.x=-.52;cap.position.set(0,.060,-.030)}
  if(look.style==='bun'){
   ellipsoid(head,hair,0,.025,-.285,.155,.16,.13)
   const drape=mesh(torso,box(.14,.66,.04),material('#637d54'),.10,.025,.192);drape.rotation.z=-.52
@@ -75,7 +77,7 @@ function buildPerson(parent,look){
  return {root,head,mouth,arms,legs,torso}
 }
 
-function buildHouse(scene){
+function buildHouse(scene,revision){
  const sand=material('#927454'),plaster=material('#a98d69'),side=material('#957a5e'),wood=material('#513621'),darkWood=material('#34271d'),iron=material('#554a3a',{metalness:.45,roughness:.65}),clay=material('#784832'),mat=material('#795e43'),blue=material('#243b54'),flame=material('#ffbf56',{emissive:'#ff9b24',emissiveIntensity:3})
  mesh(scene,box(7.2,.14,6.3),sand,0,-.07,0)
  mesh(scene,box(7.2,3.45,.20),plaster,0,1.725,-3.12)
@@ -84,6 +86,11 @@ function buildHouse(scene){
  mesh(scene,box(.20,3.45,3.7),side,3.5,1.725,-1.25)
  for(let i=0;i<5;i++)mesh(scene,box(.16,.20,6.1),darkWood,-2.9+i*1.45,3.34,0)
  mesh(scene,box(7,.22,.23),wood,0,3.22,-2.87)
+ if(revision==='v5d'){
+  // Board ceiling above the existing beams. It must not block the authored key
+  // light, which sits above the room, so it receives but never casts shadow.
+  for(let i=0;i<14;i++){const plank=mesh(scene,box(.50,.05,6.3),material(i%2?'#4a3422':'#543b27'),-3.31+i*.51,3.475,0);plank.castShadow=false}
+ }
  // Wooden door, frame, iron hinge and latch; all are reusable meshes.
  mesh(scene,box(1.82,2.65,.15),darkWood,.40,1.32,-2.96)
  for(let j=0;j<6;j++)mesh(scene,box(.255,2.38,.09),material(j%2?'#694728':'#765332'),-.24+j*.255,1.26,-2.84)
@@ -130,7 +137,7 @@ export function buildStylizedWorld(s,aspect,models={}){
  if(s.config.environment.fog)scene.fog=new T.Fog(indoors?'#21272e':sky,indoors?10:riverside?(day?20:14):8,indoors?20:riverside?(day?48:38):25)
  const camera=new T.PerspectiveCamera(indoors?(aspect<1?51:43):riverside?54:48,aspect,.1,riverside?65:45)
  const graphics=resolveGraphics(s.stylized)
- const house=indoors?buildHouse(scene):null
+ const house=indoors?buildHouse(scene,s.stylized.artRevision):null
  const outside=indoors?null:buildExterior(scene,s.stylized.set,{graphics,seed:s.config.seed,textures:s.config.environment.textures,day})
  const shadow=indoors&&s.stylized.shadow?makeSilhouette(scene,-.90,-1.95,1.18):null
  const hemi=new T.HemisphereLight(day?'#e5efdd':'#b5c9e6',indoors?'#70513c':'#3b4433',indoors?1.25:day?1.60:.70);scene.add(hemi)
@@ -145,7 +152,7 @@ export function buildStylizedWorld(s,aspect,models={}){
  const cool=new T.DirectionalLight('#8babef',.65);cool.position.set(-4,2,-1);scene.add(cool)
  const lamp=new T.PointLight('#ffbc65',11,8,2);lamp.position.set(1.92,1.65,-2.47);if(indoors)scene.add(lamp)
  const atmosphere=buildAtmosphere(scene,outside,{spec:resolveAtmosphere(s.stylized,graphics),graphics,seed:s.config.seed,day,fog:s.config.environment.fog,shadows:s.config.environment.shadows,hemi,key,cool})
- const cast=s.stylized.cast.map(a=>({a,model:a.model?buildImportedActor(scene,a,models[a.model]):buildPerson(scene,a.look)}))
+ const cast=s.stylized.cast.map(a=>({a,model:a.model?buildImportedActor(scene,a,models[a.model]):buildPerson(scene,a.look,s.stylized.artRevision)}))
  for(const {model} of cast)model.root.userData.v4IblCast=true
  const shot=cameraShots[s.stylized.camera]
  const director=createDirector(s,camera,cast)

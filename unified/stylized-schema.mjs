@@ -22,6 +22,7 @@ export function validateStylizedScene(doc,s,mode,environment){
  resolveAtmosphere(st,resolveGraphics(st))
  if(st.ambience!==undefined&&!registry.ambience.includes(st.ambience))throw Error('Invalid stylized ambience')
  if(st.tail!==undefined&&!finite(st.tail,0,4))throw Error('Invalid stylized tail')
+ if(st.artRevision!==undefined&&st.artRevision!=='v5d')throw Error('Invalid stylized art revision')
  if(st.shadow!==undefined&&typeof st.shadow!=='boolean')throw Error('Invalid stylized shadow')
  if(st.effects!==undefined&&(!Array.isArray(st.effects)||st.effects.length>8||st.effects.some(e=>!e||!registry.effects.includes(e.type)||!finite(e.volume??1,0,1)||!(e.at==='start'||e.at==='end'||Number.isInteger(e.line)&&e.line>=0&&e.line<(s.speech??s.narration?.lines??[s.text]).length))))throw Error('Invalid stylized effect')
  const profile=st.motionProfile??'legacy'

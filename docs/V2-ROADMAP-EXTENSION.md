@@ -223,7 +223,9 @@ Dev.5A checkpoint: [native optional HyperFrames editorial integration](V2-DEV5A-
 
 Dev.5B checkpoint: Dev.5A CI run 53249858100 succeeded (174/174 Node, 67 focused; 22.625s Full HD, graphics 532.904s, 535.158s full render, 18.611s editorial). Added bounded actual frame-clock cinematic transitions, scene-specific original Foley/ambience, measured Hindi line loudness refinement and speech-safe suspense/ducking [Dev.5B evidence](V2-DEV5B-AUDIO-TRANSITIONS.md). Local actual 22.625s source re-edit preserved narration and all frame timings; integrated CI run 53253139304 succeeded. No music bus or licensed music track is implemented yet. Dev.5C remains 2.5D/square; Dev.5D performance and production validation.
 
-Dev.5C checkpoint: [2.5D, square and validated controls](V2-DEV5C-LAYERED-SQUARE.md) supplied patch integrated after exact base blob check and 186/186 tests; supplied rendering figures remain author-reported, independent Chromium unavailable. Real narrated CI and bounded square A/B benchmark pending. Dev.5D (performance and full Episode 1 comparison) is next.
+Dev.5C checkpoint: [2.5D, square and validated controls](V2-DEV5C-LAYERED-SQUARE.md) supplied patch integrated after exact base blob check and 186/186 tests; supplied rendering figures remain author-reported, independent Chromium unavailable. Real narrated CI and bounded square A/B benchmark succeeded on run 53258061242: 22.625s 1080×1080 at 24fps, 202.195s graphics, 1.37× short A/B throughput. Dev.5D (performance and full Episode 1 comparison) is next.
+
+Dev.5D checkpoint: [performance and full Episode 1](V2-DEV5D-PRODUCTION.md) supplied patch integrated with all original scenes/voices/marks retained, opt-in render budget, measured worker selection, guarded exact cache and tested FFmpeg comparison. Author-reported silent graphics benchmark is not independently reproduced. Real-voice CI comparison, warm-cache/production timing and explicit owner approval remain open; Dev.6 not started.
 
 ### Mandatory Dev.5D acceptance checkpoint before Dev.6
 

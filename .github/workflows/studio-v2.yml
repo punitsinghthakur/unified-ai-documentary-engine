@@ -6,7 +6,7 @@ on:
     inputs:
       story:
         description: Authored inbox JSON path
-        default: inbox/raktvan-v2-dev5c-poc.json
+        default: inbox/raktvan-ep01-v5d-full.json
       quality:
         type: choice
         options: [both, preview, full]
@@ -94,9 +94,9 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 120
     env:
-      STORY: ${{ inputs.story || 'inbox/raktvan-v2-dev5c-poc.json' }}
-      QUALITY: ${{ inputs.quality || 'both' }}
-      RATIO: ${{ inputs.ratio || '1:1' }}
+      STORY: ${{ inputs.story || 'inbox/raktvan-ep01-v5d-full.json' }}
+      QUALITY: ${{ inputs.quality || 'full' }}
+      RATIO: ${{ inputs.ratio || '9:16' }}
       STUDIO_MODE: ${{ inputs.mode || 'original' }}
       STUDIO_GRAPHICS: ${{ inputs.graphics_profile || 'original' }}
       STUDIO_DIRECTOR: ${{ inputs.director_mode || 'original' }}
@@ -117,6 +117,8 @@ jobs:
       STUDIO_EDITORIAL: ${{ inputs.editorial || 'auto' }}
       STUDIO_QA_STEM: ${{ inputs.qa_diagnostics != 'off' && '1' || '0' }}
     steps:
+      - name: Start end-to-end production clock
+        run: echo "STUDIO_JOB_STARTED=$(date +%s)" >> "$GITHUB_ENV"
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
@@ -177,7 +179,7 @@ jobs:
           fi
           test -s out/assets/raktvan-guardian-blender-v1.glb
           test -s out/assets/raktvan-guardian-blender-v1.json
-          STUDIO_REQUIRE_MODEL=1 node --test tests/studio-v2.test.mjs tests/family-rig.test.mjs tests/contact-rig.test.mjs tests/environment-kit.test.mjs tests/riverside-v4.test.mjs tests/atmosphere-v4.test.mjs tests/air-effects-v4.test.mjs tests/ibl-budget-v4.test.mjs tests/voice-cache.test.mjs tests/scene-workers.test.mjs tests/cinematic-director.test.mjs tests/creature-expression.test.mjs tests/closeup-continuity.test.mjs tests/editorial.test.mjs tests/audio-direction.test.mjs tests/layered-square.test.mjs
+          STUDIO_REQUIRE_MODEL=1 node --test tests/studio-v2.test.mjs tests/family-rig.test.mjs tests/contact-rig.test.mjs tests/environment-kit.test.mjs tests/riverside-v4.test.mjs tests/atmosphere-v4.test.mjs tests/air-effects-v4.test.mjs tests/ibl-budget-v4.test.mjs tests/voice-cache.test.mjs tests/scene-workers.test.mjs tests/cinematic-director.test.mjs tests/creature-expression.test.mjs tests/closeup-continuity.test.mjs tests/editorial.test.mjs tests/audio-direction.test.mjs tests/layered-square.test.mjs tests/production-v5d.test.mjs
       - name: Legacy regression gates and WhisperX unit tests
         run: |
           python unified/setup.py legacy
@@ -249,6 +251,12 @@ jobs:
                 workers=$(node -p "require('./out/dev4b4-workers/benchmark.json').decision.workers")
               elif [[ "$STORY" == inbox/raktvan-v2-dev4c1-poc.json && "$RATIO" == 9:16 && "$REQUESTED_FPS" == preset && "$STUDIO_RESOLUTION" == preset && "$STUDIO_GRAPHICS" == original && "$STUDIO_ATMOSPHERE" == original && "$STUDIO_MODE" == original && "$STUDIO_RENDERER" == auto && "$STUDIO_DIRECTOR" == original && -s out/dev4c1-director-full/benchmark.json ]]; then
                 workers=$(node -p "require('./out/dev4c1-director-full/benchmark.json').decision.workers")
+              elif [[ "$STORY" == inbox/raktvan-ep01-v5d-full.json && "$RATIO" == 9:16 && "$REQUESTED_FPS" == preset && "$STUDIO_RESOLUTION" == preset && "$STUDIO_GRAPHICS" == original && "$STUDIO_ATMOSPHERE" == original && "$STUDIO_MODE" == original && "$STUDIO_RENDERER" == auto && "$STUDIO_DIRECTOR" == original ]] && [[ "$(node tools/select-workers.mjs "$STORY")" == 2 ]]; then
+                # Keep the existing measured-pixel/RSS/speed gate. A failed trial stays serial.
+                if BENCH_STORY=episode BENCH_SECONDS=0.5 node tools/benchmark-scene-workers.mjs; then
+                  workers=$(node -p "require('./out/dev5d-workers-0.5s/benchmark.json').decision.workers")
+                  cat out/dev5d-workers-0.5s/benchmark.json >> "$GITHUB_STEP_SUMMARY"
+                fi
               fi ;;
             *) exit 1 ;;
           esac
@@ -297,6 +305,16 @@ jobs:
         run: |
           "$CHATTERBOX_PYTHON" tools/benchmark-chatterbox.py
           cat out/dev4b4-tts/benchmark.json >> "$GITHUB_STEP_SUMMARY"
+      - name: Resolve finished-scene cache identity
+        id: scenes
+        run: |
+          echo "browser=$("$CHROME" --version | tr -cd '0-9.')" >> "$GITHUB_OUTPUT"
+          echo "encoder=$(ffmpeg -version | sha256sum | cut -c1-16)" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache/restore@v4
+        with:
+          path: out/cache
+          key: v5d-scenes-${{ runner.os }}-${{ steps.scenes.outputs.browser }}-${{ steps.scenes.outputs.encoder }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: v5d-scenes-${{ runner.os }}-${{ steps.scenes.outputs.browser }}-${{ steps.scenes.outputs.encoder }}-
       - name: Render selected story and compare preserved previous rig
         run: |
           [[ "$STORY" =~ ^(inbox|examples|stories)/[a-zA-Z0-9_-]+\.json$ && ! -L "$STORY" ]]
@@ -346,6 +364,31 @@ jobs:
             ffprobe -v error -show_entries stream=codec_type,width,height,duration,nb_frames -of csv "$video" >> "$GITHUB_STEP_SUMMARY"
             sha256sum "$video" >> "$GITHUB_STEP_SUMMARY"
           done
+      - name: Verify immediate warm full episode rerender (no extra graphics work)
+        if: github.event_name == 'push' && env.STORY == 'inbox/raktvan-ep01-v5d-full.json'
+        run: |
+          mkdir -p out/production
+          STUDIO_OUTPUT_SUFFIX=-warm-full node unified/render.mjs "$STORY" full "$RATIO"
+          node --input-type=module -e '
+            import fs from "node:fs";
+            const base="out/raktvan-ep01-v5d-full-portrait";
+            const a=JSON.parse(fs.readFileSync(base+"-full.qa.json")), b=JSON.parse(fs.readFileSync(base+"-warm-full.qa.json"));
+            if(b.timing.renderedFrames!==0||b.timing.cachedFrames!==a.timing.renderedFrames+a.timing.cachedFrames||b.fps!==a.fps||b.timing.durationSeconds!==a.timing.durationSeconds)throw Error("Warm scene-cache verification failed");
+            fs.writeFileSync("out/production/warm-cache.json",JSON.stringify({first:a.timing,warm:b.timing,mp4ShaEqual:a.sha256===b.sha256},null,2));
+          '
+          rm -f out/raktvan-ep01-v5d-full-portrait-warm-full.*
+      - name: Keep only scenes used by this run
+        if: always() && steps.scenes.outcome == 'success'
+        run: |
+          mkdir -p out/cache
+          find out/cache -type f ! -name '*.mp4' -delete
+          find out/cache -type f -name '*.tmp.mp4' -delete
+          find out/cache -type f ! -newermt "@$STUDIO_JOB_STARTED" -delete
+      - uses: actions/cache/save@v4
+        if: always() && steps.scenes.outcome == 'success'
+        with:
+          path: out/cache
+          key: v5d-scenes-${{ runner.os }}-${{ steps.scenes.outputs.browser }}-${{ steps.scenes.outputs.encoder }}-${{ github.run_id }}-${{ github.run_attempt }}
       - name: Optional pinned HyperFrames CPU editorial proof
         if: env.STUDIO_EDITORIAL != 'off'
         run: |
@@ -376,6 +419,22 @@ jobs:
             node tools/render-editorial.mjs "$base-$q.mp4" "$base-$q.plan.json" "$dest"
             cat "$dest.editorial.json" >> "$GITHUB_STEP_SUMMARY"
           done
+      - name: Report end-to-end production time
+        if: always()
+        run: |
+          minutes=$(( ($(date +%s) - STUDIO_JOB_STARTED + 30) / 60 ))
+          echo "### Render job: $minutes minutes (setup, tests, speech, graphics, editorial; WhisperX separate)" >> "$GITHUB_STEP_SUMMARY"
+          mkdir -p out
+          MINUTES_USED="$minutes" node -e 'console.log(JSON.stringify({story:process.env.STORY,ratio:process.env.RATIO,quality:process.env.QUALITY,renderJobMinutes:Number(process.env.MINUTES_USED),workers:process.env.RENDER_WORKERS||"unknown",includesWarmVerification:process.env.GITHUB_EVENT_NAME==="push"}))' > out/production-time.json
+      - name: Record exact raw voice checksums for the baseline
+        if: env.STORY == 'inbox/raktvan-ep01-v5d-full.json' && inputs.voice_cache != 'off'
+        run: (cd out/voice-cache && sha256sum *.wav | sort) > out/episode-voice-checksums.txt
+      - uses: actions/upload-artifact@v4
+        if: env.STORY == 'inbox/raktvan-ep01-v5d-full.json' && inputs.voice_cache != 'off'
+        with:
+          name: episode-voices
+          path: out/voice-cache
+          retention-days: 3
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -387,6 +446,11 @@ jobs:
             out/*.srt
             out/*.speech.wav
             out/sync.json
+            out/production-time.json
+            out/production/*.json
+            out/episode-voice-checksums.txt
+            out/dev5d-workers-0.5s/benchmark.json
+            out/dev5d-workers-0.5s/workers-*/comparison.mp4
             out/assets/*.glb
             out/assets/*.json
             out/dev4-benchmark/*.mp4
@@ -427,6 +491,102 @@ jobs:
             out/dev5c-layered-full/benchmark-*.json
             out/editorial/*.mp4
             out/editorial/*.editorial.json
+          if-no-files-found: warn
+  episode-comparison:
+    # Mandatory Dev.5D evidence: the original episode on the engine before V5C/V5D,
+    # with the very same synthesized voices, then a frame-synchronous comparison.
+    needs: render
+    if: >-
+      (inputs.story || 'inbox/raktvan-ep01-v5d-full.json') == 'inbox/raktvan-ep01-v5d-full.json'
+      && (inputs.quality || 'full') != 'preview' && inputs.voice_cache != 'off'
+      && (inputs.ratio || '9:16') == '9:16'
+      && ((inputs.resolution || 'preset') == 'preset' || inputs.resolution == '1080x1920')
+      && ((inputs.fps || 'preset') == 'preset' || inputs.fps == '24')
+      && (inputs.editorial || 'auto') != 'off'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    env:
+      BASELINE_ENGINE: 6a4de5115a865b8069816c2bff91f17f02244a9b
+      RATIO: ${{ inputs.ratio || '9:16' }}
+      REQUESTED_FPS: ${{ inputs.fps || 'preset' }}
+      STUDIO_RESOLUTION: ${{ inputs.resolution || 'preset' }}
+      STUDIO_SUBTITLES: ${{ inputs.subtitles || 'off' }}
+      STUDIO_DIALOGUE_GAIN: ${{ inputs.dialogue_gain || '1' }}
+      STUDIO_SFX_GAIN: ${{ inputs.sfx_gain || '1' }}
+      VOICE_OVERRIDE: ${{ inputs.voice || 'chatterbox:documentary' }}
+      WATERMARK_MODE: ${{ inputs.watermark || 'floating' }}
+      WATERMARK_NAME: ${{ inputs.watermark_name || 'untoldstory1657' }}
+      CHATTERBOX_THREADS: 2
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - uses: actions/download-artifact@v4
+        with:
+          name: studio-v2
+          path: after
+      - uses: actions/download-artifact@v4
+        with:
+          name: episode-voices
+          path: voices
+      - uses: actions/checkout@v4
+        with:
+          ref: 6a4de5115a865b8069816c2bff91f17f02244a9b
+          path: baseline
+          persist-credentials: false
+      - name: Render original episode on the previous engine with identical voices
+        env:
+          SPEECH_REV: ${{ hashFiles('unified/voice.py','unified/voice-cache.mjs','unified/chatterbox_voice.py','unified/checksums.json','unified/setup.py','unified/requirements*.txt','scripts/hindi/requirements-mithi.txt') }}
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg fonts-noto-core
+          export CHROME="$(which google-chrome)" STUDIO_VOICE_CACHE_REV="$SPEECH_REV" RENDER_WORKERS=1 STUDIO_OUTPUT_SUFFIX=-full
+          npm ci --no-audit
+          if [[ "$REQUESTED_FPS" != preset ]]; then export STUDIO_FPS="$REQUESTED_FPS"; fi
+          [[ "$(git -C baseline rev-parse HEAD)" == "$BASELINE_ENGINE" ]]
+          cmp package-lock.json baseline/package-lock.json
+          ln -s "$PWD/node_modules" baseline/node_modules
+          mkdir -p baseline/out/voice-cache
+          cp voices/*.wav baseline/out/voice-cache/
+          (cd baseline/out/voice-cache && sha256sum -c ../../../after/episode-voice-checksums.txt)
+          # Abort before the long render if any exact cache key is absent; never synthesize a different voice.
+          (cd baseline && node --input-type=module -e '
+            import fs from "node:fs";
+            import {parse} from "./unified/story.mjs";
+            import {applyNarratorOverride} from "./unified/voice-profile.mjs";
+            import {prepareVoiceJobs} from "./unified/voice-cache.mjs";
+            const d=parse(fs.readFileSync("inbox/raktvan-ep01-3d.json","utf8"));
+            applyNarratorOverride(d,process.env.VOICE_OVERRIDE);
+            const {jobs,stats}=prepareVoiceJobs(d,process.env.STUDIO_VOICE_CACHE_REV);
+            if(jobs.size||stats.unique!==stats.hits)throw Error("Identical speech cache not available");
+          ')
+          (cd baseline && node unified/render.mjs inbox/raktvan-ep01-3d.json full "$RATIO")
+      - name: Side-by-side video, contact sheet and measured report
+        run: |
+          part=""
+          if [[ "$RATIO" == 9:16 ]]; then part=-portrait; elif [[ "$RATIO" == 1:1 ]]; then part=-square; fi
+          name="raktvan-ep01-v5d-full$part-full"
+          before="baseline/out/raktvan-ep01-3d$part-full"
+          edited="after/editorial/$name-editorial.mp4"
+          test -s "$edited"
+          node tools/compare-episode.mjs "$before" "after/$name" comparison "$edited"
+          cp "$before.mp4" comparison/before-full.mp4
+          cp "$edited" comparison/after-full.mp4
+          cp "$before.qa.json" comparison/before.qa.json
+          cp "after/$name.qa.json" comparison/after.qa.json
+          cp "$edited.editorial.json" comparison/after.editorial.json
+          cp after/production-time.json after/episode-voice-checksums.txt comparison/
+          if [[ -f after/production/warm-cache.json ]]; then cp after/production/warm-cache.json comparison/; fi
+          cat comparison/comparison.json >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: episode-01-before-after
+          path: comparison/
           if-no-files-found: warn
   whisperx:
     needs: render

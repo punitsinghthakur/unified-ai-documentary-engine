@@ -1,6 +1,7 @@
 // 2.5D renderer: the registered set is rasterized once into four depth plates;
 // only the rigged cast and bounded atmosphere are drawn live, between plates.
 import * as T from 'three'
+import {installRenderBudget} from './render-budget.mjs'
 import {installIbl} from './ibl-v4.mjs'
 import {loadStylizedModels} from './stylized-model.mjs'
 import {buildStylizedWorld} from './stylized-world.mjs'
@@ -45,6 +46,7 @@ export async function makeLayeredFrame({s,w,h,fps,models}){
  renderer.setClearColor(0,0);renderer.shadowMap.enabled=s.config.environment.shadows
  renderer.shadowMap.type=T.PCFSoftShadowMap;renderer.outputColorSpace=T.SRGBColorSpace
  renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.22
+ const budget=s.stylized.artRevision==='v5d'?installRenderBudget(renderer):null
  const world=buildStylizedWorld(s,w/h,await loadStylizedModels(models)),{scene,camera}=world
  const ibl=world.atmosphereStats?.features.includes('ibl')?installIbl(renderer,scene,s.lighting==='day',world.atmosphereStats.iblScope??'full'):null
  if(ibl)world.atmosphereStats.ibl=ibl.stats
@@ -125,7 +127,7 @@ export async function makeLayeredFrame({s,w,h,fps,models}){
  }
  frame.stats=()=>{
   const gl=renderer.getContext(),debug=gl.getExtension('WEBGL_debug_renderer_info')
-  return {render:{...renderer.info.render},memory:{...renderer.info.memory},kit:world.graphicsStats??null,atmosphere:world.atmosphereStats??null,director:null,expressions:world.expressionStats??null,layered:stats,backend:gl.getParameter(debug?debug.UNMASKED_RENDERER_WEBGL:gl.RENDERER)}
+  return {render:{...renderer.info.render},memory:{...renderer.info.memory},kit:world.graphicsStats??null,atmosphere:world.atmosphereStats??null,director:null,expressions:world.expressionStats??null,budget,layered:stats,backend:gl.getParameter(debug?debug.UNMASKED_RENDERER_WEBGL:gl.RENDERER)}
  }
  frame.dispose=()=>{for(const {m} of marks)m.removeFromParent();disc.dispose();discGeometry.dispose();discMaterial.dispose();ibl?.dispose();world.dispose();renderer.dispose()}
  return frame

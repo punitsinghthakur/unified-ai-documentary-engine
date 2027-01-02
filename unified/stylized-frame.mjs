@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {installRenderBudget} from './render-budget.mjs'
 import {installIbl} from './ibl-v4.mjs'
 import {loadStylizedModels} from './stylized-model.mjs'
 import {buildStylizedWorld} from './stylized-world.mjs'
@@ -29,6 +30,7 @@ export async function makeStylizedFrame({s,w,h,fps,models}){
  renderer.setSize(w,h,false);renderer.shadowMap.enabled=s.config.environment.shadows
  renderer.shadowMap.type=T.PCFSoftShadowMap;renderer.outputColorSpace=T.SRGBColorSpace
  renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.22
+ const budget=s.stylized.artRevision==='v5d'?installRenderBudget(renderer):null
  const world=buildStylizedWorld(s,w/h,await loadStylizedModels(models))
  const ibl=world.atmosphereStats?.features.includes('ibl')?installIbl(renderer,world.scene,s.lighting==='day',world.atmosphereStats.iblScope??'full'):null
  if(ibl)world.atmosphereStats.ibl=ibl.stats
@@ -40,7 +42,7 @@ export async function makeStylizedFrame({s,w,h,fps,models}){
   c.drawImage(renderer.domElement,0,0,w,h)
   return stylizedOverlay(output,c,{s,w,h,t,p,line})
  }
- frame.stats=()=>({render:{...renderer.info.render},memory:{...renderer.info.memory},kit:world.graphicsStats??null,atmosphere:world.atmosphereStats??null,director:world.directorStats??null,expressions:world.expressionStats??null,
+ frame.stats=()=>({render:{...renderer.info.render},memory:{...renderer.info.memory},kit:world.graphicsStats??null,atmosphere:world.atmosphereStats??null,director:world.directorStats??null,expressions:world.expressionStats??null,budget,
   backend:(()=>{const gl=renderer.getContext(),debug=gl.getExtension('WEBGL_debug_renderer_info');return debug?gl.getParameter(debug.UNMASKED_RENDERER_WEBGL):gl.getParameter(gl.RENDERER)})()})
  frame.dispose=()=>{ibl?.dispose();world.dispose();renderer.dispose()}
  return frame

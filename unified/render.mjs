@@ -111,7 +111,16 @@ async function renderScene(s,index){
   const input={s:editorialSceneInput(s),w,h,fps,meta:doc.meta,bg,models:modelPayloads[index]}
   const clip=cache+hash(JSON.stringify([bundle,input]))+'.mp4'
   clips[index]="file '"+path.basename(clip)+"'"
-  if(fs.existsSync(clip)){sceneTimings[index]={index,frames:s.frames,cached:true,elapsedMs:performance.now()-started};return}
+  if(fs.existsSync(clip)){
+   let valid=false
+   try{
+    const {streams}=JSON.parse(run('ffprobe',['-v','error','-show_entries','stream=codec_type,width,height,nb_frames,r_frame_rate','-of','json',clip]))
+    const v=streams[0]
+    valid=streams.length===1&&v.codec_type==='video'&&v.width===w&&v.height===h&&Number(v.nb_frames)===s.frames&&v.r_frame_rate===fps+'/1'
+   }catch{}
+   if(valid){const now=new Date();fs.utimesSync(clip,now,now);sceneTimings[index]={index,frames:s.frames,cached:true,elapsedMs:performance.now()-started};return}
+   fs.rmSync(clip,{force:true})
+  }
   const effectiveGraphics=await renderSceneClip({browser,js,input,clip,python,index})
   sceneTimings[index]={index,frames:s.frames,cached:false,elapsedMs:performance.now()-started,effectiveGraphics}
   console.log('scene '+(index+1)+'/'+doc.scenes.length,s.environment,s.mode,s.frames)

@@ -12,12 +12,21 @@ import {renderSceneClip} from '../unified/scene-clip.mjs'
 import {runSceneQueue,monitorRss,recommendWorkers} from '../unified/scene-workers.mjs'
 const seconds=Number(process.env.BENCH_SECONDS||1)
 if(![.5,1,2].includes(seconds))throw Error('BENCH_SECONDS must be 0.5, 1 or 2')
-const source='inbox/raktvan-v2-dev4b3-poc.json',raw=fs.readFileSync(source,'utf8'),doc=parse(raw)
-const w=1080,h=1920,fps=24,frames=seconds*fps,root='out/dev4b4-workers'+(seconds===1?'':'-'+seconds+'s')
+const episode=process.env.BENCH_STORY==='episode'
+const source=episode?'inbox/raktvan-ep01-v5d-full.json':'inbox/raktvan-v2-dev4b3-poc.json',raw=fs.readFileSync(source,'utf8'),doc=parse(raw)
+const w=1080,h=1920,fps=24,frames=seconds*fps,root=(episode?'out/dev5d-workers':'out/dev4b4-workers')+(seconds===1?'':'-'+seconds+'s')
 fs.mkdirSync(root,{recursive:true})
 const js=buildSync({entryPoints:['unified/frame.js'],bundle:true,write:false}).outputFiles[0].text
-const inputs=doc.scenes.map((s,index)=>{
- s.lines=[];s.frames=frames;s.startSeconds=index*seconds
+const selected=episode?[doc.scenes[0],doc.scenes[8],doc.scenes[11]]:doc.scenes
+const inputs=selected.map((s,index)=>{
+ if(episode){
+  const step=seconds/Math.max(1,s.lines.length)
+  s.lines.forEach((l,i)=>{l.start=i*step;l.end=(i+.8)*step})
+  s.renderDuration=seconds
+  s.envelope=Array(frames).fill(.5)
+  s.familyVisemes=Array.from({length:frames},()=>[.4,.2])
+ }else s.lines=[]
+ s.frames=frames;s.startSeconds=index*seconds
  return {s,w,h,fps,meta:doc.meta,models:readRegisteredModels(s).models}
 })
 const results=[]

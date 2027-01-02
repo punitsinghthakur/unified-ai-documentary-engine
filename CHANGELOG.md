@@ -121,3 +121,6 @@ Recovered the mine engine by three-way comparison. Integrated native cartoon fra
 
 ## V2.0.0-dev.5c (2027-01-02, development candidate)
 - Explicit 2.5D depth-plate mode with live rigged cast, 1:1 output for all unified routes, and fail-fast validation of workflow choices. Existing 3D/2D/hybrid frames unchanged. See [Dev.5C evidence](docs/V2-DEV5C-LAYERED-SQUARE.md).
+
+## V2.0.0-dev.5d (2027-01-02, development candidate)
+- Opt-in CPU 3D optimization at unchanged render settings, measured worker selection on suitable hosts, validated finished-scene cache/warm proof, full upgraded Episode 1 and automatic exact-voice before/after comparison. Original episode retained. See [Dev.5D evidence](docs/V2-DEV5D-PRODUCTION.md).
