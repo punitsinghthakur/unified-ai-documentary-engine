@@ -133,7 +133,9 @@ jobs:
           sudo apt-get install -y ffmpeg fonts-noto-core blender python3-numpy
           echo "CHROME=$(which google-chrome)" >> "$GITHUB_ENV"
           npm ci --no-audit
-          python -m pip install Pillow PyYAML
+          # QA unit tests run before speech runtime installation; system NumPy
+          # belongs to Blender, not the setup-python interpreter.
+          python -m pip install Pillow PyYAML 'numpy>=1.26,<3'
       - name: Generate and verify reusable family and legacy assets
         run: |
           blender --version

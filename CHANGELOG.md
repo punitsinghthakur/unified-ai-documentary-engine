@@ -86,3 +86,6 @@ Recovered the mine engine by three-way comparison. Integrated native cartoon fra
 - Shared production scene-clip/scheduler, sampled child process RSS, explicit worker input and guarded auto recommendation. Local 48-frame Full HD matched test: 29.24s serial vs 24.32s dual, all decoded pixels identical.
 - Speech-only WAV and independent VAD-free ASR for bounded flagged lines; keep original global metrics and actual voice/quality. Cold 2/4 thread Chatterbox experiment pending CI; no automatic voice change. Exact story speech cache identity preserved.
 - 4 Node and 2 QA tests added, old paths preserved. CI proof pending; no main change. See docs/V2-DEV4B4-CPU-QA.md.
+
+### Dev.4B.4 CI fix
+- Run 53218005253: all 151 Node tests, 44 focused tests and 8 legacy Python tests passed; two new QA tests failed before rendering because setup-python lacked NumPy. Install the existing Mithi runtime's compatible NumPy range in the early QA setup; no voice/model/render changes. The new run must verify actual render, worker selection and WhisperX.
