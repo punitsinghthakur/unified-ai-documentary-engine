@@ -179,7 +179,7 @@ jobs:
           fi
           test -s out/assets/raktvan-guardian-blender-v1.glb
           test -s out/assets/raktvan-guardian-blender-v1.json
-          STUDIO_REQUIRE_MODEL=1 node --test tests/studio-v2.test.mjs tests/family-rig.test.mjs tests/contact-rig.test.mjs tests/environment-kit.test.mjs tests/riverside-v4.test.mjs tests/atmosphere-v4.test.mjs tests/air-effects-v4.test.mjs tests/ibl-budget-v4.test.mjs tests/voice-cache.test.mjs tests/scene-workers.test.mjs tests/cinematic-director.test.mjs tests/creature-expression.test.mjs tests/closeup-continuity.test.mjs tests/editorial.test.mjs tests/audio-direction.test.mjs tests/layered-square.test.mjs tests/production-v5d.test.mjs
+          STUDIO_REQUIRE_MODEL=1 node --test tests/studio-v2.test.mjs tests/family-rig.test.mjs tests/contact-rig.test.mjs tests/environment-kit.test.mjs tests/riverside-v4.test.mjs tests/atmosphere-v4.test.mjs tests/air-effects-v4.test.mjs tests/ibl-budget-v4.test.mjs tests/voice-cache.test.mjs tests/scene-workers.test.mjs tests/cinematic-director.test.mjs tests/creature-expression.test.mjs tests/closeup-continuity.test.mjs tests/editorial.test.mjs tests/audio-direction.test.mjs tests/layered-square.test.mjs tests/production-v5d.test.mjs tests/mix-headroom.test.mjs
       - name: Legacy regression gates and WhisperX unit tests
         run: |
           python unified/setup.py legacy
@@ -296,6 +296,7 @@ jobs:
           echo "revision=$SPEECH_REV" >> "$GITHUB_OUTPUT"
           echo "STUDIO_VOICE_CACHE_REV=$SPEECH_REV" >> "$GITHUB_ENV"
       - uses: actions/cache@v4
+        id: rawspeech
         if: inputs.voice_cache != 'off'
         with:
           path: out/voice-cache
@@ -364,6 +365,25 @@ jobs:
             ffprobe -v error -show_entries stream=codec_type,width,height,duration,nb_frames -of csv "$video" >> "$GITHUB_STEP_SUMMARY"
             sha256sum "$video" >> "$GITHUB_STEP_SUMMARY"
           done
+      - name: Verify complete speech cache after a failed full episode render
+        id: failure_speech
+        if: failure() && env.STORY == 'inbox/raktvan-ep01-v5d-full.json' && steps.rawspeech.outcome == 'success' && steps.rawspeech.outputs.cache-hit != 'true'
+        run: |
+          node --input-type=module -e '
+            import fs from "node:fs";
+            import {parse} from "./unified/story.mjs";
+            import {applyNarratorOverride} from "./unified/voice-profile.mjs";
+            import {prepareVoiceJobs} from "./unified/voice-cache.mjs";
+            const d=parse(fs.readFileSync(process.env.STORY,"utf8"));
+            applyNarratorOverride(d,process.env.VOICE_OVERRIDE);
+            const {jobs,stats}=prepareVoiceJobs(d,process.env.STUDIO_VOICE_CACHE_REV);
+            if(jobs.size||stats.unique!==stats.hits||stats.unique!==stats.persistentEligible)throw Error("Incomplete speech cache; do not save partial data");
+          '
+      - uses: actions/cache/save@v4
+        if: failure() && steps.failure_speech.outcome == 'success'
+        with:
+          path: out/voice-cache
+          key: v2-raw-speech-v1-${{ runner.os }}-${{ steps.speech.outputs.revision }}-${{ steps.speech.outputs.signature }}
       - name: Verify immediate warm full episode rerender (no extra graphics work)
         if: github.event_name == 'push' && env.STORY == 'inbox/raktvan-ep01-v5d-full.json'
         run: |
