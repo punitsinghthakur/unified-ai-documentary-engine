@@ -11,10 +11,10 @@ import {VILLAGE_HUTS} from '../unified/village-layout.mjs'
 const source=()=>JSON.parse(fs.readFileSync('inbox/raktvan-v2-dev4a-poc.json','utf8'))
 const doc=()=>parse(JSON.stringify(source()))
 test('reuse first: registry search returns pinned compatible original recipe, misses fail closed',()=>{
- const found=searchEnvironmentKits({set:'devgarh-village',tags:['houses','fiction']})
+ const found=searchEnvironmentKits({set:'devgarh-village',tags:['houses','fiction'],revision:1})
  assert.equal(found.length,1);assert.equal(found[0].id,'devgarh-village-v4a')
  assert.equal(found[0].revision,1);assert.ok(found[0].license&&found[0].source)
- assert.deepEqual(searchEnvironmentKits({set:'raktvan-forest'}),[])
+ assert.deepEqual(searchEnvironmentKits({set:'raktvan-forest',revision:1}),[])
  assert.throws(()=>resolveEnvironmentKit('../nope','devgarh-village'),/Unregistered/)
  const d=source();d.scenes[0].stylized.environmentKit='unknown'
  assert.throws(()=>parse(JSON.stringify(d)),/Unregistered/)

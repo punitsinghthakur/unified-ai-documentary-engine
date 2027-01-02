@@ -132,11 +132,12 @@ export function buildStylizedWorld(s,aspect,models={}){
  const scene=new T.Scene()
  const indoors=s.stylized.set==='devgarh-house',day=s.lighting==='day'
  const riverside=s.stylized.set==='devgarh-riverside'
- const sky=riverside?(day?'#9db5c0':'#14253e'):(day?'#a4b0a0':'#111e31')
- scene.background=new T.Color(sky)
- if(s.config.environment.fog)scene.fog=new T.Fog(indoors?'#21272e':sky,indoors?10:riverside?(day?20:14):8,indoors?20:riverside?(day?48:38):25)
- const camera=new T.PerspectiveCamera(indoors?(aspect<1?51:43):riverside?54:48,aspect,.1,riverside?65:45)
  const graphics=resolveGraphics(s.stylized)
+ const cinematic=['devgarh-village-v5e','raktvan-forest-v5e'].includes(graphics.kit?.id)
+ const sky=cinematic?(day?'#9aafbd':'#283d54'):riverside?(day?'#9db5c0':'#14253e'):(day?'#a4b0a0':'#111e31')
+ scene.background=new T.Color(sky)
+ if(s.config.environment.fog)scene.fog=new T.Fog(indoors?'#21272e':sky,indoors?10:cinematic?7:riverside?(day?20:14):8,indoors?20:cinematic?27:riverside?(day?48:38):25)
+ const camera=new T.PerspectiveCamera(indoors?(aspect<1?51:43):riverside?54:48,aspect,.1,riverside?65:45)
  const house=indoors?buildHouse(scene,s.stylized.artRevision):null
  const outside=indoors?null:buildExterior(scene,s.stylized.set,{graphics,seed:s.config.seed,textures:s.config.environment.textures,day,shadowStyle:s.stylized.shadowStyle})
  const shadow=indoors&&s.stylized.shadow?makeSilhouette(scene,-.90,-1.95,1.18,s.stylized.shadowStyle):null
@@ -150,6 +151,13 @@ export function buildStylizedWorld(s,aspect,models={}){
   key.shadow.camera.far=35;key.shadow.camera.updateProjectionMatrix()
  }
  const cool=new T.DirectionalLight('#8babef',.65);cool.position.set(-4,2,-1);scene.add(cool)
+ if(cinematic&&!day){
+  // Brighter readable foreground with cool moon/backlight and warm local
+  // village lanterns. One bounded shadow map; no change to other environments.
+  hemi.color.set('#a8c8ee');hemi.groundColor.set('#55614b');hemi.intensity=1.20
+  key.color.set('#9dbae8');key.intensity=2.30;key.position.set(-4,8,2)
+  cool.color.set('#8fb8e9');cool.intensity=1.05;cool.position.set(5,5,-7)
+ }
  const lamp=new T.PointLight('#ffbc65',11,8,2);lamp.position.set(1.92,1.65,-2.47);if(indoors)scene.add(lamp)
  const atmosphere=buildAtmosphere(scene,outside,{spec:resolveAtmosphere(s.stylized,graphics),graphics,seed:s.config.seed,day,fog:s.config.environment.fog,shadows:s.config.environment.shadows,hemi,key,cool})
  const cast=s.stylized.cast.map(a=>({a,model:a.model?buildImportedActor(scene,a,models[a.model]):buildPerson(scene,a.look,s.stylized.artRevision)}))

@@ -1,0 +1,739 @@
+{
+  "meta": {
+    "title": "रक्तवन — जंगल का आखिरी श्राप",
+    "episode": 1,
+    "episodeTitle": "जंगल से आई आवाज",
+    "kind": "fiction",
+    "review": "pending",
+    "year": 1998,
+    "series": "रक्तवन",
+    "productionNotes": "Dev.5E.2 cinematic exterior proof: two village shots and forest reveal on original seeded detailed geometry/materials and cool/warm lighting. Dev.5E charcoal retained; exact script, actions, voices, camera marks and order preserved."
+  },
+  "config": {
+    "animationMode": "3d",
+    "subtitles": false,
+    "seed": 291,
+    "environment": {
+      "fog": true,
+      "shadows": true,
+      "textures": true
+    },
+    "watermark": {
+      "enabled": true,
+      "mode": "floating",
+      "text": "untoldstory1657"
+    }
+  },
+  "voice": "mithi:satvik",
+  "voices": {
+    "अर्जुन": "mithi:satvik",
+    "गौरी": "mithi:charvi",
+    "किशन": "mithi:satvik",
+    "रहस्यमयी आवाज": "mithi:charvi"
+  },
+  "scenes": [
+    {
+      "chapter": "देवगढ़ • 1998",
+      "location": "देवगढ़",
+      "environment": "stylized_3d",
+      "lighting": "night",
+      "speech": [
+        {
+          "text": "साल उन्नीस सौ अट्ठानवे की बात है। मध्य प्रदेश के घने जंगलों के बीच देवगढ़ नाम का एक छोटा सा गाँव था। दिन में गाँव शांत रहता था, लेकिन सूरज ढलते ही लोग अपने घरों में लौट आते थे।"
+        }
+      ],
+      "stylized": {
+        "set": "devgarh-village",
+        "camera": "village",
+        "cast": [],
+        "ambience": "night",
+        "effects": [],
+        "tail": 0.6,
+        "motionProfile": "contact-v3",
+        "artRevision": "v5d",
+        "environmentKit": "devgarh-village-v5e",
+        "graphicsProfile": "balanced"
+      },
+      "audioDirection": {
+        "mode": "auto",
+        "suspense": "auto",
+        "loudness": "perceived"
+      },
+      "editorial": {
+        "type": "chapter",
+        "title": "रक्तवन",
+        "detail": "भाग 1 · जंगल से आई आवाज़",
+        "seconds": 4
+      }
+    },
+    {
+      "chapter": "अमावस्या की चेतावनी",
+      "location": "देवगढ़",
+      "environment": "stylized_3d",
+      "lighting": "night",
+      "speech": [
+        {
+          "text": "गाँव के बुजुर्ग कहते थे कि जंगल के पुराने बरगद के नीचे कोई भयानक शक्ति कैद है। हर अमावस्या को लोग अपने दरवाज़े पर दीपक जलाते थे, और रात में कोई पुकारे, तो दरवाज़ा नहीं खोलते थे।"
+        }
+      ],
+      "stylized": {
+        "set": "devgarh-village",
+        "camera": "village-lamps",
+        "cast": [],
+        "ambience": "night",
+        "effects": [],
+        "tail": 0.6,
+        "motionProfile": "contact-v3",
+        "artRevision": "v5d",
+        "environmentKit": "devgarh-village-v5e",
+        "graphicsProfile": "balanced"
+      },
+      "audioDirection": {
+        "mode": "auto",
+        "suspense": "auto",
+        "loudness": "perceived"
+      },
+      "editorialTransition": {
+        "kind": "auto",
+        "maxSeconds": 0.6
+      }
+    },
+    {
+      "chapter": "बरगद काटा गया",
+      "location": "देवगढ़",
+      "environment": "stylized_3d",
+      "lighting": "day",
+      "speech": [
+        {
+          "text": "एक दिन जंगल का रास्ता चौड़ा करने के लिए मजदूर आए। उन्होंने बुजुर्गों की चेतावनी अनसुनी कर दी और पुराने बरगद को काट डाला।"
+        }
+      ],
+      "stylized": {
+        "set": "raktvan-banyan",
+        "camera": "banyan",
+        "cast": [
+          {
+            "id": "worker",
+            "position": [
+              1.1,
+              0.25
+            ],
+            "action": "chop",
+            "facing": -100
+          }
+        ],
+        "ambience": "wind",
+        "effects": [
+          {
+            "type": "axe",
+            "at": "start",
+            "volume": 0.75
+          }
+        ],
+        "tail": 0.8,
+        "motionProfile": "contact-v3",
+        "artRevision": "v5d"
+      },
+      "audioDirection": {
+        "mode": "auto",
+        "suspense": "auto",
+        "loudness": "perceived"
+      },
+      "editorialTransition": {
+        "kind": "auto",
+        "maxSeconds": 0.6
+      }
+    },
+    {
+      "chapter": "जड़ों के नीचे",
+      "location": "देवगढ़",
+      "environment": "stylized_3d",
+      "lighting": "day",
+      "speech": [
+        {
+          "text": "उसकी जड़ों के नीचे लोहे की जंजीरों में बँधा एक काला पत्थर मिला। जैसे ही जंजीर टूटी, जंगल में अचानक सन्नाटा छा गया।"
+        }
+      ],
+      "stylized": {
+        "set": "raktvan-banyan",
+        "camera": "stone",
+        "cast": [],
+        "ambience": "wind",
+        "effects": [
+          {
+            "type": "chain",
+            "at": "end",
+            "volume": 0.75
+          }
+        ],
+        "tail": 1.35,
+        "motionProfile": "contact-v3",
+        "artRevision": "v5d"
+      },
+      "audioDirection": {
+        "mode": "auto",
+        "suspense": "auto",
+        "loudness": "perceived"
+      },
+      "editorialTransition": {
+        "kind": "auto",
+        "maxSeconds": 0.6
+      }
+    },
+    {
+      "chapter": "गायब मजदूर",
+      "location": "देवगढ़",
+      "environment": "stylized_3d",
+      "lighting": "night",
+      "speech": [
+        {
+          "text": "उसी रात एक मजदूर घर नहीं लौटा। कुछ लोगों ने जंगल से उसकी चीख सुनी। लेकिन अंधेरे में उसकी तलाश करने की हिम्मत किसी की नहीं हुई।"
+        }
+      ],
+      "stylized": {
+        "set": "raktvan-forest",
+        "camera": "forest",
+        "cast": [
+          {
+            "id": "worker",
+            "position": [
+              -0.35,
+              0.6
+            ],
+            "action": "walk",
+            "facing": 180,
+            "to": [
+              0.1,
+              -2.4
+            ]
+          }
+        ],
+        "ambience": "forest",
+        "effects": [
+          {
+            "type": "rustle",
+            "at": "end",
+            "volume": 0.75
+          },
+          {
+            "type": "impact",
+            "at": "end",
+            "volume": 0.34
+          }
+        ],
+        "tail": 1.85,
+        "shadow": true,
+        "shadowStyle": "charcoal-v1",
+        "motionProfile": "contact-v3",
+        "artRevision": "v5d",
+        "environmentKit": "raktvan-forest-v5e",
+        "graphicsProfile": "balanced"
+      },
+      "audioDirection": {
+        "mode": "auto",
+        "suspense": "auto",
+        "loudness": "perceived"
+      },
+      "editorialTransition": {
+        "kind": "auto",
+        "maxSeconds": 0.6
+      }
+    },
+    {
+      "chapter": "उल्टे पैर",
+      "location": "देवगढ़",
+      "environment": "stylized_3d",
+      "lighting": "day",
+      "speech": [
+        {
+          "text": "अगली सुबह जंगल के किनारे उसकी चप्पलें पड़ी थीं। पास की गीली मिट्टी में अजीब पैरों के निशान थे। एड़ियाँ आगे थीं, और उँगलियाँ पीछे। वे निशान गाँव की ओर जा रहे थे।"
+        }
+      ],
+      "stylized": {
+        "set": "raktvan-trail",
+        "camera": "trail",
+        "cast": [],
+        "ambience": "wind",
+        "effects": [],
+        "tail": 0.6,
+        "motionProfile": "contact-v3",
+        "artRevision": "v5d"
+      },
+      "audioDirection": {
+        "mode": "auto",
+        "suspense": "auto",
+        "loudness": "perceived"
+      },
+      "editorialTransition": {
+        "kind": "auto",
+        "maxSeconds": 0.6
+      }
+    },
+    {
+      "chapter": "अर्जुन का परिवार",
+      "location": "देवगढ़",
+      "environment": "stylized_3d",
+      "lighting": "night",
+      "speech": [
+        {
+          "text": "उसी गाँव में अर्जुन अपनी पत्नी गौरी और आठ साल के बेटे किशन के साथ रहता था। उस रात तीनों घर में खाना खा रहे थे। बाहर जंगल की ओर से हवा चल रही थी। तभी उनके बंद दरवाज़े पर तीन दस्तकें हुईं।"
+        }
+      ],
+      "stylized": {
+        "set": "devgarh-house",
+        "camera": "dinner",
+        "cast": [
+          {
+            "id": "arjun",
+            "position": [
+              -0.88,
+              0.28
+            ],
+            "action": "sit",
+            "facing": 18,
+            "model": "arjun-blender-v3",
+            "focus": "gauri"
+          },
+          {
+            "id": "gauri",
+            "position": [
+              0.88,
+              0.28
+            ],
+            "action": "sit",
+            "facing": -18,
+            "model": "gauri-blender-v3",
+            "focus": "arjun"
+          },
+          {
+            "id": "kishan",
+            "position": [
+              0,
+              -0.55
+            ],
+            "action": "sit",
+            "facing": 0,
+            "model": "kishan-blender-v3",
+            "focus": "gauri"
+          }
+        ],
+        "ambience": "room",
+        "effects": [
+          {
+            "type": "knock",
+            "at": "end",
+            "volume": 1
+          }
+        ],
+        "tail": 1.65,
+        "motionProfile": "contact-v3",
+        "artRevision": "v5d"
+      },
+      "audioDirection": {
+        "mode": "auto",
+        "suspense": "auto",
+        "loudness": "perceived"
+      },
+      "editorialTransition": {
+        "kind": "auto",
+        "maxSeconds": 0.6
+      }
+    },
+    {
+      "chapter": "बंद दरवाज़ा",
+      "location": "देवगढ़",
+      "environment": "stylized_3d",
+      "lighting": "night",
+      "speech": [
+        {
+          "speaker": "रहस्यमयी आवाज",
+          "text": "अर्जुन बेटा... दरवाज़ा खोल। मुझे बहुत ठंड लग रही है।"
+        }
+      ],
+      "stylized": {
+        "set": "devgarh-house",
+        "camera": "close-door",
+        "cast": [],
+        "ambience": "room",
+        "effects": [
+          {
+            "type": "creak",
+            "at": "start",
+            "volume": 0.45
+          }
+        ],
+        "tail": 0.8,
+        "motionProfile": "contact-v3",
+        "artRevision": "v5d"
+      },
+      "audioDirection": {
+        "mode": "auto",
+        "suspense": "auto",
+        "loudness": "perceived"
+      },
+      "editorialTransition": {
+        "kind": "auto",
+        "maxSeconds": 0.6
+      }
+    },
+    {
+      "chapter": "माँ की आवाज़",
+      "location": "देवगढ़",
+      "environment": "stylized_3d",
+      "lighting": "night",
+      "speech": [
+        {
+          "text": "आवाज़ सुनकर अर्जुन चौंक गया। यह उसकी माँ की आवाज़ थी। वह सब कुछ भूलकर दरवाज़े की ओर बढ़ने लगा।"
+        }
+      ],
+      "stylized": {
+        "set": "devgarh-house",
+        "camera": "door",
+        "cast": [
+          {
+            "id": "arjun",
+            "position": [
+              -0.88,
+              0.28
+            ],
+            "action": "walk",
+            "facing": 0,
+            "to": [
+              -0.4,
+              -1.8
+            ],
+            "model": "arjun-blender-v3",
+            "focus": "gauri"
+          },
+          {
+            "id": "gauri",
+            "position": [
+              0.72,
+              -0.35
+            ],
+            "action": "listen",
+            "facing": -35,
+            "model": "gauri-blender-v3",
+            "focus": "arjun"
+          },
+          {
+            "id": "kishan",
+            "position": [
+              0.85,
+              0.1
+            ],
+            "action": "fear",
+            "facing": -15,
+            "model": "kishan-blender-v3",
+            "focus": "gauri"
+          }
+        ],
+        "ambience": "room",
+        "effects": [],
+        "tail": 0.6,
+        "motionProfile": "contact-v3",
+        "artRevision": "v5d",
+        "expressions": [
+          {
+            "actor": "arjun",
+            "line": 0,
+            "type": "alert",
+            "strength": 0.7
+          },
+          {
+            "actor": "gauri",
+            "line": 0,
+            "type": "alert",
+            "strength": 0.8
+          },
+          {
+            "actor": "kishan",
+            "line": 0,
+            "type": "fear",
+            "strength": 0.8
+          }
+        ]
+      },
+      "audioDirection": {
+        "mode": "auto",
+        "suspense": "auto",
+        "loudness": "perceived"
+      },
+      "editorialTransition": {
+        "kind": "auto",
+        "maxSeconds": 0.6
+      }
+    },
+    {
+      "chapter": "गौरी की चेतावनी",
+      "location": "देवगढ़",
+      "environment": "stylized_3d",
+      "lighting": "night",
+      "speech": [
+        {
+          "speaker": "गौरी",
+          "text": "रुको अर्जुन! तुम्हारी माँ को मरे हुए पाँच साल हो चुके हैं। बाहर कोई और है!"
+        },
+        {
+          "text": "अर्जुन का हाथ दरवाज़े की कुंडी पर ठहर गया। उसे बुजुर्गों की चेतावनी याद आई। अचानक बाहर की दस्तक बंद हो गई।"
+        }
+      ],
+      "stylized": {
+        "set": "devgarh-house",
+        "camera": "warning",
+        "cast": [
+          {
+            "id": "arjun",
+            "position": [
+              -0.4,
+              -1.8
+            ],
+            "action": "reach",
+            "facing": 175,
+            "model": "arjun-blender-v3",
+            "focus": "gauri"
+          },
+          {
+            "id": "gauri",
+            "position": [
+              0.5,
+              -1.1
+            ],
+            "action": "warn",
+            "facing": -35,
+            "model": "gauri-blender-v3",
+            "focus": "arjun"
+          },
+          {
+            "id": "kishan",
+            "position": [
+              0.85,
+              0.1
+            ],
+            "action": "look",
+            "facing": -15,
+            "model": "kishan-blender-v3",
+            "focus": "gauri"
+          }
+        ],
+        "ambience": "room",
+        "effects": [],
+        "tail": 0.8,
+        "motionProfile": "contact-v3",
+        "artRevision": "v5d",
+        "expressions": [
+          {
+            "actor": "gauri",
+            "line": 0,
+            "type": "fear",
+            "strength": 0.8
+          },
+          {
+            "actor": "kishan",
+            "line": 0,
+            "type": "alert",
+            "strength": 0.6
+          },
+          {
+            "actor": "arjun",
+            "line": 1,
+            "type": "alert",
+            "strength": 0.8
+          },
+          {
+            "actor": "gauri",
+            "line": 1,
+            "type": "fear",
+            "strength": 0.7
+          }
+        ]
+      },
+      "audioDirection": {
+        "mode": "auto",
+        "suspense": "auto",
+        "loudness": "perceived"
+      },
+      "editorialTransition": {
+        "kind": "auto",
+        "maxSeconds": 0.6
+      }
+    },
+    {
+      "chapter": "किशन ने क्या देखा?",
+      "location": "देवगढ़",
+      "environment": "stylized_3d",
+      "lighting": "night",
+      "speech": [
+        {
+          "text": "कुछ पल तक पूरे घर में सन्नाटा रहा। तभी किशन ने धीरे से सिर घुमाया। उसकी नज़र अपने माता पिता के पीछे किसी चीज़ पर टिक गई। उसका चेहरा डर से सफेद पड़ गया।"
+        }
+      ],
+      "stylized": {
+        "set": "devgarh-house",
+        "camera": "child",
+        "cast": [
+          {
+            "id": "arjun",
+            "position": [
+              -0.4,
+              -1.25
+            ],
+            "action": "fear",
+            "facing": 25,
+            "model": "arjun-blender-v3",
+            "focus": "gauri"
+          },
+          {
+            "id": "gauri",
+            "position": [
+              0.5,
+              -1.05
+            ],
+            "action": "fear",
+            "facing": -25,
+            "model": "gauri-blender-v3",
+            "focus": "arjun"
+          },
+          {
+            "id": "kishan",
+            "position": [
+              0.85,
+              0.1
+            ],
+            "action": "look",
+            "facing": -15,
+            "model": "kishan-blender-v3",
+            "focus": "gauri"
+          }
+        ],
+        "ambience": "room",
+        "effects": [
+          {
+            "type": "creak",
+            "at": "end",
+            "volume": 0.4
+          }
+        ],
+        "tail": 1,
+        "motionProfile": "contact-v3",
+        "artRevision": "v5d",
+        "expressions": [
+          {
+            "actor": "arjun",
+            "line": 0,
+            "type": "fear",
+            "strength": 0.8
+          },
+          {
+            "actor": "gauri",
+            "line": 0,
+            "type": "fear",
+            "strength": 0.9
+          },
+          {
+            "actor": "kishan",
+            "line": 0,
+            "type": "alert",
+            "strength": 0.5
+          }
+        ]
+      },
+      "audioDirection": {
+        "mode": "auto",
+        "suspense": "auto",
+        "loudness": "perceived"
+      },
+      "editorialTransition": {
+        "kind": "auto",
+        "maxSeconds": 0.6
+      }
+    },
+    {
+      "chapter": "दादी...",
+      "location": "देवगढ़",
+      "environment": "stylized_3d",
+      "lighting": "night",
+      "speech": [
+        {
+          "speaker": "किशन",
+          "text": "पिताजी... दादी बाहर नहीं हैं। वो तो हमारे पीछे खड़ी हैं।"
+        }
+      ],
+      "stylized": {
+        "set": "devgarh-house",
+        "camera": "shadow",
+        "cast": [
+          {
+            "id": "arjun",
+            "position": [
+              -0.4,
+              -1.25
+            ],
+            "action": "fear",
+            "facing": 25,
+            "model": "arjun-blender-v3",
+            "focus": "gauri"
+          },
+          {
+            "id": "gauri",
+            "position": [
+              0.5,
+              -1.05
+            ],
+            "action": "fear",
+            "facing": -25,
+            "model": "gauri-blender-v3",
+            "focus": "arjun"
+          },
+          {
+            "id": "kishan",
+            "position": [
+              0.85,
+              0.1
+            ],
+            "action": "look",
+            "facing": -15,
+            "model": "kishan-blender-v3",
+            "focus": "gauri"
+          }
+        ],
+        "ambience": "room",
+        "effects": [
+          {
+            "type": "impact",
+            "at": "end",
+            "volume": 1
+          }
+        ],
+        "tail": 2.6,
+        "shadow": true,
+        "shadowStyle": "charcoal-v1",
+        "motionProfile": "contact-v3",
+        "artRevision": "v5d",
+        "expressions": [
+          {
+            "actor": "arjun",
+            "line": 0,
+            "type": "fear",
+            "strength": 1
+          },
+          {
+            "actor": "gauri",
+            "line": 0,
+            "type": "fear",
+            "strength": 1
+          }
+        ]
+      },
+      "audioDirection": {
+        "mode": "auto",
+        "suspense": "auto",
+        "loudness": "perceived"
+      },
+      "editorialTransition": {
+        "kind": "auto",
+        "maxSeconds": 0.6
+      }
+    }
+  ]
+}

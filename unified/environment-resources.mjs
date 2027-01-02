@@ -36,7 +36,7 @@ function dataTexture(bytes,size,isColour){
  t.wrapS=t.wrapT=T.RepeatWrapping;t.magFilter=T.LinearFilter;t.minFilter=T.LinearMipmapLinearFilter
  t.generateMipmaps=true;t.needsUpdate=true;return t
 }
-export function createEnvironmentResources(scene,{graphics,seed,textures=true,spatialXY=false}){
+export function createEnvironmentResources(scene,{graphics,seed,textures=true,spatialXY=false,mapRecipe=materialMaps,cinematic=false}){
  const {profile,settings,kit}=graphics
  if(!kit||profile==='legacy')throw Error('V4 kit not selected')
  const root=new T.Group();root.name=kit.id;scene.add(root)
@@ -46,12 +46,18 @@ export function createEnvironmentResources(scene,{graphics,seed,textures=true,sp
   crown:new T.IcosahedronGeometry(1,settings.detail===0?0:1),
   cone:new T.ConeGeometry(1,1,5),pot:new T.CylinderGeometry(.65,1,1,10)
  }
+ if(cinematic){
+  geom.branch=new T.CylinderGeometry(.44,1,1,10)
+  geom.leafCluster=new T.IcosahedronGeometry(1,1)
+  geom.rock=new T.DodecahedronGeometry(1,0)
+  geom.blade=new T.ConeGeometry(1,1,4)
+ }
  function mat(name,color,kind,extra={}){
   if(materials.has(name))return materials.get(name)
   const m=new T.MeshStandardMaterial({name,color,metalness:0,roughness:kind==='roof'?.87:.95,...extra})
   if(textures&&kind){
    if(!maps.has(kind)){
-    const a=materialMaps(kind,settings.size,seed+kinds.indexOf(kind)*97)
+    const a=mapRecipe(kind,settings.size,seed+kinds.indexOf(kind)*97)
     maps.set(kind,{map:dataTexture(a.colour,settings.size,true),normalMap:dataTexture(a.normal,settings.size,false),roughnessMap:dataTexture(a.roughness,settings.size,false)})
    }
    Object.assign(m,maps.get(kind));m.normalScale.setScalar(kind==='leaf'?.25:.65)

@@ -179,7 +179,7 @@ jobs:
           fi
           test -s out/assets/raktvan-guardian-blender-v1.glb
           test -s out/assets/raktvan-guardian-blender-v1.json
-          STUDIO_REQUIRE_MODEL=1 node --test tests/studio-v2.test.mjs tests/family-rig.test.mjs tests/contact-rig.test.mjs tests/environment-kit.test.mjs tests/riverside-v4.test.mjs tests/atmosphere-v4.test.mjs tests/air-effects-v4.test.mjs tests/ibl-budget-v4.test.mjs tests/voice-cache.test.mjs tests/scene-workers.test.mjs tests/cinematic-director.test.mjs tests/creature-expression.test.mjs tests/closeup-continuity.test.mjs tests/editorial.test.mjs tests/audio-direction.test.mjs tests/layered-square.test.mjs tests/production-v5d.test.mjs tests/mix-headroom.test.mjs tests/shadow-v5e.test.mjs
+          STUDIO_REQUIRE_MODEL=1 node --test tests/studio-v2.test.mjs tests/family-rig.test.mjs tests/contact-rig.test.mjs tests/environment-kit.test.mjs tests/riverside-v4.test.mjs tests/atmosphere-v4.test.mjs tests/air-effects-v4.test.mjs tests/ibl-budget-v4.test.mjs tests/voice-cache.test.mjs tests/scene-workers.test.mjs tests/cinematic-director.test.mjs tests/creature-expression.test.mjs tests/closeup-continuity.test.mjs tests/editorial.test.mjs tests/audio-direction.test.mjs tests/layered-square.test.mjs tests/production-v5d.test.mjs tests/mix-headroom.test.mjs tests/shadow-v5e.test.mjs tests/cinematic-exterior-v5e2.test.mjs
       - name: Legacy regression gates and WhisperX unit tests
         run: |
           python unified/setup.py legacy
@@ -198,6 +198,17 @@ jobs:
           path: |
             out/dev5e-shadow/*.mp4
             out/dev5e-shadow/benchmark.json
+          if-no-files-found: error
+      - name: Dev.5E.2 matched cinematic exterior CPU graphics proof
+        if: github.event_name == 'push' || env.STORY == 'inbox/raktvan-ep01-v5e2-candidate.json'
+        run: node tools/benchmark-exterior-v5e2.mjs
+      - uses: actions/upload-artifact@v4
+        if: github.event_name == 'push' || env.STORY == 'inbox/raktvan-ep01-v5e2-candidate.json'
+        with:
+          name: dev5e2-exterior-before-after
+          path: |
+            out/dev5e2-exterior/*.mp4
+            out/dev5e2-exterior/benchmark.json
           if-no-files-found: error
       - name: V4 matched CPU graphics benchmark
         if: env.STORY == 'inbox/raktvan-v2-dev4a-poc.json'

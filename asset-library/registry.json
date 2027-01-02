@@ -407,6 +407,46 @@
       "seedSource": "config.seed",
       "description": "Versioned Devgarh village recipe, instanced roofs/path/props/vegetation, tiled PBR material maps."
     },
+    "devgarh-village-v5e": {
+      "set": "devgarh-village",
+      "revision": 2,
+      "kind": "procedural-environment",
+      "era": 1998,
+      "tags": [
+        "village",
+        "houses",
+        "forest",
+        "rural-india",
+        "fiction"
+      ],
+      "generator": "unified/cinematic-exterior-v5e.mjs",
+      "layout": "unified/village-layout.mjs",
+      "license": "Original asset authored for this project",
+      "source": "Original seeded meshes and multiscale PBR maps; no downloaded assets",
+      "status": "original-registered",
+      "seedSource": "config.seed",
+      "description": "Detailed cinematic geometry and original material recipe with bounded instancing."
+    },
+    "raktvan-forest-v5e": {
+      "set": "raktvan-forest",
+      "revision": 2,
+      "kind": "procedural-environment",
+      "era": 1998,
+      "tags": [
+        "forest",
+        "vegetation",
+        "trail",
+        "rural-india",
+        "fiction"
+      ],
+      "generator": "unified/cinematic-exterior-v5e.mjs",
+      "layout": "unified/village-layout.mjs",
+      "license": "Original asset authored for this project",
+      "source": "Original seeded meshes and multiscale PBR maps; no downloaded assets",
+      "status": "original-registered",
+      "seedSource": "config.seed",
+      "description": "Detailed cinematic geometry and original material recipe with bounded instancing."
+    },
     "devgarh-riverside-v4a2": {
       "set": "devgarh-riverside",
       "revision": 1,
