@@ -38,8 +38,40 @@ function ground(p){
  mesh(p,B(2.6,.025,28),dirt,0,.005,-3,false);
  for(const {x,z,k} of villageTrees())tree(p,x,z,k)
 }
-export function makeSilhouette(scene,x,z,k=1){
+// Original six-mesh silhouette stays byte-for-byte equivalent in the default path.
+ // The charcoal variant uses the same marks/reveal and only local materials.
+function charcoalMaterial(color){
+ const mat=m(color,{roughness:.88,emissive:'#20252b',emissiveIntensity:.12})
+ // A bounded view-dependent rim on this character only; no additional shadow
+ // map, global light, postprocess or change to surrounding cast exposure.
+ mat.onBeforeCompile=shader=>{
+  const token='#include <opaque_fragment>'
+  if(!shader.fragmentShader.includes(token))throw Error('Pinned Three rim shader changed')
+  shader.fragmentShader=shader.fragmentShader.replace(token,
+   'outgoingLight += vec3(0.008, 0.013, 0.022) * pow(1.0 - clamp(dot(normal, normalize(vViewPosition)), 0.0, 1.0), 3.0);\n'+token)
+ }
+ mat.customProgramCacheKey=()=> 'raktvan-charcoal-rim-v1'
+ return mat
+}
+export function makeSilhouette(scene,x,z,k=1,style){
  const root=new T.Group();root.position.set(x,0,z);root.scale.setScalar(k);scene.add(root)
+ if(style==='charcoal-v1'){
+  root.name='raktvan-shadow-charcoal-v1'
+  const body=charcoalMaterial('#30363b'),detail=charcoalMaterial('#272d32'),head=charcoalMaterial('#353b41')
+  // Keep the tall anonymous outline, with understated shoulder, neck, elbow
+  // and hand contours. No bright eyes, face decal or new identity.
+  ell(root,body,0,1.54,0,.26,.68,.18)
+  ell(root,body,0,1.82,0,.33,.24,.19)
+  ell(root,detail,0,2.04,0,.115,.18,.115)
+  ell(root,head,0,2.32,0,.23,.30,.22)
+  for(const d of [-1,1]){
+   branch(root,body,[d*.23,1.78,0],[d*.32,1.20,.025],.105)
+   branch(root,detail,[d*.32,1.20,.025],[d*.46,.69,.05],.075)
+   ell(root,detail,d*.46,.62,.05,.065,.12,.065)
+   branch(root,body,[d*.11,1.06,0],[d*.20,.05,0],.09)
+  }
+  return root
+ }
  ell(root,black,0,1.54,0,.26,.68,.18);
  ell(root,black,0,2.32,0,.23,.30,.22);
  for(const d of [-1,1]){
@@ -92,7 +124,7 @@ export function buildExterior(scene,set,options={}){
    const strap=mesh(scene,B(.21,.045,.07),black,x,.11,.83);strap.rotation.y=.28;
   }
  }else if(set==='raktvan-forest'){
-  moving.shadow=makeSilhouette(scene,1.2,-7.6,.9);
+  moving.shadow=makeSilhouette(scene,1.2,-7.6,.9,options.shadowStyle);
  }
  return moving
 }

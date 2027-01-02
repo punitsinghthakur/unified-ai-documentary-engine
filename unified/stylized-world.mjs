@@ -138,8 +138,8 @@ export function buildStylizedWorld(s,aspect,models={}){
  const camera=new T.PerspectiveCamera(indoors?(aspect<1?51:43):riverside?54:48,aspect,.1,riverside?65:45)
  const graphics=resolveGraphics(s.stylized)
  const house=indoors?buildHouse(scene,s.stylized.artRevision):null
- const outside=indoors?null:buildExterior(scene,s.stylized.set,{graphics,seed:s.config.seed,textures:s.config.environment.textures,day})
- const shadow=indoors&&s.stylized.shadow?makeSilhouette(scene,-.90,-1.95,1.18):null
+ const outside=indoors?null:buildExterior(scene,s.stylized.set,{graphics,seed:s.config.seed,textures:s.config.environment.textures,day,shadowStyle:s.stylized.shadowStyle})
+ const shadow=indoors&&s.stylized.shadow?makeSilhouette(scene,-.90,-1.95,1.18,s.stylized.shadowStyle):null
  const hemi=new T.HemisphereLight(day?'#e5efdd':'#b5c9e6',indoors?'#70513c':'#3b4433',indoors?1.25:day?1.60:.70);scene.add(hemi)
  const key=new T.DirectionalLight(day?'#fff1cf':indoors?'#ffdfae':'#8bacde',indoors?1.85:day?2.45:1.30);key.position.set(2.4,5,4);key.castShadow=true
  key.shadow.mapSize.set(1024,1024);key.shadow.camera.left=-5;key.shadow.camera.right=5;key.shadow.camera.top=5;key.shadow.camera.bottom=-5;key.shadow.normalBias=.025;scene.add(key)

@@ -24,6 +24,7 @@ export function validateStylizedScene(doc,s,mode,environment){
  if(st.tail!==undefined&&!finite(st.tail,0,4))throw Error('Invalid stylized tail')
  if(st.artRevision!==undefined&&st.artRevision!=='v5d')throw Error('Invalid stylized art revision')
  if(st.shadow!==undefined&&typeof st.shadow!=='boolean')throw Error('Invalid stylized shadow')
+ if(st.shadowStyle!==undefined&&(st.shadowStyle!=='charcoal-v1'||st.shadow!==true||mode!=='3d'||!['raktvan-forest','devgarh-house'].includes(st.set)))throw Error('Invalid shadow style: requires an animated forest or house shadow in true 3d')
  if(st.effects!==undefined&&(!Array.isArray(st.effects)||st.effects.length>8||st.effects.some(e=>!e||!registry.effects.includes(e.type)||!finite(e.volume??1,0,1)||!(e.at==='start'||e.at==='end'||Number.isInteger(e.line)&&e.line>=0&&e.line<(s.speech??s.narration?.lines??[s.text]).length))))throw Error('Invalid stylized effect')
  const profile=st.motionProfile??'legacy'
  if(!['legacy','contact-v3'].includes(profile))throw Error('Invalid motion profile')
