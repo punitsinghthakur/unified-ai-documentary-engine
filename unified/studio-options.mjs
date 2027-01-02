@@ -37,7 +37,7 @@ export function applyProductionOptions(doc,options){
   if(options.renderer==='canvas'&&s.mode!=='2d'||options.renderer==='threejs'&&s.mode==='2d')
    throw Error('Selected renderer conflicts with authored scene: '+s.mode)
   if(options.assetBackend==='procedural'){
-   if(s.stylized?.expressions?.length||s.stylized?.cast?.some(a=>a.look.requiresModel))throw Error('Creature or expression scene requires registered model backend')
+   if(s.stylized?.expressions?.length||s.stylized?.cast?.some(a=>a.look.requiresModel)||s.stylized?.director?.intent==='closeup'||s.continuityAsset)throw Error('Creature, expression, close-up or continuity scene requires registered model backend')
    for(const a of s.stylized?.cast??[])delete a.model
   }
   if(options.graphics&&options.graphics!=='original'){

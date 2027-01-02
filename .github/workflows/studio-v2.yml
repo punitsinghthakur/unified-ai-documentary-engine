@@ -6,7 +6,7 @@ on:
     inputs:
       story:
         description: Authored inbox JSON path
-        default: inbox/raktvan-v2-dev4c2-poc.json
+        default: inbox/raktvan-v2-dev4c3-poc.json
       quality:
         type: choice
         options: [both, preview, full]
@@ -89,7 +89,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 120
     env:
-      STORY: ${{ inputs.story || 'inbox/raktvan-v2-dev4c2-poc.json' }}
+      STORY: ${{ inputs.story || 'inbox/raktvan-v2-dev4c3-poc.json' }}
       QUALITY: ${{ inputs.quality || 'both' }}
       RATIO: ${{ inputs.ratio || '9:16' }}
       STUDIO_MODE: ${{ inputs.mode || 'original' }}
@@ -169,7 +169,7 @@ jobs:
           fi
           test -s out/assets/raktvan-guardian-blender-v1.glb
           test -s out/assets/raktvan-guardian-blender-v1.json
-          STUDIO_REQUIRE_MODEL=1 node --test tests/studio-v2.test.mjs tests/family-rig.test.mjs tests/contact-rig.test.mjs tests/environment-kit.test.mjs tests/riverside-v4.test.mjs tests/atmosphere-v4.test.mjs tests/air-effects-v4.test.mjs tests/ibl-budget-v4.test.mjs tests/voice-cache.test.mjs tests/scene-workers.test.mjs tests/cinematic-director.test.mjs tests/creature-expression.test.mjs
+          STUDIO_REQUIRE_MODEL=1 node --test tests/studio-v2.test.mjs tests/family-rig.test.mjs tests/contact-rig.test.mjs tests/environment-kit.test.mjs tests/riverside-v4.test.mjs tests/atmosphere-v4.test.mjs tests/air-effects-v4.test.mjs tests/ibl-budget-v4.test.mjs tests/voice-cache.test.mjs tests/scene-workers.test.mjs tests/cinematic-director.test.mjs tests/creature-expression.test.mjs tests/closeup-continuity.test.mjs
       - name: Legacy regression gates and WhisperX unit tests
         run: |
           python unified/setup.py legacy
@@ -221,6 +221,11 @@ jobs:
         run: |
           BENCH_FULL=1 node tools/benchmark-creature.mjs
           cat out/dev4c2-creature-full/benchmark.json >> "$GITHUB_STEP_SUMMARY"
+      - name: V4 head-joint close-up and continuity Full HD CPU proof
+        if: env.STORY == 'inbox/raktvan-v2-dev4c3-poc.json'
+        run: |
+          BENCH_FULL=1 node tools/benchmark-closeup.mjs
+          cat out/dev4c3-closeup-full/benchmark.json >> "$GITHUB_STEP_SUMMARY"
       - name: Select measured worker budget
         run: |
           workers=1
@@ -373,6 +378,8 @@ jobs:
             out/dev4c1-director-full/benchmark.json
             out/dev4c2-creature-full/*.mp4
             out/dev4c2-creature-full/benchmark.json
+            out/dev4c3-closeup-full/*.mp4
+            out/dev4c3-closeup-full/benchmark.json
           if-no-files-found: warn
   whisperx:
     needs: render

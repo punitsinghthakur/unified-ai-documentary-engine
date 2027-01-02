@@ -8,7 +8,7 @@ const recognizedSpeaker=(cast,line)=>cast.find(a=>(a.look?.name??registry.charac
 export function resolveDirector(st,lines=[]){
  const d=st.director
  if(d===undefined)return null
- if(!d||typeof d!=='object'||Array.isArray(d)||Object.keys(d).some(k=>!['preset','intent','reveal'].includes(k)))throw Error('Invalid director configuration')
+ if(!d||typeof d!=='object'||Array.isArray(d)||Object.keys(d).some(k=>!['preset','intent','reveal','closeups'].includes(k)))throw Error('Invalid director configuration')
  const r=typeof d.preset==='string'&&Object.hasOwn(registry.directorPresets??{},d.preset)?registry.directorPresets[d.preset]:null
  if(!r?.sets.includes(st.set)||!r.environmentKits.includes(st.environmentKit))throw Error('Director requires a compatible registered environment')
  const intent=d.intent??'auto',cast=st.cast
@@ -24,7 +24,23 @@ export function resolveDirector(st,lines=[]){
  if(shot!=='establish'&&!cast.length)throw Error('Director tracking requires cast')
  if(shot==='follow'&&!cast.some(a=>a.action==='walk'))throw Error('Follow shot requires walking cast')
  if(shot==='dialogue'&&!lines.some(l=>recognizedSpeaker(cast,l)))throw Error('Dialogue shot requires a speaking cast member')
- return {id:d.preset,revision:r.revision,source:r.source,license:r.license,intent,shot,...(reveal?{reveal:{...reveal}}:{})}
+ let closeups
+ if(shot==='closeup'){
+  const requested=d.closeups==='speakers'?lines.flatMap((line,i)=>{
+   const a=recognizedSpeaker(cast,line)
+   return a?[{line:i,actor:a.id}]:[]
+  }):d.closeups
+  if(!Array.isArray(requested)||!requested.length||requested.length>16)throw Error('Close-up requires timed registered subjects')
+  closeups=requested.map((cue,i)=>{
+   const a=cast.find(a=>a.id===cue?.actor)
+   const model=registry.models[a?.model]
+   if(!cue||Object.keys(cue).some(k=>!['line','actor'].includes(k))||!Number.isInteger(cue.line)||cue.line<0||cue.line>=lines.length||
+      (i>0&&cue.line<=requested[i-1].line)||!a||model?.rigVersion!==3||a.action==='walk'||a.action==='sit'||
+      Math.abs(((a.facing??0)+540)%360-180)>65)throw Error('Close-up requires ordered cues and standing front-facing registered subjects')
+   return {line:cue.line,actor:cue.actor}
+  })
+ }else if(d.closeups!==undefined)throw Error('Close-up cues require closeup intent')
+ return {id:d.preset,revision:r.revision,source:r.source,license:r.license,intent,shot,...(reveal?{reveal:{...reveal}}:{}),...(closeups?{closeups}:{})}
 }
 const v=xyz=>new T.Vector3(...xyz)
 const fixed=(shot,p)=>({position:v(shot.from).addScaledVector(v(shot.move),ease(p)),target:v(shot.to)})
@@ -80,6 +96,35 @@ function tracked(camera,cast,shot,t,p,lines){
  }
  return {position:target.clone().addScaledVector(dir,distance),target,points,focus:focus?.id??null,focusWeight:weight}
 }
+// Shot/reverse-shot cut at actual line start. Before the first line or during
+// a pause, hold the first/last subject rather than flashing the group shot.
+// Track the actual posed Head bone, not static actor entry coordinates.
+function closeup(camera,cast,plan,lines,t){
+ if(plan.closeups.some(c=>!Number.isFinite(lines[c.line]?.start)))throw Error('Close-up requires actual line timing')
+ const cue=plan.closeups.findLast(c=>lines[c.line].start<=t)??plan.closeups[0]
+ const {a,model}=cast.find(x=>x.a.id===cue.actor)
+ const head=model.joint?.('Head')
+ if(!head)throw Error('Close-up subject has no registered head joint')
+ const h=a.look.heightScale,creature=!!model.creatureRig
+ // A conservative shoulder/head/crown envelope relative to the posed neck.
+ // Include the complete original guardian crown, not only eyes and chin.
+ const radius=(creature?.33:.24)*h,depth=(creature?.25:.20)*h
+ const min=(creature?-.13:-.13)*h,max=(creature?.84:.53)*h
+ const target=head.clone().add(new T.Vector3(0,(min+max)/2,0)),points=[]
+ for(const x of [-radius,radius])for(const y of [min,max])for(const z of [-depth,depth])points.push(head.clone().add(new T.Vector3(x,y,z)))
+ const yaw=clamp(model.root.rotation.y+clamp(model.headYaw??0,-.25,.25),-.99,.99)
+ const dir=new T.Vector3(Math.sin(yaw),.035,Math.cos(yaw)).normalize()
+ const right=new T.Vector3(0,1,0).cross(dir).normalize(),up=dir.clone().cross(right).normalize()
+ const tanV=Math.tan(T.MathUtils.degToRad(camera.fov/2)),tanH=tanV*camera.aspect,margin=.82
+ let distance=.72*h
+ for(const point of points){
+  const q=point.clone().sub(target),z=q.dot(dir)
+  distance=Math.max(distance,z+Math.abs(q.dot(right))/(tanH*margin),z+Math.abs(q.dot(up))/(tanV*margin))
+ }
+ const position=target.clone().addScaledVector(dir,distance+.07)
+ if(Math.abs(position.x)>3.25||Math.abs(position.z)>4)throw Error('Close-up camera outside authored riverside clearing')
+ return {position,target,points,focus:a.id,focusWeight:1,closeupLine:cue.line}
+}
 export function createDirector(s,camera,cast){
  const plan=resolveDirector(s.stylized,s.lines)
  if(!plan)return null
@@ -87,7 +132,8 @@ export function createDirector(s,camera,cast){
  function update(t,p){
   const shot=plan.shot
   let result,revealProgress=0
-  if(shot==='establish')result=fixed(cameraShots[s.stylized.camera],p)
+  if(shot==='closeup')result=closeup(camera,cast,plan,s.lines,t)
+  else if(shot==='establish')result=fixed(cameraShots[s.stylized.camera],p)
   else if(shot==='reveal'){
    const cue=s.lines[plan.reveal.line]
    // This curve is driven by the final narrated line end, not storyboard guesses.
@@ -100,6 +146,7 @@ export function createDirector(s,camera,cast){
   camera.position.copy(result.position);camera.lookAt(result.target);camera.updateMatrixWorld(true)
   stats.focus=result.focus??null;stats.focusWeight=result.focusWeight??0;stats.revealProgress=revealProgress
   if(stats.focusWeight>0){stats.focusedFrames++;if(!stats.focusActors.includes(stats.focus))stats.focusActors.push(stats.focus)}
+  if(shot==='closeup')stats.closeupLine=result.closeupLine
   stats.position=camera.position.toArray();stats.target=result.target.toArray()
   stats.maxCurrentNdc=null
   if(result.points){

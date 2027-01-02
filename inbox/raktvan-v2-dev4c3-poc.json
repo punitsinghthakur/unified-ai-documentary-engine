@@ -1,0 +1,271 @@
+{
+  "meta": {
+    "title": "रक्तवन V2 — वन का प्रहरी",
+    "episode": 1,
+    "episodeTitle": "जंगल से आई आवाज",
+    "kind": "fiction",
+    "review": "pending",
+    "year": 1998,
+    "series": "रक्तवन",
+    "productionNotes": "Dev.4C.3 matched continuation: identical narration, assets and actions; inherited entry marks and close-up speaker cuts driven by actual line timing."
+  },
+  "config": {
+    "animationMode": "3d",
+    "subtitles": false,
+    "seed": 291,
+    "environment": {
+      "fog": true,
+      "shadows": true,
+      "textures": true
+    },
+    "watermark": {
+      "enabled": true,
+      "mode": "floating",
+      "text": "untoldstory1657"
+    }
+  },
+  "voice": "chatterbox:documentary",
+  "voices": {
+    "अर्जुन": "mithi:satvik",
+    "गौरी": "mithi:charvi",
+    "किशन": "mithi:satvik",
+    "रहस्यमयी आवाज": "mithi:charvi",
+    "रहस्यमयी दैत्य": "mithi:satvik"
+  },
+  "scenes": [
+    {
+      "chapter": "अनजानी पुकार",
+      "location": "देवगढ़ की नदी",
+      "environment": "stylized_3d",
+      "lighting": "night",
+      "speech": [
+        {
+          "speaker": "गौरी",
+          "text": "अर्जुन, यहाँ कोई है क्या? मुझे लगा अभी किसी ने मेरा नाम पुकारा।"
+        },
+        {
+          "text": "अर्जुन चुपचाप गौरी की तरफ देखने लगा। हवा में पत्तों की सरसराहट थी।"
+        }
+      ],
+      "stylized": {
+        "set": "devgarh-riverside",
+        "camera": "river-path",
+        "cast": [
+          {
+            "id": "arjun",
+            "position": [
+              -0.6,
+              -0.65
+            ],
+            "action": "listen",
+            "facing": 20,
+            "model": "arjun-blender-v3",
+            "focus": "gauri"
+          },
+          {
+            "id": "gauri",
+            "position": [
+              0.65,
+              -0.55
+            ],
+            "action": "fear",
+            "facing": -25,
+            "model": "gauri-blender-v3",
+            "focus": "arjun"
+          }
+        ],
+        "ambience": "night",
+        "effects": [
+          {
+            "type": "rustle",
+            "at": "end",
+            "volume": 0.45
+          }
+        ],
+        "tail": 0.65,
+        "motionProfile": "contact-v3",
+        "environmentKit": "devgarh-riverside-v4a2",
+        "graphicsProfile": "fast",
+        "atmosphere": {
+          "preset": "moonlight-v4b2",
+          "wetness": [
+            0.42,
+            0.35
+          ],
+          "iblScope": "cast-accent"
+        },
+        "director": {
+          "preset": "riverside-cinematic-v4c",
+          "intent": "auto"
+        }
+      }
+    },
+    {
+      "chapter": "वन का प्रहरी",
+      "location": "देवगढ़ की नदी",
+      "environment": "stylized_3d",
+      "lighting": "night",
+      "speech": [
+        {
+          "text": "तभी धुंध के बीच पत्थर जैसा एक दैत्य धीरे धीरे उनकी ओर बढ़ा।"
+        }
+      ],
+      "stylized": {
+        "set": "devgarh-riverside",
+        "camera": "river-path",
+        "cast": [
+          {
+            "id": "arjun",
+            "action": "fear",
+            "focus": "raktvan-guardian"
+          },
+          {
+            "id": "gauri",
+            "action": "fear",
+            "focus": "raktvan-guardian"
+          },
+          {
+            "id": "raktvan-guardian",
+            "position": [
+              1.9,
+              -2.45
+            ],
+            "action": "walk",
+            "facing": -15,
+            "model": "raktvan-guardian-blender-v1",
+            "to": [
+              1.65,
+              -1.1
+            ]
+          }
+        ],
+        "ambience": "night",
+        "effects": [],
+        "tail": 0.85,
+        "motionProfile": "contact-v3",
+        "environmentKit": "devgarh-riverside-v4a2",
+        "graphicsProfile": "fast",
+        "atmosphere": {
+          "preset": "moonlight-v4b2",
+          "wetness": [
+            0.42,
+            0.35
+          ],
+          "iblScope": "cast-accent"
+        },
+        "director": {
+          "preset": "riverside-cinematic-v4c",
+          "intent": "follow"
+        },
+        "expressions": [
+          {
+            "actor": "arjun",
+            "line": 0,
+            "type": "fear",
+            "strength": 0.95
+          },
+          {
+            "actor": "gauri",
+            "line": 0,
+            "type": "fear",
+            "strength": 1
+          }
+        ],
+        "continuity": {
+          "mode": "inherit",
+          "entrants": [
+            "raktvan-guardian"
+          ],
+          "exits": []
+        }
+      }
+    },
+    {
+      "chapter": "प्रहरी की चेतावनी",
+      "location": "देवगढ़ की नदी",
+      "environment": "stylized_3d",
+      "lighting": "night",
+      "speech": [
+        {
+          "speaker": "रहस्यमयी दैत्य",
+          "text": "इस वन का रास्ता छोड़ दो। लौट जाओ।"
+        },
+        {
+          "speaker": "गौरी",
+          "text": "अर्जुन, हमें यहाँ से जाना होगा।"
+        }
+      ],
+      "stylized": {
+        "set": "devgarh-riverside",
+        "camera": "river-path",
+        "cast": [
+          {
+            "id": "arjun",
+            "action": "fear",
+            "focus": "raktvan-guardian"
+          },
+          {
+            "id": "gauri",
+            "action": "fear",
+            "focus": "raktvan-guardian"
+          },
+          {
+            "id": "raktvan-guardian",
+            "action": "loom",
+            "focus": "gauri"
+          }
+        ],
+        "ambience": "night",
+        "effects": [],
+        "tail": 0.85,
+        "motionProfile": "contact-v3",
+        "environmentKit": "devgarh-riverside-v4a2",
+        "graphicsProfile": "fast",
+        "atmosphere": {
+          "preset": "moonlight-v4b2",
+          "wetness": [
+            0.42,
+            0.35
+          ],
+          "iblScope": "cast-accent"
+        },
+        "director": {
+          "preset": "riverside-closeup-v4c3",
+          "intent": "closeup",
+          "closeups": "speakers"
+        },
+        "expressions": [
+          {
+            "actor": "raktvan-guardian",
+            "line": 0,
+            "type": "snarl",
+            "strength": 0.85
+          },
+          {
+            "actor": "arjun",
+            "line": 0,
+            "type": "fear",
+            "strength": 1
+          },
+          {
+            "actor": "gauri",
+            "line": 0,
+            "type": "fear",
+            "strength": 1
+          },
+          {
+            "actor": "gauri",
+            "line": 1,
+            "type": "alert",
+            "strength": 0.8
+          }
+        ],
+        "continuity": {
+          "mode": "inherit",
+          "entrants": [],
+          "exits": []
+        }
+      }
+    }
+  ]
+}

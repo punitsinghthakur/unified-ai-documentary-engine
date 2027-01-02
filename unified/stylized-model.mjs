@@ -122,7 +122,8 @@ function buildFamilyActor(root,visual,gltf,actor,definition){
   gazeBones.forEach((bone,i)=>bone.quaternion.copy(gazeRest[i]))
   mixer.update(0)
   gazeBones.forEach((bone,i)=>gazeRest[i].copy(bone.quaternion))
-  head.rotateY(pose.headYaw??0)
+  model.headYaw=pose.headYaw??0
+  head.rotateY(model.headYaw)
   if(v3&&pose.contactProfile)head.rotateX(pose.headPitch??0)
   for(const eye of eyes)eye.rotateY((pose.headYaw??0)*.22)
   morph('SpeechOpen',pose.mouth??0);morph('SpeechWide',pose.speechWide??0)

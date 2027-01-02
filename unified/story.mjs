@@ -1,4 +1,5 @@
 import {validateStylizedScene} from './stylized-schema.mjs'
+import {resolveContinuity} from './scene-continuity.mjs'
 import {validateHorrorScene} from './horror-schema.mjs'
 import {historicalScene} from './history.mjs'
 import {configFor,modeFor} from '../scripts/config.mjs'
@@ -15,8 +16,10 @@ export function parse(raw,json=true){
  const legacy={kokoro:'kokoro:hf_alpha','mithi-satvik':'mithi:satvik','mithi-charvi':'mithi:charvi','indic-male':'indic:male','indic-female':'indic:female'}
  if(doc.voiceMode&&!Object.hasOwn(legacy,doc.voiceMode))throw Error('Use legacy npm run render for this voice mode')
  const cast=new Map(),requests=new Map()
- const scenes=doc.scenes.map(s=>{
+ const scenes=[]
+ for(let s of doc.scenes){
   if(Object.hasOwn(s,'archiveMeta'))throw Error('archiveMeta is renderer-owned; use history.archive')
+  if(Object.hasOwn(s,'continuityAsset'))throw Error('continuityAsset is renderer-owned; use stylized.continuity')
   const mode=modeFor(doc,s),environment=s.environment??(s.location==='mountain_valley'?'mountain_valley':'highlands')
   if(!['highlands','mountain_valley','industrial_city','coal_mine','historical','stylized_3d'].includes(environment))throw Error('Unsupported environment')
   if(environment==='historical')s=historicalScene(doc,s,mode)
@@ -33,7 +36,9 @@ export function parse(raw,json=true){
   const actors=s.actors??(environment==='stylized_3d'?[]:[...new Set(lines.map(l=>l.speaker).filter(Boolean))].map(asset=>({asset})))
   if(mode==='3d'&&actors.length)throw Error('Cast requires 2d or hybrid')
   if(s.background)requests.set(JSON.stringify([s.background,s.config?.seed??doc.config?.seed??42]),{prompt:s.background,orientation:'landscape',seed:s.config?.seed??doc.config?.seed??42})
-  return {weather:'clear',lighting:'day',camera:'push',flood:0,...s,lines,actors,mode,environment,backgroundSeed:s.config?.seed??doc.config?.seed??42,config:configFor(doc,s),...validateHorrorScene(doc,s,mode),...validateStylizedScene(doc,s,mode,environment)}
- })
+  const config=configFor(doc,s)
+  const continuity=resolveContinuity(s,scenes.at(-1),config);s=continuity.scene
+  scenes.push({weather:'clear',lighting:'day',camera:'push',flood:0,...s,lines,actors,mode,environment,backgroundSeed:s.config?.seed??doc.config?.seed??42,config,...validateHorrorScene(doc,s,mode),...validateStylizedScene(doc,s,mode,environment),...(continuity.report?{continuityAsset:continuity.report}:{})})
+ }
  return {meta:doc.meta,cast:[...cast.keys()],requests:[...requests.values()],scenes}
 }

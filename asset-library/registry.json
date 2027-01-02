@@ -1,5 +1,5 @@
 {
-  "version": 10,
+  "version": 11,
   "license": "Original procedural models authored for this project; no external model downloads.",
   "environments": {
     "devgarh-house": {
@@ -531,6 +531,21 @@
       ],
       "license": "Original procedural camera preset authored for this project",
       "source": "Authored camera presets and deterministic actor tracking/frustum math; no external assets"
+    },
+    "riverside-closeup-v4c3": {
+      "revision": 1,
+      "sets": [
+        "devgarh-riverside"
+      ],
+      "environmentKits": [
+        "devgarh-riverside-v4a2"
+      ],
+      "intents": [
+        "closeup"
+      ],
+      "revealTargets": [],
+      "license": "Original procedural camera preset authored for this project",
+      "source": "Actual head joint close-up framing and authored/automatic narration-timed shot cuts; no external assets"
     }
   },
   "creatureAnimations": [

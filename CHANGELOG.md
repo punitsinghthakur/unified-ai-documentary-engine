@@ -100,3 +100,9 @@ Recovered the mine engine by three-way comparison. Integrated native cartoon fra
 - Registry v10: original Blender guardian GLB, 18-joint contact rig, 5 character-specific clips, 6 facial morphs and reproducible integrity/provenance. Existing family models, animation contract and scenes retained.
 - Opt-in line-timed expressions and loom/idle blend preserve Hindi viseme priority; real foot-contact gait and speaker tracking, larger actor bounds with riverside-specific clear camera corridor. New proof scene reuses previous dialogue, then adds guardian walk and warning.
 - Six new local tests; 163/163 full suite with actual legacy fixtures, local matched software rendering and revised visual proof. Full HD and narrated GitHub verification pending. No paid API, GPU requirement or main change. See docs/V2-DEV4C2-CREATURE.md.
+
+## V2.0.0-dev.4c.3 — facial close-ups and registered scene continuity (development checkpoint)
+- Dev.4C.2 run 53243782928 verified 163/163 tests, 22.625s Full HD/24fps, 331.167s graphics, zero full-scale audio samples and four independent QA flags. Three-actor throughput still needs production-scale optimization.
+- Registry v11 adds opt-in riverside head-joint close-up director with actual line-start speaker/reaction cuts and pause holds. Original camera preset and existing models unchanged.
+- Authored consecutive same-set continuity: inherited/verified stable actor model, previous exit position/facing, seed, lighting, and explicit cast entrances/exits. Normalized plan and final QA evidence included, invalid inputs fail closed. Exact prior speech signature and cast retained in new story fixture.
+- Six new tests, required-model 169/169 full suite and 62/62 focused locally; actual matched group/close-up software proof and Full HD narrated CI gate. See docs/V2-DEV4C3-CLOSEUP-CONTINUITY.md. No paid API/GPU requirement or main branch change. Dev.5 follows successful CI verification.
