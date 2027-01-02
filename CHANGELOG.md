@@ -106,3 +106,9 @@ Recovered the mine engine by three-way comparison. Integrated native cartoon fra
 - Registry v11 adds opt-in riverside head-joint close-up director with actual line-start speaker/reaction cuts and pause holds. Original camera preset and existing models unchanged.
 - Authored consecutive same-set continuity: inherited/verified stable actor model, previous exit position/facing, seed, lighting, and explicit cast entrances/exits. Normalized plan and final QA evidence included, invalid inputs fail closed. Exact prior speech signature and cast retained in new story fixture.
 - Six new tests, required-model 169/169 full suite and 62/62 focused locally; actual matched group/close-up software proof and Full HD narrated CI gate. See docs/V2-DEV4C3-CLOSEUP-CONTINUITY.md. No paid API/GPU requirement or main branch change. Dev.5 follows successful CI verification.
+
+## V2 Dev.5A — optional native HyperFrames chapter graphics
+
+- Pin HyperFrames 0.10.87 in isolated optional package, output native transparent timed Hindi graphics and separate composited MP4 with original AAC stream unchanged.
+- Add validated authored editorial metadata, exact scene frame scheduling, registry preset and optional workflow input. Existing 3D/speech paths unchanged; explicit original-file fallback.
+- Local 174 Node tests and actual 22.625s Full HD narrated-source editorial proof passed; 29.33s measured editorial overhead, prior close-up CPU budget remains unmet. See docs/V2-DEV5A-HYPERFRAMES.md. GitHub proof pending.

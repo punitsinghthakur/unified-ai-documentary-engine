@@ -6,7 +6,7 @@ on:
     inputs:
       story:
         description: Authored inbox JSON path
-        default: inbox/raktvan-v2-dev4c3-poc.json
+        default: inbox/raktvan-v2-dev5a-poc.json
       quality:
         type: choice
         options: [both, preview, full]
@@ -59,6 +59,11 @@ on:
         type: choice
         options: ['auto', '1', '2']
         default: 'auto'
+      editorial:
+        description: Optional authored HyperFrames chapter graphics; off preserves original only; native requires cards
+        type: choice
+        options: [auto, off, native]
+        default: auto
       qa_diagnostics:
         description: Bounded independent flagged-line ASR and speech-only QA stem
         type: choice
@@ -89,7 +94,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 120
     env:
-      STORY: ${{ inputs.story || 'inbox/raktvan-v2-dev4c3-poc.json' }}
+      STORY: ${{ inputs.story || 'inbox/raktvan-v2-dev5a-poc.json' }}
       QUALITY: ${{ inputs.quality || 'both' }}
       RATIO: ${{ inputs.ratio || '9:16' }}
       STUDIO_MODE: ${{ inputs.mode || 'original' }}
@@ -109,6 +114,7 @@ jobs:
       OMP_NUM_THREADS: 2
       CHATTERBOX_THREADS: 2
       RENDER_WORKER_MODE: ${{ inputs.render_workers || 'auto' }}
+      STUDIO_EDITORIAL: ${{ inputs.editorial || 'auto' }}
       STUDIO_QA_STEM: ${{ inputs.qa_diagnostics != 'off' && '1' || '0' }}
     steps:
       - uses: actions/checkout@v4
@@ -169,7 +175,7 @@ jobs:
           fi
           test -s out/assets/raktvan-guardian-blender-v1.glb
           test -s out/assets/raktvan-guardian-blender-v1.json
-          STUDIO_REQUIRE_MODEL=1 node --test tests/studio-v2.test.mjs tests/family-rig.test.mjs tests/contact-rig.test.mjs tests/environment-kit.test.mjs tests/riverside-v4.test.mjs tests/atmosphere-v4.test.mjs tests/air-effects-v4.test.mjs tests/ibl-budget-v4.test.mjs tests/voice-cache.test.mjs tests/scene-workers.test.mjs tests/cinematic-director.test.mjs tests/creature-expression.test.mjs tests/closeup-continuity.test.mjs
+          STUDIO_REQUIRE_MODEL=1 node --test tests/studio-v2.test.mjs tests/family-rig.test.mjs tests/contact-rig.test.mjs tests/environment-kit.test.mjs tests/riverside-v4.test.mjs tests/atmosphere-v4.test.mjs tests/air-effects-v4.test.mjs tests/ibl-budget-v4.test.mjs tests/voice-cache.test.mjs tests/scene-workers.test.mjs tests/cinematic-director.test.mjs tests/creature-expression.test.mjs tests/closeup-continuity.test.mjs tests/editorial.test.mjs
       - name: Legacy regression gates and WhisperX unit tests
         run: |
           python unified/setup.py legacy
@@ -333,6 +339,33 @@ jobs:
             ffprobe -v error -show_entries stream=codec_type,width,height,duration,nb_frames -of csv "$video" >> "$GITHUB_STEP_SUMMARY"
             sha256sum "$video" >> "$GITHUB_STEP_SUMMARY"
           done
+      - name: Optional pinned HyperFrames CPU editorial proof
+        if: env.STUDIO_EDITORIAL != 'off'
+        run: |
+          [[ "$STUDIO_EDITORIAL" =~ ^(auto|native)$ ]]
+          base="out/$(basename "$STORY" .json)"
+          if [[ "$RATIO" == 9:16 ]]; then base="$base-portrait"; fi
+          selected=()
+          for q in preview full; do
+            if [[ "$QUALITY" == both || "$QUALITY" == "$q" ]]; then
+              plan="$base-$q.plan.json"
+              if node -e 'const p=require("./"+process.argv[1]);process.exit(p.scenes.some(s=>s.editorial)?0:1)' "$plan"; then
+                selected+=("$q")
+              fi
+            fi
+          done
+          if (( ! ${#selected[@]} )); then
+            [[ "$STUDIO_EDITORIAL" != native ]] || { echo "Native requested but no authored editorial cards"; exit 1; }
+            echo "No editorial cards; optional package not installed"
+            exit 0
+          fi
+          npm ci --prefix optional/hyperframes --ignore-scripts --no-audit --no-fund
+          mkdir -p out/editorial
+          for q in "${selected[@]}"; do
+            dest="out/editorial/$(basename "$base")-$q-editorial.mp4"
+            node tools/render-editorial.mjs "$base-$q.mp4" "$base-$q.plan.json" "$dest"
+            cat "$dest.editorial.json" >> "$GITHUB_STEP_SUMMARY"
+          done
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -380,6 +413,8 @@ jobs:
             out/dev4c2-creature-full/benchmark.json
             out/dev4c3-closeup-full/*.mp4
             out/dev4c3-closeup-full/benchmark.json
+            out/editorial/*.mp4
+            out/editorial/*.editorial.json
           if-no-files-found: warn
   whisperx:
     needs: render

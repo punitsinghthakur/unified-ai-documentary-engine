@@ -1,3 +1,4 @@
+import {validateEditorial} from './editorial-plan.mjs'
 import {validateStylizedScene} from './stylized-schema.mjs'
 import {resolveContinuity} from './scene-continuity.mjs'
 import {validateHorrorScene} from './horror-schema.mjs'
@@ -20,6 +21,7 @@ export function parse(raw,json=true){
  for(let s of doc.scenes){
   if(Object.hasOwn(s,'archiveMeta'))throw Error('archiveMeta is renderer-owned; use history.archive')
   if(Object.hasOwn(s,'continuityAsset'))throw Error('continuityAsset is renderer-owned; use stylized.continuity')
+  if(Object.hasOwn(s,'editorial'))s={...s,editorial:validateEditorial(s.editorial)}
   const mode=modeFor(doc,s),environment=s.environment??(s.location==='mountain_valley'?'mountain_valley':'highlands')
   if(!['highlands','mountain_valley','industrial_city','coal_mine','historical','stylized_3d'].includes(environment))throw Error('Unsupported environment')
   if(environment==='historical')s=historicalScene(doc,s,mode)

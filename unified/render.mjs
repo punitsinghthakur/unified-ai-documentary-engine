@@ -1,3 +1,4 @@
+import {editorialSceneInput} from './editorial-plan.mjs'
 import {productionOptions,applyProductionOptions} from './studio-options.mjs'
 import {readRegisteredModels} from './model-assets.mjs'
 import {horrorImage} from './horror-assets.mjs'
@@ -106,7 +107,7 @@ async function renderScene(s,index){
    if(hash(photo)!=='8c37e9b8db5d2499216e131ffac6034123d68a26d224ce60a144be2ef86c2ed0')throw Error('Archive photograph mismatch')
    bg='data:image/jpeg;base64,'+photo.toString('base64')
   }
-  const input={s,w,h,fps,meta:doc.meta,bg,models:modelPayloads[index]}
+  const input={s:editorialSceneInput(s),w,h,fps,meta:doc.meta,bg,models:modelPayloads[index]}
   const clip=cache+hash(JSON.stringify([bundle,input]))+'.mp4'
   clips[index]="file '"+path.basename(clip)+"'"
   if(fs.existsSync(clip)){sceneTimings[index]={index,frames:s.frames,cached:true,elapsedMs:performance.now()-started};return}

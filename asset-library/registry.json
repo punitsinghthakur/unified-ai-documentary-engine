@@ -1,5 +1,5 @@
 {
-  "version": 11,
+  "version": 12,
   "license": "Original procedural models authored for this project; no external model downloads.",
   "environments": {
     "devgarh-house": {
@@ -550,5 +550,30 @@
   },
   "creatureAnimations": [
     "loom"
-  ]
+  ],
+  "editorialPresets": {
+    "chapter-card-v1": {
+      "revision": 1,
+      "type": "chapter",
+      "source": "unified/editorial-html.mjs",
+      "license": "Original HTML/CSS and timeline authored for this project",
+      "font": {
+        "name": "Noto Sans Devanagari Bold",
+        "license": "OFL-1.1",
+        "source": "Local fonts-noto-core system package (unmodified)"
+      },
+      "tags": [
+        "motion-graphics",
+        "chapter",
+        "hindi",
+        "transparent-overlay"
+      ],
+      "renderer": "hyperframes@0.10.87",
+      "durationSeconds": [
+        2,
+        3,
+        4
+      ]
+    }
+  }
 }
