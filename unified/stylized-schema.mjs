@@ -1,3 +1,4 @@
+import {validateLayered} from './layered-plan.mjs'
 import registry from '../asset-library/registry.json' with {type:'json'}
 import {resolveGraphics} from './environment-kit.mjs'
 import {resolveAtmosphere} from './atmosphere-config.mjs'
@@ -8,13 +9,16 @@ const pos=p=>Array.isArray(p)&&p.length===2&&p.every(x=>finite(x,-2.6,2.6))
 export function validateStylizedScene(doc,s,mode,environment){
  if(environment!=='stylized_3d'){
   if(s.stylized!==undefined)throw Error('Stylized scene requires stylized_3d environment')
+  if(s.layered!==undefined)throw Error('Layered settings require 2.5d mode')
   return {}
  }
- if(doc.meta?.kind!=='fiction'||mode!=='3d'||s.background||s.history||s.horror||s.actors?.length||s.map||s.prop||s.steps||s.rig)throw Error('Stylized 3D requires original fiction, strict 3d and no legacy overlays')
+ if(s.layered!==undefined&&mode!=='2.5d')throw Error('Layered settings require 2.5d mode')
+ if(doc.meta?.kind!=='fiction'||!['3d','2.5d'].includes(mode)||s.background||s.history||s.horror||s.actors?.length||s.map||s.prop||s.steps||s.rig)throw Error('Stylized 3D requires original fiction, strict 3d or 2.5d and no legacy overlays')
  const st=s.stylized
  if(!st||!Object.hasOwn(registry.environments,st.set)||!registry.cameras.includes(st.camera)||!Array.isArray(st.cast)||st.cast.length>6)throw Error('Invalid stylized 3D set, camera or cast')
  const allowedCameras={'devgarh-house':['dinner','door','warning','reaction','close-door','child','shadow'],'devgarh-village':['village','village-lamps'],'raktvan-banyan':['banyan','stone'],'raktvan-forest':['forest'],'raktvan-trail':['trail'],'devgarh-riverside':['riverside-wide','shrine-bank','river-path']}
  if(!allowedCameras[st.set].includes(st.camera))throw Error('Camera does not match stylized set')
+ const layered=mode==='2.5d'?validateLayered(s.layered??{},st):undefined
  resolveAtmosphere(st,resolveGraphics(st))
  if(st.ambience!==undefined&&!registry.ambience.includes(st.ambience))throw Error('Invalid stylized ambience')
  if(st.tail!==undefined&&!finite(st.tail,0,4))throw Error('Invalid stylized tail')
@@ -53,5 +57,5 @@ export function validateStylizedScene(doc,s,mode,environment){
  if(cast.some(a=>a.action==='loom')&&!st.expressions)throw Error('Loom requires timed snarl cue')
  validateExpressions(st,cast,(s.speech??s.narration?.lines??[s.text]).length)
  resolveDirector({...st,cast},(s.speech??s.narration?.lines??[s.text??s.caption]).map(l=>typeof l==='string'?{text:l}:l))
- return {stylized:{...st,cast}}
+ return {stylized:{...st,cast},...(layered?{layered}:{})}
 }

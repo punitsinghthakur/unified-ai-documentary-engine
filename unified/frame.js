@@ -1,4 +1,6 @@
 import {makeStylizedFrame} from './stylized-frame.mjs'
+import {makeLayeredFrame} from './layered-frame.mjs'
+import {composeSquare} from './square.mjs'
 import {drawHorrorFrame} from './horror-frame.mjs'
 import {buildPeriod} from './history3d'
 import {periodLayer} from './history2d'
@@ -13,11 +15,11 @@ import {drawCast} from './actors'
 import {drawWatermark} from './watermark.mjs'
 import {composePortrait,stageSize} from './portrait.mjs'
 window.init=async({s,w:outputWidth,h:outputHeight,fps,meta,bg,models})=>{
- if(s.stylized){window.frame=await makeStylizedFrame({s,w:outputWidth,h:outputHeight,fps,meta,models});window.graphicsStats=window.frame.stats;return}
- const portrait=outputHeight>outputWidth
+ if(s.stylized){window.frame=await (s.mode==='2.5d'?makeLayeredFrame:makeStylizedFrame)({s,w:outputWidth,h:outputHeight,fps,meta,models});window.graphicsStats=window.frame.stats;return}
+ const portrait=outputHeight>outputWidth,square=outputHeight===outputWidth
  const {w,h}=stageSize(outputWidth,outputHeight)
  const canvas=document.createElement('canvas')
- const output=portrait?document.createElement('canvas'):canvas
+ const output=portrait||square?document.createElement('canvas'):canvas
  output.width=outputWidth;output.height=outputHeight
  canvas.width=w;canvas.height=h
  const c=canvas.getContext('2d',{willReadFrequently:true}),cfg=s.config
@@ -64,6 +66,10 @@ window.init=async({s,w:outputWidth,h:outputHeight,fps,meta,bg,models})=>{
    c.stroke()
   }
   if(s.steps)label(s.steps[Math.floor(p*.999*s.steps.length)],355,55,'white')
+  if(square){
+   c.restore()
+   return composeSquare(output,canvas,{s,meta,img,still,archive,line,i,fps,p})
+  }
   if(portrait){
    c.restore()
    return composePortrait(output,canvas,{s,meta,img,still,archive,line,i,fps,p})

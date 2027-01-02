@@ -42,7 +42,7 @@ function parseRig(){
   chapter:plan.title,speech:rig.speech.map(l=>({...l,speaker:l.character??l.speaker}))}))
  return parse(JSON.stringify(plan))
 }
-const dest='out/'+path.parse(file).name+(portrait?'-portrait':'')+options.suffix
+const dest='out/'+path.parse(file).name+(portrait?'-portrait':preset.square?'-square':'')+options.suffix
 fs.mkdirSync(cache,{recursive:true})
 fs.writeFileSync(dest+'.plan.json',JSON.stringify(doc,null,2))
 if(doc.requests.length){

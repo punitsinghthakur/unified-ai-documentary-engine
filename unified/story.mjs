@@ -5,7 +5,7 @@ import {validateStylizedScene} from './stylized-schema.mjs'
 import {resolveContinuity} from './scene-continuity.mjs'
 import {validateHorrorScene} from './horror-schema.mjs'
 import {historicalScene} from './history.mjs'
-import {configFor,modeFor} from '../scripts/config.mjs'
+import {configFor,modeFor,studioModes} from '../scripts/config.mjs'
 import {createHash} from 'node:crypto'
 export const hash=data=>createHash('sha256').update(data).digest('hex')
 export function parse(raw,json=true){
@@ -26,9 +26,10 @@ export function parse(raw,json=true){
   if(Object.hasOwn(s,'audioDirectionPlan')||Object.hasOwn(s,'perceivedLevel'))throw Error('Audio direction report is renderer-owned')
   if(Object.hasOwn(s,'editorialTransition')){if(!scenes.length)throw Error('Incoming transition needs a previous scene');s={...s,editorialTransition:validateTransition(s.editorialTransition)}}
   if(Object.hasOwn(s,'editorial'))s={...s,editorial:validateEditorial(s.editorial)}
-  const mode=modeFor(doc,s),environment=s.environment??(s.location==='mountain_valley'?'mountain_valley':'highlands')
+  const mode=modeFor(doc,s,studioModes),environment=s.environment??(s.location==='mountain_valley'?'mountain_valley':'highlands')
   if(Object.hasOwn(s,'audioDirection')){if(environment!=='stylized_3d')throw Error('Audio direction requires stylized 3D');s={...s,audioDirection:validateAudioDirection(s.audioDirection)}}
   if(!['highlands','mountain_valley','industrial_city','coal_mine','historical','stylized_3d'].includes(environment))throw Error('Unsupported environment')
+  if(mode==='2.5d'&&environment!=='stylized_3d')throw Error('2.5d requires a registered stylized_3d set')
   if(environment==='historical')s=historicalScene(doc,s,mode)
   else if(s.history)throw Error('Historical set needs historical environment')
   if(environment==='coal_mine'&&mode!=='2d')throw Error('Mine requires 2d')
@@ -43,7 +44,7 @@ export function parse(raw,json=true){
   const actors=s.actors??(environment==='stylized_3d'?[]:[...new Set(lines.map(l=>l.speaker).filter(Boolean))].map(asset=>({asset})))
   if(mode==='3d'&&actors.length)throw Error('Cast requires 2d or hybrid')
   if(s.background)requests.set(JSON.stringify([s.background,s.config?.seed??doc.config?.seed??42]),{prompt:s.background,orientation:'landscape',seed:s.config?.seed??doc.config?.seed??42})
-  const config=configFor(doc,s)
+  const config=configFor(doc,s,studioModes)
   const continuity=resolveContinuity(s,scenes.at(-1),config);s=continuity.scene
   scenes.push({weather:'clear',lighting:'day',camera:'push',flood:0,...s,lines,actors,mode,environment,backgroundSeed:s.config?.seed??doc.config?.seed??42,config,...validateHorrorScene(doc,s,mode),...validateStylizedScene(doc,s,mode,environment),...(continuity.report?{continuityAsset:continuity.report}:{})})
  }

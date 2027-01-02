@@ -14,7 +14,7 @@ export function productionOptions(env=process.env,ratio='16:9'){
   return v
  }
  const subtitle=choice('STUDIO_SUBTITLES',['original','on','off'],'original')
- const mode=choice('STUDIO_MODE',['original','2d','3d','hybrid'],'original')
+ const mode=choice('STUDIO_MODE',['original','2d','2.5d','3d','hybrid'],'original')
  const assetBackend=choice('STUDIO_ASSET_BACKEND',['registered','procedural'],'registered')
  const directorMode=choice('STUDIO_DIRECTOR',['original','off'],'original')
  const atmosphereMode=choice('STUDIO_ATMOSPHERE',['original','off'],'original')
@@ -23,7 +23,7 @@ export function productionOptions(env=process.env,ratio='16:9'){
  const fps=env.STUDIO_FPS?Number(env.STUDIO_FPS):undefined
  if(fps!==undefined&&![12,24,30].includes(fps))throw Error('Invalid STUDIO_FPS (12/24/30)')
  const resolution=env.STUDIO_RESOLUTION||'preset'
- const presets=ratio==='9:16'?['540x960','720x1280','1080x1920']:['640x360','1280x720','1920x1080']
+ const presets=ratio==='1:1'?['540x540','720x720','1080x1080']:ratio==='9:16'?['540x960','720x1280','1080x1920']:['640x360','1280x720','1920x1080']
  if(resolution!=='preset'&&!presets.includes(resolution))throw Error('Invalid STUDIO_RESOLUTION for ratio')
  const suffix=env.STUDIO_OUTPUT_SUFFIX||''
  if(!/^(?:|-[a-z0-9_-]{1,30})$/.test(suffix))throw Error('Invalid output suffix')

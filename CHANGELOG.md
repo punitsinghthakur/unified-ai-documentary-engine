@@ -118,3 +118,6 @@ Recovered the mine engine by three-way comparison. Integrated native cartoon fra
 - Rule-based scene ambience/Foley, suspense gaps, headroom-controlled speech ducking, actual EBU R128 secondary line refinement and encoded true-peak/PCM validation. Explicit authored overrides, voice cache, speech clock and legacy behavior preserved.
 - Registry v13, actual prior Full HD Raktvan source remix/re-edit and automated regression tests; new integrated CI proof pending. No music bus or external music.
 - Dev.5D full original Raktvan Episode 1 baseline/upgraded delivery and user approval required before Dev.6; 60–90 minute full-episode CPU goal remains unverified.
+
+## V2.0.0-dev.5c (2027-01-02, development candidate)
+- Explicit 2.5D depth-plate mode with live rigged cast, 1:1 output for all unified routes, and fail-fast validation of workflow choices. Existing 3D/2D/hybrid frames unchanged. See [Dev.5C evidence](docs/V2-DEV5C-LAYERED-SQUARE.md).

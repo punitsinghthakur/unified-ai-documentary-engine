@@ -1,5 +1,5 @@
 {
-  "version": 13,
+  "version": 14,
   "license": "Original procedural models authored for this project; no external model downloads.",
   "environments": {
     "devgarh-house": {
@@ -606,6 +606,14 @@
         "luma-dip",
         "speech-clock"
       ]
+    }
+  },
+  "layeredPresets": {
+    "depth-plates-v5c": {
+      "revision": 1,
+      "source": "original-procedural-set-rasterized-locally",
+      "license": "Original project work",
+      "moves": ["still", "pan-left", "pan-right", "push", "pull", "drift"]
     }
   }
 }

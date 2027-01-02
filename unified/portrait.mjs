@@ -2,12 +2,13 @@ import {drawWatermark} from './watermark.mjs'
 // A separate portrait composition keeps existing landscape artwork in its native proportions.
 export function renderFormat(quality='preview',ratio='16:9'){
  if(!['preview','full'].includes(quality))throw Error('Quality must be preview or full')
- if(!['16:9','9:16'].includes(ratio))throw Error('Screen ratio must be 16:9 or 9:16')
+ if(!['16:9','9:16','1:1'].includes(ratio))throw Error('Screen ratio must be 16:9, 9:16 or 1:1')
  const full=quality==='full',portrait=ratio==='9:16'
+ if(ratio==='1:1')return {w:full?1080:540,h:full?1080:540,fps:full?24:12,portrait:false,square:true}
  return {w:portrait?(full?1080:540):(full?1280:640),h:portrait?(full?1920:960):(full?720:360),fps:full?24:12,portrait}
 }
 export function stageSize(w,h){
- if(h<=w)return {w,h}
+ if(h<w)return {w,h}
  const stageWidth=w>=1080?1920:960
  return {w:stageWidth,h:stageWidth*9/16}
 }

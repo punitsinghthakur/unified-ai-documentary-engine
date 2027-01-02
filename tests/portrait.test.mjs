@@ -8,7 +8,9 @@ test('portrait and landscape presets keep exact ratios and even H264 dimensions'
  assert.deepEqual(renderFormat('preview'),{w:640,h:360,fps:12,portrait:false})
  assert.deepEqual(stageSize(1080,1920),{w:1920,h:1080})
  assert.deepEqual(stageSize(1280,720),{w:1280,h:720})
- assert.throws(()=>renderFormat('full','1:1'),/Screen ratio/)
+ assert.deepEqual(renderFormat('full','1:1'),{w:1080,h:1080,fps:24,portrait:false,square:true})
+ assert.deepEqual(stageSize(1080,1080),{w:1920,h:1080})
+ assert.throws(()=>renderFormat('full','4:5'),/Screen ratio/)
 })
 test('contain keeps the full original and cover preserves proportions',()=>{
  const a=imageRect(1280,720,0,0,1080,1920)
