@@ -89,3 +89,8 @@ Recovered the mine engine by three-way comparison. Integrated native cartoon fra
 
 ### Dev.4B.4 CI fix
 - Run 53218005253: all 151 Node tests, 44 focused tests and 8 legacy Python tests passed; two new QA tests failed before rendering because setup-python lacked NumPy. Install the existing Mithi runtime's compatible NumPy range in the early QA setup; no voice/model/render changes. The new run must verify actual render, worker selection and WhisperX.
+
+## V2.0.0-dev.4c.1 — cinematic director (development checkpoint)
+- Verified Dev.4B.4 run 53236827227 and actual 33.1667s Full HD/24fps artifact; 310.183s graphics, 5/5 cached voice takes, guarded dual worker proof and no clipping. Keep voice calibration unchanged; Hindi QA needs listening review.
+- Opt-in registry v9 riverside cinematic director: actor-based framing, wide/follow/dialogue/reaction/reveal shot resolution, timed active speaker focus and line-end shrine reveal. Manual camera unchanged. New proof retains original voice, visuals and actor assets.
+- Six tests, local four-second 540×960/12fps software rendering A/B: initial 16.263s manual vs 16.435s directed. Local full suite 156/157 (missing old Kokoro model checksum fixture); Full HD narrated workflow and 3–5 minute runtime acceptance pending. See docs/V2-DEV4C1-DIRECTOR.md. No mandatory dependencies or main-branch change.

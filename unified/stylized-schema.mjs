@@ -1,6 +1,7 @@
 import registry from '../asset-library/registry.json' with {type:'json'}
 import {resolveGraphics} from './environment-kit.mjs'
 import {resolveAtmosphere} from './atmosphere-config.mjs'
+import {resolveDirector} from './cinematic-director.mjs'
 const finite=(x,min,max)=>typeof x==='number'&&Number.isFinite(x)&&x>=min&&x<=max
 const pos=p=>Array.isArray(p)&&p.length===2&&p.every(x=>finite(x,-2.6,2.6))
 export function validateStylizedScene(doc,s,mode,environment){
@@ -47,5 +48,6 @@ export function validateStylizedScene(doc,s,mode,environment){
    used.add(key)
   }
  }
+ resolveDirector({...st,cast},(s.speech??s.narration?.lines??[s.text??s.caption]).map(l=>typeof l==='string'?{text:l}:l))
  return {stylized:{...st,cast}}
 }

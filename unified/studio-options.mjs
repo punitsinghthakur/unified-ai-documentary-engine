@@ -1,5 +1,6 @@
 import {resolveGraphics} from './environment-kit.mjs'
 import {resolveAtmosphere} from './atmosphere-config.mjs'
+import {resolveDirector} from './cinematic-director.mjs'
 // Backwards-compatible production switches. Defaults in the existing renderer stay unchanged.
 export function productionOptions(env=process.env,ratio='16:9'){
  const choice=(key,choices,fallback)=>{
@@ -15,6 +16,7 @@ export function productionOptions(env=process.env,ratio='16:9'){
  const subtitle=choice('STUDIO_SUBTITLES',['original','on','off'],'original')
  const mode=choice('STUDIO_MODE',['original','2d','3d','hybrid'],'original')
  const assetBackend=choice('STUDIO_ASSET_BACKEND',['registered','procedural'],'registered')
+ const directorMode=choice('STUDIO_DIRECTOR',['original','off'],'original')
  const atmosphereMode=choice('STUDIO_ATMOSPHERE',['original','off'],'original')
  const graphics=choice('STUDIO_GRAPHICS',['original','legacy','fast','balanced','cinematic'],'original')
  const renderer=choice('STUDIO_RENDERER',['auto','threejs','canvas'],'auto')
@@ -25,7 +27,7 @@ export function productionOptions(env=process.env,ratio='16:9'){
  if(resolution!=='preset'&&!presets.includes(resolution))throw Error('Invalid STUDIO_RESOLUTION for ratio')
  const suffix=env.STUDIO_OUTPUT_SUFFIX||''
  if(!/^(?:|-[a-z0-9_-]{1,30})$/.test(suffix))throw Error('Invalid output suffix')
- return {subtitle,mode,renderer,assetBackend,graphics,atmosphereMode,fps,resolution,suffix,dialogueGain:gain('STUDIO_DIALOGUE_GAIN',.5),sfxGain:gain('STUDIO_SFX_GAIN')}
+ return {subtitle,mode,renderer,assetBackend,graphics,atmosphereMode,directorMode,fps,resolution,suffix,dialogueGain:gain('STUDIO_DIALOGUE_GAIN',.5),sfxGain:gain('STUDIO_SFX_GAIN')}
 }
 export function applyProductionOptions(doc,options){
  for(const s of doc.scenes){
@@ -40,6 +42,10 @@ export function applyProductionOptions(doc,options){
    else {resolveGraphics(s.stylized,options.graphics);s.stylized.graphicsProfile=options.graphics}
   }
   if(s.stylized){
+   if(options.directorMode==='off')delete s.stylized.director
+   const director=resolveDirector(s.stylized,s.lines)
+   if(director)s.directorAsset=director
+   else delete s.directorAsset
    const graphics=resolveGraphics(s.stylized)
    if(graphics.kit)s.environmentAsset={...graphics.kit,seed:s.config.seed,graphicsProfile:graphics.profile,graphicsSettings:graphics.settings}
    else delete s.environmentAsset

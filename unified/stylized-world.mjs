@@ -6,6 +6,7 @@ import {buildImportedActor} from './stylized-model.mjs'
 import {buildExterior,makeSilhouette} from './stylized-exterior.mjs'
 import {contactMotion} from './contact-motion.mjs'
 import {familyMotion} from './family-motion.mjs'
+import {createDirector} from './cinematic-director.mjs'
 import {actorMotion,cameraShots,ease} from './stylized-motion.mjs'
 
 const material=(color,extra={})=>new T.MeshStandardMaterial({color,roughness:.83,...extra})
@@ -146,12 +147,15 @@ export function buildStylizedWorld(s,aspect,models={}){
  const cast=s.stylized.cast.map(a=>({a,model:a.model?buildImportedActor(scene,a,models[a.model]):buildPerson(scene,a.look)}))
  for(const {model} of cast)model.root.userData.v4IblCast=true
  const shot=cameraShots[s.stylized.camera]
+ const director=createDirector(s,camera,cast)
  function update(t,p,line,volume=0,viseme){
   const q=ease(p)
   camera.position.set(...shot.from.map((v,i)=>v+shot.move[i]*q))
   camera.lookAt(...shot.to)
-  outside?.update?.(t,camera)
-  atmosphere?.update((s.startSeconds??0)+t,p,camera)
+  if(!director){
+   outside?.update?.(t,camera)
+   atmosphere?.update((s.startSeconds??0)+t,p,camera)
+  }
   if(house){lamp.intensity=11+Math.sin(t*9)*.8+Math.sin(t*17)*.25;house.wick.scale.y=.137*(1+.10*Math.sin(t*12))}
   if(shadow){shadow.visible=p>.63;shadow.position.z=-1.95+.15*ease((p-.63)/.37)}
   if(outside?.shadow){outside.shadow.visible=!!s.stylized.shadow&&p>.50;outside.shadow.position.x=1.2+ease(p)*.85;outside.shadow.rotation.y=-.4}
@@ -189,7 +193,13 @@ export function buildStylizedWorld(s,aspect,models={}){
     if(Number.isFinite(weight))source.applyComfort(side,shoulder,weight)
    }
   }
+  if(director){
+   director.update(t,p)
+   // Camera-dependent LOD and shafts must sample the final tracked camera.
+   outside?.update?.(t,camera)
+   atmosphere?.update((s.startSeconds??0)+t,p,camera)
+  }
  }
  update(0,0)
- return {scene,camera,update,cast,graphicsStats:outside?.stats,atmosphereStats:atmosphere?.stats,dispose(){atmosphere?.dispose();outside?.dispose?.()}}
+ return {scene,camera,update,cast,directorStats:director?.stats,graphicsStats:outside?.stats,atmosphereStats:atmosphere?.stats,dispose(){atmosphere?.dispose();outside?.dispose?.()}}
 }

@@ -1,0 +1,282 @@
+{
+  "meta": {
+    "title": "रक्तवन V2 — देवस्थान की पुकार",
+    "episode": 1,
+    "episodeTitle": "जंगल से आई आवाज",
+    "kind": "fiction",
+    "review": "pending",
+    "year": 1998,
+    "series": "रक्तवन",
+    "productionNotes": "Dev.4C.1 matched Raktvan camera direction proof: identical authored speech, cast and effects; deterministic automatic follow, establish, reveal and speaker-biased dialogue."
+  },
+  "config": {
+    "animationMode": "3d",
+    "subtitles": false,
+    "seed": 291,
+    "environment": {
+      "fog": true,
+      "shadows": true,
+      "textures": true
+    },
+    "watermark": {
+      "enabled": true,
+      "mode": "floating",
+      "text": "untoldstory1657"
+    }
+  },
+  "voice": "chatterbox:documentary",
+  "voices": {
+    "अर्जुन": "mithi:satvik",
+    "गौरी": "mithi:charvi",
+    "किशन": "mithi:satvik",
+    "रहस्यमयी आवाज": "mithi:charvi"
+  },
+  "scenes": [
+    {
+      "chapter": "बारिश के बाद",
+      "location": "देवगढ़ की नदी",
+      "environment": "stylized_3d",
+      "lighting": "day",
+      "speech": [
+        {
+          "text": "बारिश रुकते ही अर्जुन और गौरी नदी के रास्ते पुराने देवस्थान की ओर चले। पेड़ों से पानी की बूँदें टपक रही थीं।"
+        }
+      ],
+      "stylized": {
+        "set": "devgarh-riverside",
+        "camera": "river-path",
+        "cast": [
+          {
+            "id": "arjun",
+            "position": [
+              -0.65,
+              1.5
+            ],
+            "action": "walk",
+            "facing": 0,
+            "model": "arjun-blender-v3",
+            "to": [
+              -0.6,
+              -0.65
+            ]
+          },
+          {
+            "id": "gauri",
+            "position": [
+              0.7,
+              1.65
+            ],
+            "action": "walk",
+            "facing": 0,
+            "model": "gauri-blender-v3",
+            "to": [
+              0.65,
+              -0.55
+            ]
+          }
+        ],
+        "ambience": "wind",
+        "effects": [],
+        "tail": 0.65,
+        "motionProfile": "contact-v3",
+        "environmentKit": "devgarh-riverside-v4a2",
+        "graphicsProfile": "balanced",
+        "atmosphere": {
+          "preset": "sunbreak-v4b2",
+          "wetness": [
+            0.65,
+            0.56
+          ],
+          "iblScope": "cast-accent"
+        },
+        "director": {
+          "preset": "riverside-cinematic-v4c",
+          "intent": "auto"
+        }
+      }
+    },
+    {
+      "chapter": "नदी का रास्ता",
+      "location": "देवगढ़ की नदी",
+      "environment": "stylized_3d",
+      "lighting": "day",
+      "speech": [
+        {
+          "text": "धूप ने गीले रास्ते पर हल्की चमक फैला दी। नदी की धीमी आवाज़ के बीच अर्जुन अचानक रुककर पीछे देखने लगा।"
+        }
+      ],
+      "stylized": {
+        "set": "devgarh-riverside",
+        "camera": "riverside-wide",
+        "cast": [
+          {
+            "id": "arjun",
+            "position": [
+              -0.6,
+              -0.65
+            ],
+            "action": "listen",
+            "facing": -20,
+            "model": "arjun-blender-v3"
+          },
+          {
+            "id": "gauri",
+            "position": [
+              0.65,
+              -0.55
+            ],
+            "action": "look",
+            "facing": -25,
+            "model": "gauri-blender-v3"
+          }
+        ],
+        "ambience": "wind",
+        "effects": [],
+        "tail": 0.65,
+        "motionProfile": "contact-v3",
+        "environmentKit": "devgarh-riverside-v4a2",
+        "graphicsProfile": "fast",
+        "atmosphere": {
+          "preset": "sunbreak-v4b2",
+          "wetness": [
+            0.56,
+            0.48
+          ],
+          "iblScope": "cast-accent"
+        },
+        "director": {
+          "preset": "riverside-cinematic-v4c",
+          "intent": "auto"
+        }
+      }
+    },
+    {
+      "chapter": "देवस्थान के सामने",
+      "location": "देवगढ़ की नदी",
+      "environment": "stylized_3d",
+      "lighting": "night",
+      "speech": [
+        {
+          "text": "साँझ तक दोनों देवस्थान के पास पहुँचे। भीतर दीपक जल रहा था, लेकिन आसपास कोई दिखाई नहीं दिया।"
+        }
+      ],
+      "stylized": {
+        "set": "devgarh-riverside",
+        "camera": "shrine-bank",
+        "cast": [
+          {
+            "id": "arjun",
+            "position": [
+              -0.6,
+              -0.65
+            ],
+            "action": "listen",
+            "facing": 0,
+            "model": "arjun-blender-v3"
+          },
+          {
+            "id": "gauri",
+            "position": [
+              0.65,
+              -0.55
+            ],
+            "action": "fear",
+            "facing": -18,
+            "model": "gauri-blender-v3",
+            "focus": "arjun"
+          }
+        ],
+        "ambience": "night",
+        "effects": [],
+        "tail": 0.65,
+        "motionProfile": "contact-v3",
+        "environmentKit": "devgarh-riverside-v4a2",
+        "graphicsProfile": "fast",
+        "atmosphere": {
+          "preset": "moonlight-v4b2",
+          "wetness": [
+            0.48,
+            0.42
+          ],
+          "iblScope": "cast-accent"
+        },
+        "director": {
+          "preset": "riverside-cinematic-v4c",
+          "intent": "auto",
+          "reveal": {
+            "target": "shrine",
+            "line": 0,
+            "seconds": 0.6
+          }
+        }
+      }
+    },
+    {
+      "chapter": "अनजानी पुकार",
+      "location": "देवगढ़ की नदी",
+      "environment": "stylized_3d",
+      "lighting": "night",
+      "speech": [
+        {
+          "speaker": "गौरी",
+          "text": "अर्जुन, यहाँ कोई है क्या? मुझे लगा अभी किसी ने मेरा नाम पुकारा।"
+        },
+        {
+          "text": "अर्जुन चुपचाप गौरी की तरफ देखने लगा। हवा में पत्तों की सरसराहट थी।"
+        }
+      ],
+      "stylized": {
+        "set": "devgarh-riverside",
+        "camera": "river-path",
+        "cast": [
+          {
+            "id": "arjun",
+            "position": [
+              -0.6,
+              -0.65
+            ],
+            "action": "listen",
+            "facing": 20,
+            "model": "arjun-blender-v3",
+            "focus": "gauri"
+          },
+          {
+            "id": "gauri",
+            "position": [
+              0.65,
+              -0.55
+            ],
+            "action": "fear",
+            "facing": -25,
+            "model": "gauri-blender-v3",
+            "focus": "arjun"
+          }
+        ],
+        "ambience": "night",
+        "effects": [
+          {
+            "type": "rustle",
+            "at": "end",
+            "volume": 0.45
+          }
+        ],
+        "tail": 0.65,
+        "motionProfile": "contact-v3",
+        "environmentKit": "devgarh-riverside-v4a2",
+        "graphicsProfile": "fast",
+        "atmosphere": {
+          "preset": "moonlight-v4b2",
+          "wetness": [
+            0.42,
+            0.35
+          ],
+          "iblScope": "cast-accent"
+        },
+        "director": {
+          "preset": "riverside-cinematic-v4c",
+          "intent": "auto"
+        }
+      }
+    }
+  ]
+}

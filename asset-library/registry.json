@@ -1,5 +1,5 @@
 {
-  "version": 8,
+  "version": 9,
   "license": "Original procedural models authored for this project; no external model downloads.",
   "environments": {
     "devgarh-house": {
@@ -455,6 +455,30 @@
       ],
       "license": "Original asset authored for this project",
       "source": "Original analytic HDR radiance/PMREM, seeded motes/leaves, depth-tested light shafts and bounded existing directional shadow map; no external downloaded assets"
+    }
+  },
+  "directorPresets": {
+    "riverside-cinematic-v4c": {
+      "revision": 1,
+      "sets": [
+        "devgarh-riverside"
+      ],
+      "environmentKits": [
+        "devgarh-riverside-v4a2"
+      ],
+      "intents": [
+        "auto",
+        "establish",
+        "follow",
+        "dialogue",
+        "reaction",
+        "reveal"
+      ],
+      "revealTargets": [
+        "shrine"
+      ],
+      "license": "Original procedural camera preset authored for this project",
+      "source": "Authored camera presets and deterministic actor tracking/frustum math; no external assets"
     }
   }
 }
